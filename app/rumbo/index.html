@@ -96,6 +96,20 @@
   #btnStop{background:linear-gradient(180deg,#ff8a8a,#e04444);color:#fff;font-size:16px;padding:12px 18px;}
   #statusMsg{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:16px;}
 
+  /* Panel compacto durante la navegación: barra fina que no tapa la carretera */
+  #sheet.compact{padding:8px 12px;border-radius:16px;}
+  #sheet.compact #optRow,#sheet.compact #placesRow,#sheet.compact #destCard,#sheet.compact #statusMsg{display:none!important;}
+  #sheet.compact #navInfo .big{font-size:20px;}
+  #sheet.compact #btnStop{font-size:14px;padding:9px 14px;}
+  #navSpeed{text-align:center;min-width:56px;}
+  #navSpeedVal{font-size:22px;font-weight:800;line-height:1;}
+  body.naving #speedo{display:none;}
+  body.naving #floatBtns{bottom:calc(env(safe-area-inset-bottom,0px) + 112px);}
+  #altRow{display:none;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  #altRow.show{display:flex;}
+  .altchip{flex:1;background:var(--panel2);color:var(--txt);border:1px solid rgba(23,230,200,.4);border-radius:12px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;}
+  .altchip.on{background:linear-gradient(180deg,#4df5d8,var(--teal2));color:#04302a;border-color:transparent;}
+
   /* ---------- Velocidad y botones flotantes ---------- */
   #speedo{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:25;
     width:84px;height:84px;border-radius:50%;background:var(--panel);border:2px solid rgba(23,230,200,.55);
@@ -109,11 +123,11 @@
   #btnCenter.on{color:#04302a;background:linear-gradient(180deg,#4df5d8,var(--teal2));}
 
   /* Marcador de mi posición */
-  .meWrap{width:68px;height:68px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-  .meHalo{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
+  .meWrap{width:84px;height:84px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .meHalo{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
   @keyframes mePulse{0%{transform:scale(.72);opacity:.9}70%{transform:scale(1.12);opacity:.25}100%{transform:scale(1.12);opacity:0}}
-  .meBadge{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
-  .meArrow{width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:transform .3s linear;}
+  .meBadge{width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
+  .meArrow{width:54px;height:54px;display:flex;align-items:center;justify-content:center;transition:transform .3s linear;}
   .meArrow svg{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
   .destPin{font-size:38px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));pointer-events:none;}
 
@@ -172,7 +186,9 @@
     <button class="chip" id="btnLang">🌐 <b id="langState">ES</b></button>
   </div>
   <div id="placesRow"></div>
+  <div id="altRow"></div>
   <div id="navInfo">
+    <div id="navSpeed"><div id="navSpeedVal">0</div><div class="small">MPH</div></div>
     <div>
       <div class="big"><span id="etaTime">—</span> <span class="small" id="etaClock"></span></div>
       <div class="small"><span id="remainDist">—</span> <span id="remainLbl">restantes</span></div>
@@ -208,7 +224,8 @@ var S={
   pos:null, heading:null, lastPos:null, follow:true, voice:true, pitch3d:true,
   dest:null,            // {name, addr, lngLat:[lng,lat]}
   nav:false, steps:[], stepIdx:0, routeGeom:null, routeDist:0, routeDur:0,
-  announced:{}, lastReroute:0, arrived:false, wakeLock:null, avoidHwy:false, lang:"es"
+  announced:{}, lastReroute:0, arrived:false, wakeLock:null, avoidHwy:false, lang:"es",
+  routeOptions:null
 };
 try{ S.lang=localStorage.getItem("rumbo_lang")==="en"?"en":"es"; }catch(e){}
 
@@ -289,13 +306,14 @@ function applySat(){
 /* Marcador de mi posición (flecha que gira con el rumbo) */
 var meEl=document.createElement("div"); meEl.className="meWrap";
 meEl.innerHTML='<div class="meHalo"></div><div class="meBadge"><div class="meArrow" id="meArrow">'+
-  '<svg width="42" height="42" viewBox="0 0 48 48">'+
-  '<rect x="11" y="3" width="26" height="42" rx="9" fill="#0b5563" stroke="#ffffff" stroke-width="2"/>'+
-  '<path d="M14 15 L34 15 L31 22 L17 22 Z" fill="#bfeef5"/>'+
-  '<path d="M17 33 L31 33 L34 39 L14 39 Z" fill="#8fd4de"/>'+
-  '<rect x="15.5" y="23.5" width="17" height="8" rx="2.5" fill="#0e6a7a"/>'+
-  '<circle cx="15" cy="7" r="2" fill="#ffe9a8"/><circle cx="33" cy="7" r="2" fill="#ffe9a8"/>'+
+  '<svg width="54" height="54" viewBox="0 0 48 48">'+
+  '<rect x="11" y="3" width="26" height="42" rx="9" fill="#f8fafa" stroke="#0a2e35" stroke-width="2.6"/>'+
+  '<path d="M14.5 14.5 L33.5 14.5 L30.5 21.5 L17.5 21.5 Z" fill="#33525c"/>'+
+  '<path d="M17.5 33.5 L30.5 33.5 L33.5 39.5 L14.5 39.5 Z" fill="#54707a"/>'+
+  '<rect x="16" y="23.5" width="16" height="8" rx="2.5" fill="#d7e2e5"/>'+
+  '<circle cx="15" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/><circle cx="33" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/>'+
   '</svg></div></div>';
+var meArrowEl=meEl.querySelector(".meArrow");
 var meMarker=new maplibregl.Marker({element:meEl}).setLngLat([-77.6088,43.1566]);
 var destEl=document.createElement("div"); destEl.className="destPin"; destEl.textContent="📍";
 var destMarker=null;
@@ -357,6 +375,29 @@ function updateRouteProgress(snap){
   var sd=map.getSource("routeDone"); if(sd)sd.setData({type:"Feature",geometry:{type:"LineString",coordinates:done}});
   var sr=map.getSource("route"); if(sr)sr.setData({type:"Feature",geometry:{type:"LineString",coordinates:rest}});
 }
+/* Dirección de la ruta en el punto de ajuste: bearing entre un punto ~12 m
+   atrás y otro ~12 m adelante sobre la geometría. Estable en curvas y detenido,
+   a diferencia del heading crudo del GPS (que dejaba el carro atravesado). */
+function routeBearingAt(idx){
+  var g=S.routeGeom; if(!g||g.length<2)return null;
+  var i0=Math.max(0,Math.min(idx,g.length-2)), i, acc=0, back=g[i0], fwd=g[Math.min(i0+1,g.length-1)];
+  for(i=i0;i>0;i--){ back=g[i-1]; acc+=haversine(g[i],g[i-1]); if(acc>=12)break; }
+  acc=0;
+  for(i=i0+1;i<g.length-1;i++){ fwd=g[i+1]; acc+=haversine(g[i],g[i+1]); if(acc>=12)break; }
+  if(back[0]===fwd[0]&&back[1]===fwd[1])return null;
+  return bearingTo(back,fwd);
+}
+/* Rotación SUAVE del carrito: en cada fix avanza la mitad del camino CORTO
+   hacia el ángulo destino (acumulador continuo, sin saltos al cruzar 360°). */
+var carAngle=null;
+function setCarRotation(target){
+  if(target==null||isNaN(target))return;
+  var ar=meArrowEl||$("meArrow"); if(!ar)return;
+  if(carAngle==null){ carAngle=target; ar.style.transform="rotate("+target+"deg)"; return; }
+  var delta=((target-carAngle)%360+540)%360-180;
+  carAngle+=delta*0.5;
+  ar.style.transform="rotate("+carAngle+"deg)";
+}
 var meAnim=null;
 function animateMe(to){
   if(!meMarker._added){ meMarker.setLngLat(to); meMarker.addTo(map); meMarker._added=true; return; }
@@ -382,20 +423,23 @@ function onPos(p){
   else if(S.lastPos && haversine(S.lastPos,lngLat)>6) S.heading=bearingTo(S.lastPos,lngLat);
   S.lastPos=S.pos; S.pos=lngLat;
   if(S.pendingDest && S.dest){ S.pendingDest=false; startRoute(S.pos,S.dest); }
-  var disp=lngLat;
+  var disp=lngLat, navBrg=null;
   if(S.nav && S.routeGeom){
     var snap=snapToRoute(lngLat);
-    if(snap.dist<45){ disp=snap.pt; updateRouteProgress(snap); }
+    if(snap.dist<45){ disp=snap.pt; updateRouteProgress(snap); navBrg=routeBearingAt(snap.idx); }
   }
   animateMe(disp);
-  var ar=$("meArrow"); if(ar && S.heading!=null) ar.style.transform="rotate("+S.heading+"deg)";
+  /* Ajustado a la ruta, el carro gira con la DIRECCIÓN DEL TRAMO de la ruta;
+     el heading del GPS solo se usa cuando no hay ruta activa. */
+  setCarRotation(navBrg!=null?navBrg:S.heading);
   var kmh=(c.speed!=null && c.speed>=0)?c.speed*3.6:0;
   $("speedMph").textContent=Math.round(kmh*0.621371);
   $("speedKmh").textContent=Math.round(kmh)+" km/h";
+  var nsv=$("navSpeedVal"); if(nsv)nsv.textContent=Math.round(kmh*0.621371);
   if(S.follow){
     if(S.nav){
       var g=S.routeGeom, ahead=g?g[Math.min((S.snapIdx||0)+4,g.length-1)]:null;
-      var brg=(S.heading!=null)?S.heading:(ahead?bearingTo(disp,ahead):map.getBearing());
+      var brg=(navBrg!=null)?navBrg:((S.heading!=null)?S.heading:(ahead?bearingTo(disp,ahead):map.getBearing()));
       map.easeTo({center:disp, bearing:brg, pitch:65, zoom:18, offset:[0,150], duration:850});
     } else {
       map.easeTo({center:lngLat, bearing:map.getBearing(),
@@ -717,6 +761,9 @@ function applyRoute(coords,steps,totalDist,totalDur,firstIdx){
   $("banner").style.display="block";
   $("destCard").style.display="none";
   $("navInfo").style.display="flex";
+  $("sheet").classList.add("compact");
+  document.body.classList.add("naving");
+  hideAltRoutes();
   S.follow=true; $("btnCenter").classList.add("on");
   S.pitch3d=true; $("btnPitch").classList.remove("off");
   map.easeTo({center:S.pos||coords[0],pitch:65,zoom:17.6,offset:[0,130],duration:800});
@@ -728,7 +775,21 @@ function applyRoute(coords,steps,totalDist,totalDur,firstIdx){
   persistRoute();
   precacheRouteTiles(coords);
 }
-function routeOSRM(from,dest,fallbackNote){
+/* ¿La ruta de OSRM usa de verdad una vía rápida? Se mira la referencia de
+   los tramos (I-90, I-390…) y nombres con Expressway/Thruway. Sin evidencia
+   positiva NO se afirma que no se pudo evitar el expressway. */
+function osrmUsesHighway(route){
+  try{
+    var steps=route.legs[0].steps;
+    for(var i=0;i<steps.length;i++){
+      var ref=steps[i].ref||"", nm=steps[i].name||"";
+      if(/(^|[\s;])I[-\s]?\d{1,3}\b/.test(ref))return true;
+      if(/expressway|thruway|expwy/i.test(nm))return true;
+    }
+  }catch(e){}
+  return false;
+}
+function routeOSRM(from,dest,avoidWanted){
   var url="https://router.project-osrm.org/route/v1/driving/"+
     from[0]+","+from[1]+";"+dest.lngLat[0]+","+dest.lngLat[1]+
     "?overview=full&geometries=geojson&steps=true&annotations=false";
@@ -743,7 +804,11 @@ function routeOSRM(from,dest,fallbackNote){
     // Saltar el paso "depart": la primera maniobra útil es la siguiente
     var idx=(steps.length>1 && route.legs[0].steps[0].maneuver.type==="depart")?1:0;
     applyRoute(route.geometry.coordinates,steps,route.distance,route.duration,idx);
-    if(fallbackNote)setStatus(fallbackNote);
+    if(avoidWanted){
+      // Falló el motor sin expressway: el aviso SOLO si esta ruta realmente lo usa
+      if(osrmUsesHighway(route)) setStatus(tt("Ruta lista (ojo: esta vez sí usa vía rápida; no había alternativa sin ella).","Route ready (note: this one does use a highway; there was no alternative without it)."));
+      else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
+    }
   }).catch(function(){ setStatus("Error calculando la ruta. Revisa tu conexión."); });
 }
 function decodePolyline6(str){
@@ -771,39 +836,82 @@ function valhallaArrow(t){
   if(t===20||t===21)return "⤵";
   return "⬆";
 }
-function routeValhalla(from,dest){
+function buildValhallaRoute(trip){
+  var leg=trip.legs[0];
+  var coords=decodePolyline6(leg.shape);
+  if(coords.length<2)return null;
+  var steps=leg.maneuvers.map(function(m){
+    return {loc:coords[Math.min(m.begin_shape_index,coords.length-1)],
+      distAfter:(m.length||0)*1000, arrow:valhallaArrow(m.type),
+      text:(m.instruction||"Sigue recto").replace(/\.\s*$/,""),
+      isArrive:(m.type===4||m.type===5||m.type===6)};
+  });
+  return {coords:coords, steps:steps, dist:(trip.summary.length||0)*1000,
+    dur:trip.summary.time||0, hasHighway:!!trip.summary.has_highway};
+}
+function statusForRoute(r){
+  if(!S.avoidHwy)return;
+  if(r.hasHighway) setStatus(tt("Ruta lista (ojo: un tramo corto usa vía rápida, no había alternativa).","Route ready (note: a short stretch uses a highway, no alternative)."));
+  else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
+}
+function hideAltRoutes(){
+  S.routeOptions=null;
+  var row=$("altRow"); if(row){ row.classList.remove("show"); row.innerHTML=""; }
+}
+function showAltRoutes(){
+  var row=$("altRow"); if(!row||!S.routeOptions||S.routeOptions.length<2){ hideAltRoutes(); return; }
+  row.innerHTML="";
+  S.routeOptions.forEach(function(opt,i){
+    var c=document.createElement("button"); c.className="altchip"+(i===0?" on":"");
+    c.textContent=(i===0?tt("Ruta · ","Route · "):tt("Alt · ","Alt · "))+fmtDur(opt.dur)+" · "+fmtDistMi(opt.dist);
+    c.addEventListener("click",function(){
+      applyRoute(opt.coords,opt.steps,opt.dist,opt.dur,0);
+      statusForRoute(opt);
+    });
+    row.appendChild(c);
+  });
+  row.classList.add("show");
+}
+function routeValhalla(from,dest,showAlts){
   var body={locations:[{lat:from[1],lon:from[0]},{lat:dest.lngLat[1],lon:dest.lngLat[0]}],
     costing:"auto",costing_options:{auto:{use_highways:0}},
-    directions_options:{units:"kilometers",language:(S.lang==="en"?"en-US":"es-ES")}};
+    directions_options:{units:"kilometers",language:(S.lang==="en"?"en-US":"es-ES")},
+    alternates:2};
   fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",
     headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
   .then(function(r){return r.json();}).then(function(data){
     if(!data.trip||!data.trip.legs||!data.trip.legs.length) throw new Error("sin ruta");
-    var leg=data.trip.legs[0];
-    var coords=decodePolyline6(leg.shape);
-    if(coords.length<2) throw new Error("sin geometría");
-    var steps=leg.maneuvers.map(function(m){
-      return {loc:coords[Math.min(m.begin_shape_index,coords.length-1)],
-        distAfter:(m.length||0)*1000, arrow:valhallaArrow(m.type),
-        text:(m.instruction||"Sigue recto").replace(/\.\s*$/,""),
-        isArrive:(m.type===4||m.type===5||m.type===6)};
-    });
-    applyRoute(coords,steps,(data.trip.summary.length||0)*1000,data.trip.summary.time||0,0);
-    if(data.trip.summary.has_highway) setStatus(tt("Ruta lista (ojo: un tramo corto usa vía rápida, no había alternativa).","Route ready (note: a short stretch uses a highway, no alternative)."));
-    else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
+    var main=buildValhallaRoute(data.trip);
+    if(!main) throw new Error("sin geometría");
+    var opts=[main];
+    if(showAlts&&data.alternates&&data.alternates.length){
+      data.alternates.forEach(function(a){
+        if(a&&a.trip&&a.trip.legs&&a.trip.legs.length){
+          var r=buildValhallaRoute(a.trip);
+          if(r)opts.push(r);
+        }
+      });
+    }
+    applyRoute(main.coords,main.steps,main.dist,main.dur,0);
+    statusForRoute(main);
+    if(opts.length>1){ S.routeOptions=opts; showAltRoutes(); }
   }).catch(function(){
-    routeOSRM(from,dest,tt("Ruta normal: no se pudo evitar el expressway esta vez.","Regular route: highways couldn't be avoided this time."));
+    routeOSRM(from,dest,true);
   });
 }
-function startRoute(from,dest){
+function startRoute(from,dest,opts){
   setStatus("Calculando ruta…");
-  if(S.avoidHwy) routeValhalla(from,dest); else routeOSRM(from,dest);
+  var reroute=!!(opts&&opts.reroute);
+  if(S.avoidHwy) routeValhalla(from,dest,!reroute); else routeOSRM(from,dest);
 }
 function requestWake(){
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){S.wakeLock=w;}).catch(function(){}); }catch(e){}
 }
 function stopNav(silent){
   S.nav=false; S.pendingDest=false; S.steps=[]; S.routeGeom=null;
+  $("sheet").classList.remove("compact");
+  document.body.classList.remove("naving");
+  hideAltRoutes();
   try{ localStorage.removeItem("rumbo_route"); }catch(e){}
   $("banner").style.display="none";
   $("navInfo").style.display="none";
@@ -893,7 +1001,7 @@ window.addEventListener("offline",function(){
 window.addEventListener("online",function(){
   if(S.nav&&S.pos&&S.dest){
     setStatus(tt("Conexión recuperada","Back online"));
-    if(distToRoute(S.pos)>70){ S.lastReroute=0; startRoute(S.pos,S.dest); }
+    if(distToRoute(S.pos)>70){ S.lastReroute=0; startRoute(S.pos,S.dest,{reroute:true}); }
   }
 });
 
@@ -973,7 +1081,7 @@ function navTick(){
       speak(tt("Sin conexión: sigue la ruta marcada","No connection. Follow the marked route."));
     }else{
       speak(tt("Recalculando ruta","Recalculating route"));
-      startRoute(S.pos,S.dest);
+      startRoute(S.pos,S.dest,{reroute:true});
     }
   }
 }
