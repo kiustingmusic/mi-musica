@@ -4,7 +4,7 @@
      "rumbo-cuba-pro-offline-v1", donde la app guarda el corredor de la ruta y las
      regiones descargadas) antes de ir a la red.
    - El HTML va red-primero para recibir actualizaciones cuando hay señal. */
-var CACHE = "rumbo-cuba-pro-v1";
+var CACHE = "rumbo-cuba-pro-v2";
 var OFFLINE = "rumbo-cuba-pro-offline-v1";
 var SHELL = [
   "./",
