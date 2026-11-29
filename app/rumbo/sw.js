@@ -1,9 +1,11 @@
-/* Rumbo Kiustin — Service Worker
+/* Rumbo Kiustin — Service Worker v2
    - El shell de la app se cachea para que Rumbo ABRA sin conexión.
-   - Los tiles/estilo del mapa se sirven de la caché primero (la app también
-     precarga los tiles del corredor de la ruta activa en esta misma caché).
+   - Los tiles del mapa se buscan en TODAS las cachés de Rumbo (incluida
+     "rumbo-offline-v2", donde la app guarda el corredor de la ruta y las
+     regiones descargadas) antes de ir a la red.
    - El HTML va red-primero para recibir actualizaciones cuando hay señal. */
-var CACHE = "rumbo-v1";
+var CACHE = "rumbo-v2";
+var OFFLINE = "rumbo-offline-v2";
 var SHELL = [
   "./",
   "./index.html",
@@ -29,7 +31,8 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
       return Promise.all(ks.map(function (k) {
-        if (k !== CACHE && k.indexOf("rumbo-") === 0) return caches.delete(k);
+        /* Se conservan la caché actual y la de mapas offline descargados */
+        if (k !== CACHE && k !== OFFLINE && k.indexOf("rumbo-") === 0) return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -53,13 +56,18 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  // Tiles, estilo, glifos y sprites del mapa: caché primero, se rellena al verlos
+  // Tiles, estilo, glifos y sprites: primero cualquier caché de Rumbo
+  // (así sirven también las regiones descargadas), luego red rellenando.
   if (url.indexOf("tiles.openfreemap.org") >= 0) {
     e.respondWith(
-      caches.open(CACHE).then(function (c) {
-        return c.match(e.request).then(function (hit) {
-          if (hit) return hit;
-          return fetch(e.request).then(function (r) { if (r.ok) c.put(e.request, r.clone()); return r; });
+      caches.match(e.request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(e.request).then(function (r) {
+          if (r.ok) {
+            var cl = r.clone();
+            caches.open(CACHE).then(function (c) { c.put(e.request, cl); });
+          }
+          return r;
         });
       })
     );
