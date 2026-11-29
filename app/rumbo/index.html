@@ -1482,9 +1482,11 @@ function restoreRoute(){
 
 /* ================= Sin conexión: corredor de la ruta + regiones =================
    Límite honesto: GitHub Pages + iOS no permiten guardar el estado entero
-   de Nueva York a detalle de calle (serían cientos de MB y iOS purgaría la
-   caché). Lo viable y útil: (a) el corredor de cada ruta a zoom 15–16 y
-   (b) regiones metropolitanas a zoom 10–14/15 en la Cache API. */
+   de Nueva York a detalle de calle (a zoom 12 ya serían ≈829 MB con la
+   estimación de esta app, y iOS purgaría la caché). Lo viable y útil:
+   (a) el corredor de cada ruta a zoom 15–16, (b) regiones metropolitanas
+   a zoom 10–14/15 y (c) el estado completo a zoom 5–11 (vista general y
+   carreteras, ≈213 MB estimados) en la Cache API. */
 var OFFLINE_CACHE="rumbo-offline-v2";
 function tileTemplate(){
   try{
@@ -1536,7 +1538,8 @@ function precacheRouteTiles(coords){
 /* ---------- Regiones descargables (extra con estructura PRO-ready) ---------- */
 var REGIONS=[
   {id:"monroe", name:"Condado de Monroe", desc:"Rochester y todos sus suburbios · detalle zoom 10–14", bbox:[-78.05,42.95,-77.35,43.35], zooms:[10,11,12,13,14]},
-  {id:"rochester", name:"Rochester ciudad", desc:"Ciudad y suburbios cercanos · detalle zoom 10–15", bbox:[-77.75,43.04,-77.45,43.30], zooms:[10,11,12,13,14,15]}
+  {id:"rochester", name:"Rochester ciudad", desc:"Ciudad y suburbios cercanos · detalle zoom 10–15", bbox:[-77.75,43.04,-77.45,43.30], zooms:[10,11,12,13,14,15]},
+  {id:"newyork", name:"Estado de Nueva York", desc:"Todo el estado · vista general y carreteras, zoom 5–11 (el detalle de calle está en Monroe y Rochester)", bbox:[-79.762,40.477,-71.857,45.015], zooms:[5,6,7,8,9,10,11]}
 ];
 function regionRecords(){ try{return JSON.parse(localStorage.getItem("rumbo_offline_regions")||"{}");}catch(e){return {};} }
 function saveRegionRecords(r){ try{localStorage.setItem("rumbo_offline_regions",JSON.stringify(r));}catch(e){} }
