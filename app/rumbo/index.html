@@ -399,8 +399,14 @@ map.on("dragstart",function(){ if(S.follow){S.follow=false;$("btnCenter").classL
 map.on("load",function(){
   try{
     if(map.getLayer("building-3d")){
-      map.setPaintProperty("building-3d","fill-extrusion-color","#7fc9c0");
-      map.setPaintProperty("building-3d","fill-extrusion-opacity",0.85);
+      /* Edificios en tono cálido neutro, NUNCA verde: con el verde azulado
+         anterior se fundían con el césped/cementerio como bloques verdes. */
+      map.setPaintProperty("building-3d","fill-extrusion-color","#e8e0cf");
+      map.setPaintProperty("building-3d","fill-extrusion-opacity",0.9);
+    }
+    if(map.getLayer("building")){
+      map.setPaintProperty("building","fill-color","#ddd3bf");
+      map.setPaintProperty("building","fill-outline-color","hsl(35,12%,50%)");
     }
   }catch(e){}
   try{ map.setSky({"sky-color":"#0a3a46","horizon-color":"#cfeee9","fog-color":"#0a3a46","sky-horizon-blend":0.6,"horizon-fog-blend":0.6,"fog-ground-blend":0.4}); }catch(e){}
@@ -431,9 +437,61 @@ map.on("load",function(){
     try{ S.sat=localStorage.getItem("rumbo_sat")==="1"; }catch(e){}
     if(S.sat&&featureOn("satellite")) applySat();
   }catch(e){}
+  /* Semáforos 🚦: el vector de OpenMapTiles NO trae traffic_signals en su
+     capa poi (verificado en tiles reales de Rochester), así que se piden a
+     la Overpass API (OSM) para la vista actual y se pintan como GeoJSON
+     ENCIMA de todo — también sobre el raster satelital (está en SAT_KEEP). */
+  try{
+    var sc=document.createElement("canvas"); sc.width=48; sc.height=72;
+    var sx=sc.getContext("2d");
+    sx.fillStyle="#101c1a"; sx.strokeStyle="#f2f5f4"; sx.lineWidth=3;
+    sx.beginPath();
+    if(sx.roundRect)sx.roundRect(13,3,22,66,9); else sx.rect(13,3,22,66);
+    sx.fill(); sx.stroke();
+    var dots=[["#ff5347",15],["#ffc93c",36],["#38e07a",57]];
+    for(var di=0;di<dots.length;di++){
+      sx.fillStyle=dots[di][0];
+      sx.beginPath(); sx.arc(24,dots[di][1],7.5,0,Math.PI*2); sx.fill();
+    }
+    map.addImage("traffic-light",sx.getImageData(0,0,48,72));
+    map.addSource("signals",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+    map.addLayer({id:"traffic-lights",type:"symbol",source:"signals",minzoom:13,
+      layout:{"icon-image":"traffic-light","icon-allow-overlap":true,"icon-ignore-placement":true,
+        "icon-size":["interpolate",["linear"],["zoom"],13,0.55,17.6,0.95]},
+      paint:{"icon-opacity":0.95}});
+    refreshSignals();
+  }catch(e){}
   restoreRoute();
 });
-var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1};
+/* Semáforos: refresco por vista (debounce en moveend, solo zoom >= 13) */
+var SIG={lastKey:"",timer:null,busy:false};
+function refreshSignals(){
+  var src=map.getSource("signals"); if(!src)return;
+  if(map.getZoom()<13){ src.setData({type:"FeatureCollection",features:[]}); SIG.lastKey=""; return; }
+  var b=map.getBounds();
+  var key=[b.getWest().toFixed(3),b.getSouth().toFixed(3),b.getEast().toFixed(3),b.getNorth().toFixed(3)].join(",");
+  if(key===SIG.lastKey||SIG.busy)return;
+  SIG.busy=true;
+  var q="[out:json][timeout:20];node[\"highway\"=\"traffic_signals\"]("+
+    b.getSouth()+","+b.getWest()+","+b.getNorth()+","+b.getEast()+");out body 800;";
+  fetch("https://overpass-api.de/api/interpreter",{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"data="+encodeURIComponent(q)})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    SIG.busy=false; SIG.lastKey=key;
+    var feats=(j.elements||[]).map(function(e){
+      return {type:"Feature",geometry:{type:"Point",coordinates:[e.lon,e.lat]},properties:{}};
+    });
+    var s2=map.getSource("signals"); if(s2)s2.setData({type:"FeatureCollection",features:feats});
+  })
+  .catch(function(){ SIG.busy=false; });
+}
+map.on("moveend",function(){
+  clearTimeout(SIG.timer);
+  SIG.timer=setTimeout(refreshSignals,450);
+});
+var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1,"traffic-lights":1};
 function applySat(){
   if(!map.getLayer("sat-layer"))return;
   var lys=map.getStyle().layers;
@@ -554,11 +612,13 @@ function onPos(p){
   var prev=S.pos;
   S.pos=lngLat; S.posAcc=c.accuracy||null; S.posAt=now; GPS.denied=false;
   S.speedKmh=(c.speed!=null&&c.speed>=0)?c.speed*3.6:0;
-  /* Rumbo del carrito: heading del GPS si hay velocidad; si no, el rumbo
-     del movimiento real; detenido y con ruta, el rumbo del tramo. */
-  if(c.heading!=null&&!isNaN(c.heading)&&c.speed!=null&&c.speed>0.8) puck.angleT=c.heading;
-  else if(prev&&haversine(prev,lngLat)>8) puck.angleT=bearingTo(prev,lngLat);
-  else if(S.nav){ var rb=routeBearingAt(S.progIdx); if(rb!=null)puck.angleT=rb; }
+  /* Rumbo del carrito: SIEMPRE el rumbo REAL del GPS, actualizado en cada fix.
+     1) coords.heading si es un número válido y hay velocidad (>1 m/s).
+     2) Si no, el rumbo entre los dos últimos fixes GPS si se movió >3 m.
+     Sin rumbo nuevo se conserva el último rumbo real conocido: el ajuste a
+     la ruta (snap) SOLO calcula progreso/ETA, NUNCA gira el carrito. */
+  if(c.heading!=null&&!isNaN(c.heading)&&c.speed!=null&&c.speed>1) puck.angleT=c.heading;
+  else if(prev&&haversine(prev,lngLat)>3) puck.angleT=bearingTo(prev,lngLat);
   puck.target=lngLat;
   if(!meOnMap){ meMarker.setLngLat(lngLat); meMarker.addTo(map); meOnMap=true; puck.shown=lngLat.slice(); }
   $("speedMph").textContent=Math.round(S.speedKmh*0.621371);
@@ -567,7 +627,8 @@ function onPos(p){
   if(S.pendingDest&&S.dest){ S.pendingDest=false; startRoute(S.pos,S.dest); }
   if(S.nav){ S.prog=routeProgress(lngLat); drawRouteProgress(); }
   if(S.follow){
-    var brg=(puck.angleT!=null)?puck.angleT:map.getBearing();
+    /* La cámara sigue el rumbo SUAVIZADO (puck.angle), no el objetivo crudo */
+    var brg=(puck.angle!=null)?puck.angle:((puck.angleT!=null)?puck.angleT:map.getBearing());
     if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:65,zoom:17.6,offset:[0,140],duration:650});
     else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),duration:650});
   }
@@ -587,9 +648,21 @@ function puckLoop(t){
   meMarker.setLngLat(puck.shown);
   if(puck.angleT!=null){
     if(puck.angle==null)puck.angle=puck.angleT;
+    /* Interpolación por el arco más corto con convergencia rápida
+       (τ≈80 ms: el carrito queda alineado en ~200-250 ms tras un giro,
+       sin esperar a que cambie el tramo de la ruta). */
     var d=((puck.angleT-puck.angle)%360+540)%360-180;
-    puck.angle+=d*Math.min(1,k*1.7);
-    if(meArrowEl)meArrowEl.style.transform="rotate("+puck.angle+"deg)";
+    var ka=1-Math.exp(-dt/80);
+    puck.angle+=d*ka;
+    if(Math.abs(((puck.angleT-puck.angle)%360+540)%360-180)<0.3) puck.angle=puck.angleT;
+  }
+  if(puck.angle!=null&&meArrowEl){
+    /* El marcador de MapLibre NO gira con el mapa: su rotación en pantalla
+       debe ser rumbo − bearing de la cámara. Sin restar el bearing, en la
+       vista de manejo (heading-up) el carrito quedaba girado DOS veces:
+       virado/atravesado tras cada giro. */
+    var disp=((puck.angle-map.getBearing())%360+540)%360-180;
+    meArrowEl.style.transform="rotate("+disp+"deg)";
   }
 }
 requestAnimationFrame(puckLoop);
