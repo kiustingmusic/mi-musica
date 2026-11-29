@@ -277,8 +277,17 @@
 
 <div id="offlinePanel">
   <h2 id="offTitle">🗺️ Mapas de Cuba sin conexión</h2>
-  <div class="sub" id="offSub">Descarga los mapas UNA vez, con WiFi, y úsalos sin internet en Cuba.<br><br>✅ <b>Sin conexión funciona:</b> ver el mapa descargado, tu posición GPS en el mapa, las ciudades precargadas, tus lugares guardados y seguir por GPS una ruta ya calculada (su corredor se guarda solo).<br>📶 <b>Necesita conexión:</b> buscar direcciones nuevas, calcular rutas nuevas y la vista satelital.<br><br>La vista satelital sí necesita internet. iOS puede borrar la caché si al teléfono le falta espacio. Rumbo Cuba es gratis y personal: nada se vende y ningún dato sale de tu teléfono.</div>
+  <div class="sub" id="offSub">Descarga los mapas UNA vez, con WiFi, y úsalos sin internet en Cuba.<br><br>✅ <b>Sin conexión funciona:</b> ver el mapa descargado, tu posición GPS en el mapa, las ciudades precargadas, tus lugares guardados y seguir por GPS una ruta ya calculada (su corredor se guarda solo).<br>📶 <b>Necesita conexión:</b> buscar direcciones nuevas, calcular rutas nuevas y la vista satelital.<br><br>La vista satelital sí necesita internet. iOS puede borrar la caché si al teléfono le falta espacio. Las descargas de mapas son de la versión PRO (pago único). Todo lo demás de Rumbo Cuba sigue gratis. Ningún dato sale de tu teléfono.</div>
   <div id="regionList"></div>
+  <div id="proUpsell" style="display:none">
+    <div class="sub">👑 <b>Las descargas sin conexión son de Rumbo Cuba PRO.</b><br><br>
+    En Cuba el internet falla o no hay — por eso la PRO existe: descargas los mapas <b>una vez, con WiFi</b>, y después navegas <b>sin conexión</b>: ves el mapa, tu posición GPS, las ciudades y sigues tus rutas.<br><br>
+    ✅ <b>La PRO incluye:</b> Cuba completa (vista general de toda la isla) y los paquetes por provincia con más detalle — Holguín incluye Banes ⭐.<br>
+    🆓 <b>La versión gratis sigue completa</b> para navegar con conexión: mapa, GPS en vivo, búsqueda, rutas, semáforos, lugares y evitar autopista.<br><br>
+    <b>Precio: $4.99, pago único.</b> Sin mensualidad. Licencia personal.</div>
+    <a id="buyProBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;background:#19d3a2;color:#04252b;font-weight:800;font-size:17px;padding:14px;border-radius:12px;text-decoration:none;margin:10px 0">👑 Comprar Rumbo Cuba PRO — $4.99</a>
+    <div class="sub">Al comprar recibes un archivo de acceso con tu enlace PRO privado. Ábrelo, agrega Rumbo Cuba PRO a tu pantalla de inicio y descarga tus mapas con WiFi. Si ya lo compraste, entra desde ese mismo enlace.</div>
+  </div>
   <div id="dlWrap">
     <div id="dlBarBg"><div id="dlBar"></div></div>
     <div id="dlText"></div>
@@ -337,11 +346,12 @@ window.RUMBO_VERSION=2;
 var FEATURES={
   satellite:{pro:false, enabled:true},
   avoidExpressway:{pro:false, enabled:true},
-  offlineRegions:{pro:false, enabled:true}
+  offlineRegions:{pro:true, enabled:true}
 };
+function licenciaProActiva(){return false;}
 function featureOn(key){
   var f=FEATURES[key];
-  return !!(f&&f.enabled); // futuro PRO: && (!f.pro || licenciaProActiva())
+  return !!(f&&f.enabled&&(!f.pro||licenciaProActiva()));
 }
 
 /* ================= Utilidades ================= */
@@ -1668,7 +1678,13 @@ function deleteRegion(reg,urls){
 }
 $("btnDlCancel").addEventListener("click",function(){ DL.cancel=true; });
 $("btnOffline").addEventListener("click",function(){
-  if(!featureOn("offlineRegions"))return;
+  if(!featureOn("offlineRegions")){
+    $("regionList").style.display="none";
+    var si=$("storageInfo"); if(si)si.style.display="none";
+    var up=$("proUpsell"); if(up)up.style.display="block";
+    $("offlinePanel").style.display="block";
+    return;
+  }
   renderRegions();
   $("offlinePanel").style.display="block";
 });

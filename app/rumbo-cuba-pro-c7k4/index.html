@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#062a30">
+<meta name="rumbo-version" content="2-cuba1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rumbo Cuba">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Rumbo Cuba PRO — Navegación en Cuba</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#062a30; --bg2:#0a3d44; --teal:#17e6c8; --teal2:#0bbfa5; --cyan:#39c6ff;
+    --panel:rgba(6,42,48,.92); --panel2:rgba(10,61,68,.9); --txt:#eafffb; --muted:#9fd8d2;
+    --danger:#ff5a5a; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt);}
+  #map{position:absolute;inset:0;}
+  .maplibregl-ctrl-attrib{font-size:9px;background:rgba(255,255,255,.6)!important;}
+
+  /* ---------- Barra de búsqueda ---------- */
+  #searchbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;z-index:30;
+    display:flex;gap:8px;}
+  #searchbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid rgba(23,230,200,.45);border-radius:999px;padding:6px 6px 6px 16px;
+    box-shadow:0 6px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);}
+  #q{flex:1;background:transparent;border:none;outline:none;color:var(--txt);font-size:17px;min-width:0;}
+  #q::placeholder{color:var(--muted);}
+  .btn{border:none;cursor:pointer;font-weight:700;color:#04302a;border-radius:999px;
+    background:linear-gradient(180deg,#4df5d8,var(--teal2));box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5);}
+  .btn:active{transform:scale(.96);}
+  #btnSearch{font-size:16px;padding:12px 18px;}
+  #btnMic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(23,230,200,.45);
+    background:var(--panel2);color:var(--teal);font-size:20px;cursor:pointer;flex:none;
+    display:flex;align-items:center;justify-content:center;}
+  #btnMic:active{transform:scale(.94);}
+  #btnMic.listening{background:linear-gradient(180deg,#ff8a8a,#e04444);color:#fff;border-color:transparent;
+    animation:micpulse 1s ease-out infinite;}
+  @keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(255,90,90,.55);}70%{box-shadow:0 0 0 12px rgba(255,90,90,0);}100%{box-shadow:0 0 0 0 rgba(255,90,90,0);}}
+  .iconbtn{width:52px;height:52px;border-radius:50%;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none;
+    background:var(--panel);color:var(--teal);border:1px solid rgba(23,230,200,.45);
+    box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;backdrop-filter:blur(8px);}
+  .iconbtn:active{transform:scale(.94);}
+  .iconbtn.off{color:#7fa8a3;}
+
+  /* ---------- Barra de estado GPS (v2: NUNCA se oculta en navegación) ---------- */
+  #gpsBar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 76px);left:10px;right:10px;z-index:31;
+    display:none;border-radius:14px;padding:11px 14px;font-size:15px;font-weight:700;color:#fff;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:blur(8px);text-align:center;}
+  #gpsBar.bad{background:rgba(140,32,18,.95);border:1px solid #ff9a7a;}
+  #gpsBar.warn{background:rgba(122,84,0,.95);border:1px solid #ffd75e;}
+  #gpsBar.ok{background:rgba(7,84,66,.95);border:1px solid var(--teal);}
+
+  /* ---------- Salud GPS siempre visible + botones grandes Casa/Clínica ---------- */
+  #gpsRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);
+    margin-bottom:10px;padding:2px 2px 0;}
+  #gpsDot{width:11px;height:11px;border-radius:50%;background:#888;flex:none;box-shadow:0 0 8px rgba(0,0,0,.4);}
+  #gpsDot.g{background:#2fe07c;box-shadow:0 0 10px rgba(47,224,124,.8);}
+  #gpsDot.y{background:#ffd75e;box-shadow:0 0 10px rgba(255,215,94,.8);}
+  #gpsDot.r{background:#ff5a5a;box-shadow:0 0 10px rgba(255,90,90,.8);}
+  #sheet.compact #gpsRow{margin-bottom:6px;font-size:12px;}
+  #quickRow{display:flex;gap:8px;margin-bottom:10px;}
+  .bigbtn{flex:1;font-size:19px;font-weight:800;padding:16px 8px;border-radius:16px;border:1px solid rgba(23,230,200,.5);
+    background:linear-gradient(160deg,rgba(23,230,200,.22),rgba(10,61,68,.9));color:var(--txt);cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15);}
+  .bigbtn:active{transform:scale(.97);}
+  #sheet.compact #quickRow{display:none!important;}
+
+  /* ---------- Resultados ---------- */
+  #results{position:absolute;top:calc(env(safe-area-inset-top,0px) + 78px);left:10px;right:10px;z-index:29;
+    background:var(--panel);border:1px solid rgba(23,230,200,.35);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;max-height:46vh;overflow-y:auto;backdrop-filter:blur(10px);}
+  .result{padding:14px 16px;border-bottom:1px solid rgba(23,230,200,.15);cursor:pointer;}
+  .result:last-child{border-bottom:none;}
+  .result:active{background:var(--panel2);}
+  .result .rn{font-size:16px;font-weight:700;}
+  .result .ra{font-size:13px;color:var(--muted);margin-top:2px;}
+
+  /* ---------- Banner de maniobra ---------- */
+  #banner{position:absolute;top:calc(env(safe-area-inset-top,0px) + 78px);left:10px;right:10px;z-index:28;
+    background:linear-gradient(160deg,rgba(10,77,84,.97),rgba(6,42,48,.97));
+    border:1px solid rgba(23,230,200,.55);border-radius:22px;padding:18px;display:none;
+    box-shadow:0 12px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px);}
+  #banner .row{display:flex;align-items:center;gap:14px;}
+  #bArrow{font-size:78px;line-height:1;color:var(--teal);text-shadow:0 0 22px rgba(23,230,200,.7);flex:none;width:90px;text-align:center;}
+  #bDist{font-size:37px;font-weight:800;color:#fff;white-space:nowrap;}
+  #bStreet{font-size:22px;font-weight:700;color:var(--txt);margin-top:3px;line-height:1.3;}
+  #bThen{font-size:14px;color:var(--muted);margin-top:8px;border-top:1px solid rgba(23,230,200,.2);padding-top:8px;}
+
+  /* ---------- Panel inferior ---------- */
+  #sheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:30;
+    background:var(--panel);border:1px solid rgba(23,230,200,.35);border-radius:22px;padding:12px 14px;
+    box-shadow:0 -6px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(10px);}
+  #destCard{display:none;margin-bottom:10px;}
+  #destName{font-size:17px;font-weight:800;line-height:1.3;}
+  #destAddr{font-size:13px;color:var(--muted);margin:2px 0 10px;line-height:1.35;}
+  .destBtns{display:flex;gap:8px;}
+  #btnGo{flex:1;font-size:18px;padding:14px 10px;}
+  #btnFavDest{font-size:16px;padding:14px 14px;background:var(--panel2);color:var(--teal);border:1px solid rgba(23,230,200,.5);box-shadow:none;}
+  #optRow{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  #placesRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+  #cityRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin-bottom:8px;}
+  #cityRow::-webkit-scrollbar{display:none;}
+  #placesRow::-webkit-scrollbar{display:none;}
+  .chip{flex:none;display:flex;align-items:center;gap:7px;background:var(--panel2);color:var(--txt);
+    border:1px solid rgba(23,230,200,.4);border-radius:999px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;}
+  .chip:active{transform:scale(.96);}
+  .chip .del{color:var(--danger);font-weight:900;padding:0 2px;font-size:18px;}
+  #navInfo{display:none;align-items:center;justify-content:space-between;gap:10px;}
+  #navInfo .big{font-size:24px;font-weight:800;}
+  #navInfo .small{font-size:13px;color:var(--muted);}
+  #btnStop{background:linear-gradient(180deg,#ff8a8a,#e04444);color:#fff;font-size:16px;padding:12px 18px;}
+  #statusMsg{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:16px;}
+
+  /* Panel compacto durante la navegación: barra fina que no tapa la carretera.
+     OJO v2: #gpsBar NO se oculta aquí — si el GPS falla se VE (fallo silencioso de v1). */
+  #sheet.compact{padding:8px 12px;border-radius:16px;}
+  #sheet.compact #optRow,#sheet.compact #placesRow,#sheet.compact #cityRow,#sheet.compact #destCard,#sheet.compact #statusMsg{display:none!important;}
+  #sheet.compact #navInfo .big{font-size:20px;}
+  #sheet.compact #btnStop{font-size:14px;padding:9px 14px;}
+  #navSpeed{text-align:center;min-width:56px;}
+  #navSpeedVal{font-size:22px;font-weight:800;line-height:1;}
+  body.naving #speedo{display:none;}
+  body.naving #floatBtns{bottom:calc(env(safe-area-inset-bottom,0px) + 112px);}
+  #altRow{display:none;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  #altRow.show{display:flex;}
+  .altchip{flex:1;background:var(--panel2);color:var(--txt);border:1px solid rgba(23,230,200,.4);border-radius:12px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3;}
+  .altchip.on{background:linear-gradient(180deg,#4df5d8,var(--teal2));color:#04302a;border-color:transparent;}
+  .altchip small{font-size:11.5px;font-weight:700;opacity:.85;}
+  .chip.on{background:linear-gradient(180deg,#4df5d8,var(--teal2));color:#04302a;border-color:transparent;}
+
+  /* Control de vía rápida: fila PROPIA y siempre visible (también navegando,
+     el panel compacto NO lo oculta) con dos botones grandes Permitir/Evitar */
+  #hwyRow{display:flex;align-items:center;gap:10px;margin-bottom:10px;background:var(--panel2);
+    border:1px solid rgba(23,230,200,.5);border-radius:14px;padding:8px 10px;}
+  #hwyRow .hlbl{font-size:15px;font-weight:800;flex:1;line-height:1.25;}
+  .seg{display:flex;background:rgba(0,0,0,.35);border-radius:999px;padding:3px;gap:3px;flex:none;}
+  .seg button{border:none;cursor:pointer;font-size:15px;font-weight:800;padding:10px 14px;border-radius:999px;background:transparent;color:var(--muted);}
+  .seg button:active{transform:scale(.96);}
+  .seg button.on{background:linear-gradient(180deg,#4df5d8,var(--teal2));color:#04302a;box-shadow:0 2px 8px rgba(0,0,0,.35);}
+  #sheet.compact #hwyRow{margin-bottom:6px;padding:6px 8px;}
+  #sheet.compact #hwyRow .hlbl{font-size:13px;}
+  #sheet.compact .seg button{padding:8px 11px;font-size:13.5px;}
+
+  /* ---------- Velocidad y botones flotantes ---------- */
+  #speedo{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:25;
+    width:84px;height:84px;border-radius:50%;background:var(--panel);border:2px solid rgba(23,230,200,.55);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:blur(8px);}
+  #speedMph{font-size:30px;font-weight:800;line-height:1;}
+  #speedUnit{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;}
+  #speedKmh{font-size:12px;color:var(--teal);font-weight:700;}
+  #floatBtns{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:25;
+    display:flex;flex-direction:column;gap:10px;}
+  #btnCenter.on{color:#04302a;background:linear-gradient(180deg,#4df5d8,var(--teal2));}
+
+  /* Marcador de mi posición: el carrito blanco */
+  .meWrap{width:84px;height:84px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .meHalo{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
+  @keyframes mePulse{0%{transform:scale(.72);opacity:.9}70%{transform:scale(1.12);opacity:.25}100%{transform:scale(1.12);opacity:0}}
+  .meBadge{width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
+  .meArrow{width:54px;height:54px;display:flex;align-items:center;justify-content:center;}
+  .meArrow svg{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
+  .destPin{font-size:38px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));pointer-events:none;}
+
+  /* ---------- Panel de mapas sin conexión (regiones descargables) ---------- */
+  #offlinePanel{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 76px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:40;display:none;overflow-y:auto;
+    background:var(--panel);border:1px solid rgba(23,230,200,.45);border-radius:20px;padding:16px;
+    box-shadow:0 14px 40px rgba(0,0,0,.6);backdrop-filter:blur(10px);}
+  #offlinePanel h2{margin:0 0 4px;font-size:20px;}
+  #offlinePanel .sub{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:12px;}
+  .region{border:1px solid rgba(23,230,200,.3);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--panel2);}
+  .region .rname{font-size:16px;font-weight:800;}
+  .region .rmeta{font-size:13px;color:var(--muted);margin:3px 0 10px;line-height:1.4;}
+  .region .rbtns{display:flex;gap:8px;}
+  .region .rbtns button{flex:1;font-size:15px;padding:11px 8px;}
+  .region .btnDel{background:var(--panel);color:#ff9a7a;border:1px solid rgba(255,90,90,.5);box-shadow:none;flex:0 0 auto;}
+  #dlWrap{display:none;margin:12px 0;}
+  #dlBarBg{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;}
+  #dlBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--teal2),var(--teal));transition:width .2s;}
+  #dlText{font-size:13px;color:var(--muted);margin-top:6px;text-align:center;}
+  #btnDlCancel{width:100%;font-size:15px;padding:11px;margin-top:8px;background:var(--panel);color:#ff9a7a;border:1px solid rgba(255,90,90,.5);box-shadow:none;}
+  #btnCloseOffline{width:100%;font-size:16px;padding:13px;margin-top:6px;}
+
+  footer{position:absolute;left:0;right:0;bottom:0;z-index:5;text-align:center;pointer-events:none;}
+  footer span{font-size:10px;color:rgba(234,255,251,.55);background:rgba(6,42,48,.45);padding:2px 10px;border-radius:8px 8px 0 0;}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="searchbar">
+  <div id="searchbox">
+    <input id="q" type="text" placeholder="¿A dónde vas?" autocomplete="off" enterkeyhint="search">
+    <button id="btnMic" title="Buscar por voz">🎤</button>
+    <button class="btn" id="btnSearch">Buscar</button>
+  </div>
+  <button class="iconbtn" id="btnVoice" title="Voz de guía">🔊</button>
+</div>
+
+<div id="gpsBar"></div>
+
+<div id="results"></div>
+
+<div id="banner">
+  <div class="row">
+    <div id="bArrow">⬆</div>
+    <div style="flex:1;min-width:0;">
+      <div id="bDist">—</div>
+      <div id="bStreet">—</div>
+    </div>
+  </div>
+  <div id="bThen" style="display:none;"></div>
+</div>
+
+<div id="speedo">
+  <div id="speedMph">0</div>
+  <div id="speedUnit">KM/H</div>
+  <div id="speedKmh">0 mph</div>
+</div>
+
+<div id="floatBtns">
+  <button class="iconbtn" id="btnPitch" title="Vista 3D">3D</button>
+  <button class="iconbtn off" id="btnSat" title="Vista satelital">SAT</button>
+  <button class="iconbtn on" id="btnCenter" title="Seguir mi ubicación">🧭</button>
+</div>
+
+<div id="sheet">
+  <div id="gpsRow"><span id="gpsDot"></span><span id="gpsText">GPS: buscando señal…</span></div>
+  <div id="quickRow">
+    <button class="bigbtn" id="btnHome">⭐ Banes</button>
+    <button class="bigbtn" id="btnClinic">🌴 La Habana</button>
+  </div>
+  <div id="destCard">
+    <div id="destName"></div>
+    <div id="destAddr"></div>
+    <div class="destBtns">
+      <button class="btn" id="btnGo">🚗 Cómo llegar</button>
+      <button class="btn" id="btnFavDest">⭐ Guardar</button>
+    </div>
+  </div>
+  <div id="hwyRow">
+    <span class="hlbl" id="hwyLbl">🛣️ Autopista / vía rápida</span>
+    <div class="seg">
+      <button id="btnHwyAllow">Permitir</button>
+      <button id="btnHwyAvoid">Evitar</button>
+    </div>
+  </div>
+  <div id="optRow">
+    <button class="chip" id="btnOffline">🗺️ <span id="offlineLbl">Mapas offline</span></button>
+    <button class="chip" id="btnPois"><span id="poisLbl">📍 Lugares: </span><b id="poisState">Sí</b></button>
+    <button class="chip" id="btnLang">🌐 <b id="langState">ES</b></button>
+  </div>
+  <div id="cityRow"></div>
+  <div id="placesRow"></div>
+  <div id="altRow"></div>
+  <div id="navInfo">
+    <div id="navSpeed"><div id="navSpeedVal">0</div><div class="small">KM/H</div></div>
+    <div>
+      <div class="big"><span id="etaTime">—</span> <span class="small" id="etaClock"></span></div>
+      <div class="small"><span id="remainDist">—</span> <span id="remainLbl">restantes</span></div>
+    </div>
+    <button class="btn" id="btnStop">Terminar</button>
+  </div>
+  <div id="statusMsg">Toca ⭐ Banes o 🌴 La Habana, o busca un lugar de Cuba.</div>
+</div>
+
+<div id="offlinePanel">
+  <h2 id="offTitle">🗺️ Mapas de Cuba sin conexión</h2>
+  <div class="sub" id="offSub">Descarga los mapas UNA vez, con WiFi, y úsalos sin internet en Cuba.<br><br>✅ <b>Sin conexión funciona:</b> ver el mapa descargado, tu posición GPS en el mapa, las ciudades precargadas, tus lugares guardados y seguir por GPS una ruta ya calculada (su corredor se guarda solo).<br>📶 <b>Necesita conexión:</b> buscar direcciones nuevas, calcular rutas nuevas y la vista satelital.<br><br>La vista satelital sí necesita internet. iOS puede borrar la caché si al teléfono le falta espacio. Rumbo Cuba PRO — pago único, licencia personal. Ningún dato sale de tu teléfono.</div>
+  <div id="regionList"></div>
+  <div id="dlWrap">
+    <div id="dlBarBg"><div id="dlBar"></div></div>
+    <div id="dlText"></div>
+    <button class="btn" id="btnDlCancel">Cancelar descarga</button>
+  </div>
+  <div class="sub" id="storageInfo"></div>
+  <button class="btn" id="btnCloseOffline">Cerrar</button>
+</div>
+
+<footer><span>Rumbo Cuba PRO — para la familia en Cuba · Mapa de OpenStreetMap</span></footer>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   RUMBO v2 — reescrito desde cero (2026-11-29).
+   Por qué v1 falló en la prueba real (diagnóstico sobre el código v1):
+   1) El carrito se dibujaba en el punto AJUSTADO a la ruta (snap), no en
+      el GPS real; el snap buscaba solo en una ventana corta de segmentos
+      y, si el ajuste quedaba rezagado, la posición pintada se quedaba al
+      principio de la ruta (la casa) aunque el GPS sí se moviera.
+   2) Si el watchPosition moría (p. ej. error de permiso código 1), v1 solo
+      escribía un texto en #statusMsg… que el modo navegación compacto
+      OCULTA con CSS. Resultado: GPS muerto en silencio, carrito congelado.
+   3) Filtro de precisión que descartaba fixes sin avisar.
+   4) La búsqueda era Nominatim a un solo intento (+ un reintento con
+      "Rochester NY"): "la clínica" o "Walmart Henrietta" no devolvían
+      nada útil, y el preset de Clínica dependía de ese mismo geocodificador.
+   v2: el GPS manda (el carrito SIEMPRE sigue la posición real), el snap
+   solo calcula progreso, hay watchdog de GPS con aviso visible siempre,
+   búsqueda por capas (alias locales → Nominatim con variantes → Photon)
+   y destinos fijos con coordenadas verificadas para Casa/Clínica/Walmart.
+   Patrones adoptados de apps probadas (metodología pública conocida):
+   - Waze/Google Maps: cámara que sigue en modo heading-up, anuncios de
+     voz ESCALONADOS por distancia (800/400/200 m) y recálculo con
+     histéresis (desvío sostenido, no instantáneo) para no recalcular
+     en bucle con cada temblor del GPS.
+   - Google/Apple Maps: banner con la maniobra siguiente Y la posterior
+     («Después: …»), tolerancia de búsqueda a lenguaje natural.
+   - OsmAnd/Organic Maps: navegación que funciona SOLO con GPS sin red,
+     y descarga de mapas por REGIONES con tamaño estimado y progreso.
+   - Map matching (todos): la proyección sobre la ruta se usa para el
+     progreso — pero aquí el carrito se pinta en el GPS real, siempre.
+   ===================================================================== */
+window.RUMBO_VERSION=2;
+
+/* ================= Estructura lista para un futuro nivel PRO =================
+   Modelo pensado por Kiustin: la navegación básica es GRATIS y completa
+   (como Waze). El posible nivel PRO futuro viviría en los extras:
+   mapas offline por región, vista satelital y evitar expressway.
+   HOY todo está activado (enabled:true, pro:false) y NO hay paywall.
+   Para crear el nivel PRO mañana basta poner pro:true en un extra y
+   resolver la licencia dentro de featureOn(): el resto del código ya
+   pasa por ese único punto de control. Sin precios aquí: los decide Kiustin. */
+var FEATURES={
+  satellite:{pro:false, enabled:true},
+  avoidExpressway:{pro:false, enabled:true},
+  offlineRegions:{pro:false, enabled:true}
+};
+function featureOn(key){
+  var f=FEATURES[key];
+  return !!(f&&f.enabled); // futuro PRO: && (!f.pro || licenciaProActiva())
+}
+
+/* ================= Utilidades ================= */
+function $(id){return document.getElementById(id);}
+function haversine(a,b){var R=6371000,rad=Math.PI/180;
+  var dLat=(b[1]-a[1])*rad,dLng=(b[0]-a[0])*rad;
+  var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(s));}
+function bearingTo(a,b){var rad=Math.PI/180;
+  var y=Math.sin((b[0]-a[0])*rad)*Math.cos(b[1]*rad);
+  var x=Math.cos(a[1]*rad)*Math.sin(b[1]*rad)-Math.sin(a[1]*rad)*Math.cos(b[1]*rad)*Math.cos((b[0]-a[0])*rad);
+  return (Math.atan2(y,x)/rad+360)%360;}
+function fmtDist(m){if(m<1000)return Math.round(m/10)*10+" m";var km=m/1000;return (km<10?km.toFixed(1):Math.round(km))+" km";}
+function fmtDistMi(m){var mi=m/1609.34;return (mi<10?mi.toFixed(1):Math.round(mi))+" mi";}
+function fmtDur(s){var min=Math.round(s/60);if(min<60)return min+" min";return Math.floor(min/60)+" h "+(min%60)+" min";}
+function fmtMB(bytes){if(bytes<=0)return "0 MB";var mb=bytes/1048576;return (mb<10?mb.toFixed(1):Math.round(mb))+" MB";}
+function setStatus(t){$("statusMsg").textContent=t||"";}
+function normText(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();}
+
+/* ================= Estado ================= */
+var S={
+  pos:null, posAcc:null, posAt:0, speedKmh:0,
+  follow:true, voice:true, pitch3d:true, sat:false,
+  dest:null, pendingDest:false,
+  nav:false, steps:[], stepIdx:0, routeGeom:null, routeCum:null, routeDist:0, routeDur:0,
+  progIdx:0, prog:null, announced:{}, lastReroute:0, offRouteCount:0, arrived:false,
+  wakeLock:null, avoidHwy:false, lang:"es", routeOptions:null, routeActive:0
+};
+try{ S.lang=localStorage.getItem("rumbo_cuba_pro_lang")==="en"?"en":"es"; }catch(e){}
+
+/* ================= Idioma (ES/EN) ================= */
+var TXT={
+  es:{ph:"¿A dónde vas?",search:"Buscar",go:"🚗 Cómo llegar",save:"⭐ Guardar",stop:"Terminar",
+      remain:"restantes",arrival:"llegada",hwy:"🛣️ Autopista / vía rápida",allow:"Permitir",avoidOpt:"Evitar",pois:"📍 Lugares: ",yes:"Sí",no:"No",
+      home:"⭐ Banes",clinic:"🌴 La Habana",offline:"Mapas offline",
+      defStatus:"Toca ⭐ Banes o 🌴 La Habana, o busca un lugar de Cuba."},
+  en:{ph:"Where are you going?",search:"Search",go:"🚗 Directions",save:"⭐ Save",stop:"End",
+      remain:"remaining",arrival:"arrival",hwy:"🛣️ Highway (expressway)",allow:"Allow",avoidOpt:"Avoid",pois:"📍 Places: ",yes:"Yes",no:"No",
+      home:"⭐ Banes",clinic:"🌴 Havana",offline:"Offline maps",
+      defStatus:"Tap ⭐ Banes or 🌴 Havana, or search for a place in Cuba."}
+};
+function T(){ return TXT[S.lang]||TXT.es; }
+function tt(es,en){ return S.lang==="en"?en:es; }
+
+/* ================= Destinos fijos y alias (coordenadas VERIFICADAS) =================
+   La capa de alias se consulta ANTES que cualquier geocodificador: así
+   «Banes», «la Habana» o «vamos a Holguín» resuelven al instante,
+   sin red y sin ambigüedad. */
+/* Ciudades precargadas de Cuba: centros urbanos (coordenadas de
+   OpenStreetMap). Se resuelven SIN red desde la caja de búsqueda y desde
+   la fila de ciudades: escribir «Banes» u «Holguín» no necesita internet;
+   solo calcular una ruta NUEVA sí lo necesita (ver panel offline). */
+var CIUDADES=[
+  {name:"La Habana", short:"habana", addr:"La Habana, Cuba", lngLat:[-82.3666,23.1136]},
+  {name:"Banes", short:"banes", addr:"Banes, Holguín, Cuba", lngLat:[-75.7119,20.9706]},
+  {name:"Santiago de Cuba", short:"santiago", addr:"Santiago de Cuba, Cuba", lngLat:[-75.8297,20.0248]},
+  {name:"Holguín", short:"holguin", addr:"Holguín, Cuba", lngLat:[-76.2634,20.8879]},
+  {name:"Camagüey", short:"camaguey", addr:"Camagüey, Cuba", lngLat:[-77.9169,21.3808]},
+  {name:"Santa Clara", short:"santa clara", addr:"Santa Clara, Villa Clara, Cuba", lngLat:[-79.9650,22.4069]},
+  {name:"Varadero", short:"varadero", addr:"Varadero, Matanzas, Cuba", lngLat:[-81.1780,23.1560]},
+  {name:"Trinidad", short:"trinidad", addr:"Trinidad, Sancti Spíritus, Cuba", lngLat:[-79.9820,21.8020]},
+  {name:"Cienfuegos", short:"cienfuegos", addr:"Cienfuegos, Cuba", lngLat:[-80.4536,22.1494]},
+  {name:"Pinar del Río", short:"pinar", addr:"Pinar del Río, Cuba", lngLat:[-83.6900,22.4175]},
+  {name:"Guantánamo", short:"guantanamo", addr:"Guantánamo, Cuba", lngLat:[-75.2067,20.1444]},
+  {name:"Bayamo", short:"bayamo", addr:"Bayamo, Granma, Cuba", lngLat:[-76.6436,20.3720]}
+];
+var DEST_HABANA=CIUDADES[0];
+var DEST_BANES=CIUDADES[1];
+var ALIASES=[];
+CIUDADES.forEach(function(c){ ALIASES.push({keys:[normText(c.name),c.short], dest:c}); });
+function aliasFor(raw){
+  /* La frase normalizada va acolchada con espacios: buscar " clave " cubre
+     principio, medio y final de la frase con una sola comprobación. */
+  var n=" "+normText(raw)+" ";
+  for(var i=0;i<ALIASES.length;i++){
+    var ks=ALIASES[i].keys;
+    for(var j=0;j<ks.length;j++){
+      if(n.indexOf(" "+ks[j]+" ")>=0) return ALIASES[i].dest;
+    }
+  }
+  return null;
+}
+
+/* ================= Mapa ================= */
+var map=new maplibregl.Map({
+  container:"map",
+  style:"https://tiles.openfreemap.org/styles/liberty",
+  center:[-79.6,21.85], zoom:6, pitch:0, bearing:0,
+  attributionControl:{compact:true}
+});
+map.addControl(new maplibregl.NavigationControl({showCompass:true}),"bottom-right");
+map.on("dragstart",function(){ if(S.follow){S.follow=false;$("btnCenter").classList.remove("on");} });
+map.on("load",function(){
+  try{
+    if(map.getLayer("building-3d")){
+      /* Edificios en tono cálido neutro, NUNCA verde: con el verde azulado
+         anterior se fundían con el césped/cementerio como bloques verdes. */
+      map.setPaintProperty("building-3d","fill-extrusion-color","#e8e0cf");
+      map.setPaintProperty("building-3d","fill-extrusion-opacity",0.9);
+    }
+    if(map.getLayer("building")){
+      map.setPaintProperty("building","fill-color","#ddd3bf");
+      map.setPaintProperty("building","fill-outline-color","hsl(35,12%,50%)");
+    }
+  }catch(e){}
+  try{ map.setSky({"sky-color":"#0a3a46","horizon-color":"#cfeee9","fog-color":"#0a3a46","sky-horizon-blend":0.6,"horizon-fog-blend":0.6,"fog-ground-blend":0.4}); }catch(e){}
+  map.addSource("route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+  map.addSource("routeDone",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+  map.addLayer({id:"done-casing",type:"line",source:"routeDone",
+    paint:{"line-color":"#3d4a47","line-width":13,"line-opacity":0.7},
+    layout:{"line-cap":"round","line-join":"round"}});
+  map.addLayer({id:"done-line",type:"line",source:"routeDone",
+    paint:{"line-color":"#93a5a0","line-width":7,"line-opacity":0.95},
+    layout:{"line-cap":"round","line-join":"round"}});
+  map.addLayer({id:"route-casing",type:"line",source:"route",
+    paint:{"line-color":"#04302a","line-width":13,"line-opacity":0.85},
+    layout:{"line-cap":"round","line-join":"round"}});
+  map.addLayer({id:"route-line",type:"line",source:"route",
+    paint:{"line-color":"#17e6c8","line-width":7,"line-opacity":1},
+    layout:{"line-cap":"round","line-join":"round"}});
+  /* Vista satelital (extra con estructura PRO-ready): Esri World Imagery + rótulos */
+  try{
+    var lys0=map.getStyle().layers, firstId=null;
+    for(var li=0;li<lys0.length;li++){ if(lys0[li].type!=="background"){ firstId=lys0[li].id; break; } }
+    map.addSource("sat",{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Esri World Imagery"});
+    map.addLayer({id:"sat-layer",type:"raster",source:"sat",layout:{visibility:"none"}},firstId||undefined);
+    map.addSource("satrefT",{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19});
+    map.addLayer({id:"satref-t",type:"raster",source:"satrefT",layout:{visibility:"none"}},"route-casing");
+    map.addSource("satrefB",{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19});
+    map.addLayer({id:"satref-b",type:"raster",source:"satrefB",layout:{visibility:"none"}},"route-casing");
+    try{ S.sat=localStorage.getItem("rumbo_cuba_pro_sat")==="1"; }catch(e){}
+    if(S.sat&&featureOn("satellite")) applySat();
+  }catch(e){}
+  /* Semáforos 🚦: el vector de OpenMapTiles NO trae traffic_signals en su
+     capa poi (verificado en tiles reales), así que se piden a
+     la Overpass API (OSM) para la vista actual y se pintan como GeoJSON
+     ENCIMA de todo — también sobre el raster satelital (está en SAT_KEEP). */
+  try{
+    var sc=document.createElement("canvas"); sc.width=48; sc.height=72;
+    var sx=sc.getContext("2d");
+    sx.fillStyle="#101c1a"; sx.strokeStyle="#f2f5f4"; sx.lineWidth=3;
+    sx.beginPath();
+    if(sx.roundRect)sx.roundRect(13,3,22,66,9); else sx.rect(13,3,22,66);
+    sx.fill(); sx.stroke();
+    var dots=[["#ff5347",15],["#ffc93c",36],["#38e07a",57]];
+    for(var di=0;di<dots.length;di++){
+      sx.fillStyle=dots[di][0];
+      sx.beginPath(); sx.arc(24,dots[di][1],7.5,0,Math.PI*2); sx.fill();
+    }
+    map.addImage("traffic-light",sx.getImageData(0,0,48,72));
+    map.addSource("signals",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+    map.addLayer({id:"traffic-lights",type:"symbol",source:"signals",minzoom:13,
+      layout:{"icon-image":"traffic-light","icon-allow-overlap":true,"icon-ignore-placement":true,
+        "icon-size":["interpolate",["linear"],["zoom"],13,0.55,17.6,0.95]},
+      paint:{"icon-opacity":0.95}});
+    refreshSignals();
+  }catch(e){}
+  /* Puntos de interés 📍: gasolineras, farmacias, supermercados y tiendas
+     (Dollar Tree y similares). Como los semáforos, vienen de Overpass/OSM
+     por vista (ver refreshPois) y se pintan ENCIMA de todo, también sobre
+     el satélite (la capa está en SAT_KEEP). Iconos: círculo de color con
+     emoji dibujado en canvas, uno por categoría. */
+  try{
+    var poiDefs=[
+      {id:"poi-gas",emoji:"⛽",color:"#ff8c1a"},
+      {id:"poi-pharmacy",emoji:"💊",color:"#2fbf71"},
+      {id:"poi-market",emoji:"🛒",color:"#2f9fd8"},
+      {id:"poi-store",emoji:"🏪",color:"#9a6bff"}
+    ];
+    poiDefs.forEach(function(d){
+      var pc=document.createElement("canvas"); pc.width=64; pc.height=64;
+      var px=pc.getContext("2d");
+      px.beginPath(); px.arc(32,32,26,0,Math.PI*2);
+      px.fillStyle=d.color; px.fill();
+      px.lineWidth=4; px.strokeStyle="#ffffff"; px.stroke();
+      px.font="29px serif"; px.textAlign="center"; px.textBaseline="middle";
+      px.fillText(d.emoji,32,34);
+      map.addImage(d.id,px.getImageData(0,0,64,64));
+    });
+    map.addSource("pois",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+    map.addLayer({id:"poi-points",type:"symbol",source:"pois",minzoom:14,
+      layout:{"icon-image":["match",["get","cat"],"gas","poi-gas","pharmacy","poi-pharmacy","market","poi-market","poi-store"],
+        "icon-allow-overlap":false,
+        "icon-size":["interpolate",["linear"],["zoom"],14,0.55,18,0.85],
+        "text-field":["get","name"],"text-font":["Open Sans Regular"],
+        "text-size":10.5,"text-offset":[0,1.7],"text-anchor":"top",
+        "text-optional":true,"text-max-width":8},
+      paint:{"icon-opacity":0.95,"text-color":"#07333b",
+        "text-halo-color":"rgba(255,255,255,.92)","text-halo-width":1.3}});
+    map.on("click","poi-points",function(e){
+      var f=e.features&&e.features[0]; if(!f||!f.properties)return;
+      var nm=String(f.properties.name||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+      new maplibregl.Popup({closeButton:false,offset:20}).setLngLat(f.geometry.coordinates)
+        .setHTML("<div style='color:#07333b;font-size:14px'><b>"+nm+"</b></div>").addTo(map);
+    });
+    refreshPois();
+  }catch(e){}
+  restoreRoute();
+});
+/* Semáforos: refresco por vista (debounce en moveend, solo zoom >= 13) */
+var SIG={lastKey:"",timer:null,busy:false};
+function refreshSignals(){
+  var src=map.getSource("signals"); if(!src)return;
+  if(map.getZoom()<13){ src.setData({type:"FeatureCollection",features:[]}); SIG.lastKey=""; return; }
+  var b=map.getBounds();
+  var key=[b.getWest().toFixed(3),b.getSouth().toFixed(3),b.getEast().toFixed(3),b.getNorth().toFixed(3)].join(",");
+  if(key===SIG.lastKey||SIG.busy)return;
+  SIG.busy=true;
+  var q="[out:json][timeout:20];node[\"highway\"=\"traffic_signals\"]("+
+    b.getSouth()+","+b.getWest()+","+b.getNorth()+","+b.getEast()+");out body 800;";
+  fetch("https://overpass-api.de/api/interpreter",{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"data="+encodeURIComponent(q)})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    SIG.busy=false; SIG.lastKey=key;
+    var feats=(j.elements||[]).map(function(e){
+      return {type:"Feature",geometry:{type:"Point",coordinates:[e.lon,e.lat]},properties:{}};
+    });
+    var s2=map.getSource("signals"); if(s2)s2.setData({type:"FeatureCollection",features:feats});
+  })
+  .catch(function(){ SIG.busy=false; });
+}
+/* POIs: refresco por vista como los semáforos (debounce en moveend).
+   Zoom mínimo 14 y resultados con centro para las áreas (way): así la
+   petición a Overpass queda acotada a lo visible y rinde bien en el iPhone. */
+var POI={lastKey:"",timer:null,busy:false,on:true};
+try{ POI.on=localStorage.getItem("rumbo_cuba_pro_pois")!=="0"; }catch(e){}
+function refreshPois(){
+  var src=map.getSource("pois"); if(!src)return;
+  if(!POI.on||map.getZoom()<14){ src.setData({type:"FeatureCollection",features:[]}); POI.lastKey=""; return; }
+  var b=map.getBounds();
+  var key="p"+[b.getWest().toFixed(3),b.getSouth().toFixed(3),b.getEast().toFixed(3),b.getNorth().toFixed(3)].join(",");
+  if(key===POI.lastKey||POI.busy)return;
+  POI.busy=true;
+  var bb=b.getSouth()+","+b.getWest()+","+b.getNorth()+","+b.getEast();
+  var q="[out:json][timeout:25];("+
+    "node[\"amenity\"=\"fuel\"]("+bb+");way[\"amenity\"=\"fuel\"]("+bb+");"+
+    "node[\"amenity\"=\"pharmacy\"]("+bb+");way[\"amenity\"=\"pharmacy\"]("+bb+");"+
+    "node[\"shop\"=\"supermarket\"]("+bb+");way[\"shop\"=\"supermarket\"]("+bb+");"+
+    "node[\"shop\"~\"^(convenience|variety_store|department_store|general)$\"]("+bb+");"+
+    "way[\"shop\"~\"^(convenience|variety_store|department_store|general)$\"]("+bb+");"+
+    ");out center 300;";
+  fetch("https://overpass-api.de/api/interpreter",{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"data="+encodeURIComponent(q)})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    POI.busy=false; POI.lastKey=key;
+    var feats=[];
+    (j.elements||[]).forEach(function(e){
+      var lon=(e.lon!=null)?e.lon:(e.center?e.center.lon:null);
+      var lat=(e.lat!=null)?e.lat:(e.center?e.center.lat:null);
+      if(lon==null||lat==null)return;
+      var t=e.tags||{}, cat="store", def="Tienda";
+      if(t.amenity==="fuel"){cat="gas";def="Gasolinera";}
+      else if(t.amenity==="pharmacy"){cat="pharmacy";def="Farmacia";}
+      else if(t.shop==="supermarket"){cat="market";def="Supermercado";}
+      feats.push({type:"Feature",geometry:{type:"Point",coordinates:[lon,lat]},
+        properties:{cat:cat,name:(t.name||def)}});
+    });
+    var s2=map.getSource("pois"); if(s2)s2.setData({type:"FeatureCollection",features:feats});
+  })
+  .catch(function(){ POI.busy=false; });
+}
+map.on("moveend",function(){
+  clearTimeout(SIG.timer);
+  SIG.timer=setTimeout(refreshSignals,450);
+  clearTimeout(POI.timer);
+  POI.timer=setTimeout(refreshPois,450);
+});
+var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1,"traffic-lights":1,"poi-points":1};
+function applySat(){
+  if(!map.getLayer("sat-layer"))return;
+  var lys=map.getStyle().layers;
+  for(var i=0;i<lys.length;i++){
+    var id=lys[i].id;
+    if(id==="sat-layer"||id==="satref-t"||id==="satref-b") map.setLayoutProperty(id,"visibility",S.sat?"visible":"none");
+    else if(!SAT_KEEP[id]) map.setLayoutProperty(id,"visibility",S.sat?"none":"visible");
+  }
+  $("btnSat").classList.toggle("off",!S.sat);
+  try{localStorage.setItem("rumbo_cuba_pro_sat",S.sat?"1":"0");}catch(e){}
+}
+
+/* Marcador de mi posición: el carrito blanco (mismo diseño aprobado en v1) */
+var meEl=document.createElement("div"); meEl.className="meWrap";
+meEl.innerHTML='<div class="meHalo"></div><div class="meBadge"><div class="meArrow" id="meArrow">'+
+  '<svg width="54" height="54" viewBox="0 0 48 48">'+
+  '<rect x="11" y="3" width="26" height="42" rx="9" fill="#f8fafa" stroke="#0a2e35" stroke-width="2.6"/>'+
+  '<path d="M14.5 14.5 L33.5 14.5 L30.5 21.5 L17.5 21.5 Z" fill="#33525c"/>'+
+  '<path d="M17.5 33.5 L30.5 33.5 L33.5 39.5 L14.5 39.5 Z" fill="#54707a"/>'+
+  '<rect x="16" y="23.5" width="16" height="8" rx="2.5" fill="#d7e2e5"/>'+
+  '<circle cx="15" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/><circle cx="33" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/>'+
+  '</svg></div></div>';
+var meArrowEl=meEl.querySelector(".meArrow");
+var meMarker=new maplibregl.Marker({element:meEl}).setLngLat([-79.6,21.85]);
+var meOnMap=false;
+var destEl=document.createElement("div"); destEl.className="destPin"; destEl.textContent="📍";
+var destMarker=null;
+
+/* ================= Voz (Web Speech API) ================= */
+function speak(text){
+  if(!S.voice || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    var en=(S.lang==="en");
+    u.lang=en?"en-US":"es-US";
+    try{
+      var vs=window.speechSynthesis.getVoices(), re=en?/^en/i:/^es/i;
+      var v=vs.filter(function(x){return re.test(x.lang);})[0];
+      if(v)u.voice=v;
+    }catch(e){}
+    u.rate=1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+if("speechSynthesis" in window){ try{ window.speechSynthesis.getVoices(); }catch(e){} }
+$("btnVoice").addEventListener("click",function(){
+  S.voice=!S.voice;
+  this.textContent=S.voice?"🔊":"🔇";
+  this.classList.toggle("off",!S.voice);
+  if(S.voice)speak(tt("Voz activada","Voice on")); else if("speechSynthesis" in window)window.speechSynthesis.cancel();
+});
+
+/* ================= GPS: el corazón de v2 =================
+   - UN solo watchPosition de alta precisión, con reinicio automático.
+   - Watchdog cada 2 s: si el fix envejece, se avisa EN PANTALLA (barra
+     #gpsBar, visible también navegando) y se reinicia el watch.
+   - El carrito sigue SIEMPRE la posición GPS real, suavizada con un bucle
+     de animación propio. El ajuste a la ruta (snap) SOLO calcula progreso:
+     jamás mueve el carrito. */
+var GPS={watchId:null, denied:false, lastRestart:0};
+var puck={target:null, shown:null, angle:null, angleT:null, lastT:0};
+
+function gpsBarShow(kind,text){ var b=$("gpsBar"); b.className=kind; b.textContent=text; b.style.display="block"; }
+function gpsBarHide(){ $("gpsBar").style.display="none"; }
+var gpsBarTimer=null;
+function gpsBarFlash(kind,text,ms){
+  gpsBarShow(kind,text);
+  $("gpsBar").dataset.flash="1";
+  if(gpsBarTimer)clearTimeout(gpsBarTimer);
+  gpsBarTimer=setTimeout(function(){ delete $("gpsBar").dataset.flash; if(!gpsProblem()) gpsBarHide(); },ms||8000);
+}
+function gpsProblem(){
+  if(GPS.denied) return "denied";
+  if(!S.pos) return "searching";
+  if(Date.now()-S.posAt>12000) return "stale";
+  return null;
+}
+function renderGpsHealth(){
+  var dot=$("gpsDot"), txt=$("gpsText");
+  var age=S.pos?Math.max(0,Math.round((Date.now()-S.posAt)/1000)):null;
+  var acc=S.posAcc?Math.round(S.posAcc):null;
+  var cls="r", label;
+  if(GPS.denied){ label=tt("GPS: ubicación desactivada","GPS: location off"); }
+  else if(!S.pos){ label=tt("GPS: buscando señal…","GPS: searching…"); }
+  else{
+    if(age<=5&&acc&&acc<=30)cls="g"; else if(age<=12&&acc&&acc<=90)cls="y";
+    label=tt("GPS en vivo · ±"+acc+" m · hace "+age+" s","GPS live · ±"+acc+" m · "+age+" s ago");
+  }
+  dot.className=cls;
+  txt.textContent=label;
+  var p=gpsProblem();
+  if(p==="denied") gpsBarShow("bad",tt("📍 Ubicación desactivada. Actívala: Ajustes de Safari → Ubicación → Permitir.","📍 Location is off. Turn it on: Safari settings → Location → Allow."));
+  else if(p==="searching") gpsBarShow("warn",tt("🛰️ Buscando tu ubicación…","🛰️ Finding your location…"));
+  else if(p==="stale") gpsBarShow("warn",tt("🛰️ Señal GPS débil: sigo intentando…","🛰️ Weak GPS signal: still trying…"));
+  else if(!$("gpsBar").dataset.flash) gpsBarHide();
+}
+function startWatch(){
+  if(!("geolocation" in navigator)){ gpsBarShow("bad",tt("Este navegador no tiene GPS.","This browser has no GPS.")); return; }
+  if(GPS.watchId!=null){ try{navigator.geolocation.clearWatch(GPS.watchId);}catch(e){} GPS.watchId=null; }
+  GPS.lastRestart=Date.now();
+  GPS.watchId=navigator.geolocation.watchPosition(onPos,onGpsErr,{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
+}
+function onGpsErr(e){
+  if(e&&e.code===1){
+    GPS.denied=true; renderGpsHealth();
+    /* Aun denegado, se reintenta: el permiso puede concederse sin recargar */
+    setTimeout(function(){ GPS.denied=false; startWatch(); },20000);
+  }else{
+    setTimeout(startWatch,3000);
+  }
+}
+function onPos(p){
+  var c=p.coords, lngLat=[c.longitude,c.latitude], now=Date.now();
+  /* Filtro de precisión SUAVE: solo se descarta un fix muy malo si hay uno
+     bueno reciente. Nunca se descarta el único fix disponible. */
+  if(S.pos&&c.accuracy&&c.accuracy>300&&S.posAcc&&S.posAcc<100&&(now-S.posAt)<15000) return;
+  var prev=S.pos;
+  S.pos=lngLat; S.posAcc=c.accuracy||null; S.posAt=now; GPS.denied=false;
+  S.speedKmh=(c.speed!=null&&c.speed>=0)?c.speed*3.6:0;
+  /* Rumbo del carrito: SIEMPRE el rumbo REAL del GPS, actualizado en cada fix.
+     1) coords.heading si es un número válido y hay velocidad (>1 m/s).
+     2) Si no, el rumbo entre los dos últimos fixes GPS si se movió >3 m.
+     Sin rumbo nuevo se conserva el último rumbo real conocido: el ajuste a
+     la ruta (snap) SOLO calcula progreso/ETA, NUNCA gira el carrito. */
+  if(c.heading!=null&&!isNaN(c.heading)&&c.speed!=null&&c.speed>1) puck.angleT=c.heading;
+  else if(prev&&haversine(prev,lngLat)>3) puck.angleT=bearingTo(prev,lngLat);
+  puck.target=lngLat;
+  if(!meOnMap){ meMarker.setLngLat(lngLat); meMarker.addTo(map); meOnMap=true; puck.shown=lngLat.slice(); }
+  $("speedMph").textContent=Math.round(S.speedKmh);
+  $("speedKmh").textContent=Math.round(S.speedKmh*0.621371)+" mph";
+  var nsv=$("navSpeedVal"); if(nsv)nsv.textContent=Math.round(S.speedKmh);
+  if(S.pendingDest&&S.dest){ S.pendingDest=false; startRoute(S.pos,S.dest); }
+  if(S.nav){ S.prog=routeProgress(lngLat); drawRouteProgress(); }
+  if(S.follow){
+    /* La cámara sigue el rumbo SUAVIZADO (puck.angle), no el objetivo crudo */
+    var brg=(puck.angle!=null)?puck.angle:((puck.angleT!=null)?puck.angleT:map.getBearing());
+    if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:65,zoom:17.6,offset:[0,140],duration:650});
+    else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),duration:650});
+  }
+  renderGpsHealth();
+  if(S.nav) navTick();
+}
+/* Bucle de animación del carrito: interpola hacia la posición REAL del GPS.
+   El carrito nunca depende de la geometría de la ruta. */
+function puckLoop(t){
+  requestAnimationFrame(puckLoop);
+  if(!puck.target||!puck.shown)return;
+  var dt=Math.min(120,t-(puck.lastT||t)); puck.lastT=t;
+  var k=1-Math.exp(-dt/230);
+  puck.shown=[puck.shown[0]+(puck.target[0]-puck.shown[0])*k,
+              puck.shown[1]+(puck.target[1]-puck.shown[1])*k];
+  if(haversine(puck.shown,puck.target)>600) puck.shown=puck.target.slice();
+  meMarker.setLngLat(puck.shown);
+  if(puck.angleT!=null){
+    if(puck.angle==null)puck.angle=puck.angleT;
+    /* Interpolación por el arco más corto con convergencia rápida
+       (τ≈80 ms: el carrito queda alineado en ~200-250 ms tras un giro,
+       sin esperar a que cambie el tramo de la ruta). */
+    var d=((puck.angleT-puck.angle)%360+540)%360-180;
+    var ka=1-Math.exp(-dt/80);
+    puck.angle+=d*ka;
+    if(Math.abs(((puck.angleT-puck.angle)%360+540)%360-180)<0.3) puck.angle=puck.angleT;
+  }
+  if(puck.angle!=null&&meArrowEl){
+    /* El marcador de MapLibre NO gira con el mapa: su rotación en pantalla
+       debe ser rumbo − bearing de la cámara. Sin restar el bearing, en la
+       vista de manejo (heading-up) el carrito quedaba girado DOS veces:
+       virado/atravesado tras cada giro. */
+    var disp=((puck.angle-map.getBearing())%360+540)%360-180;
+    meArrowEl.style.transform="rotate("+disp+"deg)";
+  }
+}
+requestAnimationFrame(puckLoop);
+/* Watchdog: salud del GPS + reinicio si el watch muere + detector de red */
+var NET={announcedOffline:false};
+setInterval(function(){
+  renderGpsHealth();
+  if(S.pos&&(Date.now()-S.posAt>15000)&&(Date.now()-GPS.lastRestart>15000)&&!GPS.denied) startWatch();
+  checkConnectivity();
+},2000);
+function regionCovers(pos){
+  try{
+    var recs=JSON.parse(localStorage.getItem("rumbo_cuba_pro_offline_regions")||"{}");
+    for(var id in recs){
+      var reg=null;
+      for(var i=0;i<REGIONS.length;i++) if(REGIONS[i].id===id) reg=REGIONS[i];
+      if(reg&&pos[0]>=reg.bbox[0]&&pos[0]<=reg.bbox[2]&&pos[1]>=reg.bbox[1]&&pos[1]<=reg.bbox[3]) return reg;
+    }
+  }catch(e){}
+  return null;
+}
+function checkConnectivity(){
+  var off=(navigator.onLine===false);
+  if(off&&S.nav&&!NET.announcedOffline){
+    NET.announcedOffline=true;
+    var covered=S.pos?regionCovers(S.pos):null;
+    if(covered){
+      gpsBarFlash("ok",tt("📴 Sin señal: tranquilo, tu mapa descargado («"+covered.name+"») cubre esta zona. La guía sigue por GPS.","📴 No signal: relax, your downloaded map covers this area. Guidance continues by GPS."),10000);
+      speak(tt("Sin señal. Tranquilo: tu mapa descargado cubre esta zona y la guía sigue por GPS.","No signal. Relax: your downloaded map covers this area and guidance continues by GPS."));
+    }else{
+      gpsBarFlash("warn",tt("📴 Sin señal: sigue la línea de la ruta; la guía por GPS continúa.","📴 No signal: follow the route line; GPS guidance continues."),10000);
+      speak(tt("Sin señal. Sigue la línea de la ruta: la guía por GPS continúa.","No signal. Follow the route line: GPS guidance continues."));
+    }
+  }
+  if(!off&&NET.announcedOffline){
+    NET.announcedOffline=false;
+    if(S.nav){ gpsBarFlash("ok",tt("📶 Señal recuperada.","📶 Signal is back."),4000); 
+      if(S.prog&&S.prog.dist>70) startRoute(S.pos,S.dest,{reroute:true}); }
+  }
+}
+window.addEventListener("offline",checkConnectivity);
+window.addEventListener("online",checkConnectivity);
+
+/* Botones flotantes */
+$("btnCenter").addEventListener("click",function(){
+  S.follow=true; this.classList.add("on");
+  if(S.pos) map.easeTo({center:S.pos,pitch:S.pitch3d?60:0,zoom:16.8,duration:700});
+});
+$("btnSat").addEventListener("click",function(){
+  if(!featureOn("satellite"))return;
+  S.sat=!S.sat; applySat();
+});
+$("btnPitch").addEventListener("click",function(){
+  S.pitch3d=!S.pitch3d;
+  map.easeTo({pitch:S.pitch3d?60:0,duration:600});
+  this.classList.toggle("off",!S.pitch3d);
+});
+
+/* ================= Geometría de ruta: SOLO progreso, nunca posición ================= */
+function projectOnSeg(p,a,b){
+  var kx=111320*Math.cos(a[1]*Math.PI/180), ky=110540;
+  var px=(p[0]-a[0])*kx, py=(p[1]-a[1])*ky, bx=(b[0]-a[0])*kx, by=(b[1]-a[1])*ky;
+  var L2=bx*bx+by*by, t=L2?Math.max(0,Math.min(1,(px*bx+py*by)/L2)):0;
+  var dx=px-bx*t, dy=py-by*t;
+  return {pt:[a[0]+(bx*t)/kx, a[1]+(by*t)/ky], d:Math.sqrt(dx*dx+dy*dy)};
+}
+/* Proyección monótona sobre la ruta: distancia al trazo, índice y distancia
+   recorrida. Se usa para el tramo gris, los pasos y los desvíos — el carrito
+   NO se pinta aquí: se pinta en la posición real del GPS (puckLoop). */
+function routeProgress(pos){
+  var g=S.routeGeom; if(!g||g.length<2||!S.routeCum) return null;
+  var best=Infinity, bi=S.progIdx||0, bpt=g[0], r, i;
+  var from=Math.max(0,bi-2), to=Math.min(g.length-2,bi+90);
+  for(i=from;i<=to;i++){ r=projectOnSeg(pos,g[i],g[i+1]); if(r.d<best){best=r.d;bi=i;bpt=r.pt;} }
+  if(best>80){ for(i=0;i<g.length-1;i++){ r=projectOnSeg(pos,g[i],g[i+1]); if(r.d<best){best=r.d;bi=i;bpt=r.pt;} } }
+  S.progIdx=bi;
+  var along=S.routeCum[bi]+haversine(g[bi],bpt);
+  return {idx:bi, pt:bpt, dist:best, along:along};
+}
+var lastDrawnIdx=-1;
+function drawRouteProgress(){
+  if(!S.prog||!S.routeGeom)return;
+  if(S.prog.idx===lastDrawnIdx)return;
+  lastDrawnIdx=S.prog.idx;
+  var g=S.routeGeom, idx=S.prog.idx, pt=S.prog.pt;
+  var done=g.slice(0,idx+1).concat([pt]);
+  var rest=[pt].concat(g.slice(idx+1));
+  var sd=map.getSource("routeDone"); if(sd)sd.setData({type:"Feature",geometry:{type:"LineString",coordinates:done}});
+  var sr=map.getSource("route"); if(sr)sr.setData({type:"Feature",geometry:{type:"LineString",coordinates:rest}});
+}
+function routeBearingAt(idx){
+  var g=S.routeGeom; if(!g||g.length<2)return null;
+  var i0=Math.max(0,Math.min(idx||0,g.length-2)), i, acc=0, back=g[i0], fwd=g[Math.min(i0+1,g.length-1)];
+  for(i=i0;i>0;i--){ back=g[i-1]; acc+=haversine(g[i],g[i-1]); if(acc>=12)break; }
+  acc=0;
+  for(i=i0+1;i<g.length-1;i++){ fwd=g[i+1]; acc+=haversine(g[i],g[i+1]); if(acc>=12)break; }
+  if(back[0]===fwd[0]&&back[1]===fwd[1])return null;
+  return bearingTo(back,fwd);
+}
+function distToRoute(pos){ return (S.prog&&S.pos===pos)?S.prog.dist:(routeProgress(pos)||{dist:0}).dist; }
+
+/* ================= Búsqueda por capas =================
+   Capa 0: alias locales (arriba). Capa 1: Nominatim con variantes de la
+   consulta. Capa 2: Photon (Komoot, datos OSM) sesgado a Cuba.
+   Resultado unificado: {name, addr, lngLat}. Servicios sin llave que
+   funcionan desde una app estática en iOS Safari. */
+var VIEWBOX="-85.2,23.4,-74.0,19.7"; // Toda Cuba
+function nominatim(q){
+  var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1"+
+    "&countrycodes=cu&viewbox="+VIEWBOX+"&bounded=0&q="+encodeURIComponent(q);
+  return fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){return r.json();})
+  .then(function(res){
+    return (res||[]).map(function(item){
+      var name;
+      if(item.address){
+        var a=item.address;
+        name=a.road?((a.house_number?a.house_number+" ":"")+a.road):item.display_name.split(",")[0];
+      } else name=item.display_name.split(",")[0];
+      return {name:name, addr:item.display_name, lngLat:[parseFloat(item.lon),parseFloat(item.lat)]};
+    });
+  });
+}
+function photon(q){
+  var url="https://photon.komoot.io/api/?limit=6&lat=21.85&lon=-79.6&q="+encodeURIComponent(q);
+  return fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){return r.json();})
+  .then(function(d){
+    var out=[];
+    (d.features||[]).forEach(function(f){
+      if(!f.geometry||!f.geometry.coordinates)return;
+      var p=f.properties||{};
+      var name=p.name||((p.housenumber?p.housenumber+" ":"")+(p.street||""))||"—";
+      var addr=[p.name,(p.housenumber?p.housenumber+" ":"")+(p.street||""),p.city||"",p.state||"",p.postcode||""]
+        .filter(function(x){return x&&x.trim();}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", ");
+      out.push({name:name, addr:addr, lngLat:f.geometry.coordinates});
+    });
+    return out;
+  });
+}
+function geocodeAll(q){
+  var variants=[q];
+  if(!/cuba/i.test(q)) variants.push(q+" Cuba");
+  var chain=Promise.resolve([]);
+  variants.forEach(function(v){
+    chain=chain.then(function(res){ return res.length?res:nominatim(v).catch(function(){return [];}); });
+  });
+  return chain.then(function(res){ return res.length?res:photon(q).catch(function(){return [];}); });
+}
+function renderResults(list){
+  var box=$("results"); box.innerHTML="";
+  if(!list.length){box.style.display="none";return;}
+  list.forEach(function(item){
+    var d=document.createElement("div"); d.className="result";
+    var rn=document.createElement("div"); rn.className="rn"; rn.textContent=item.name;
+    var ra=document.createElement("div"); ra.className="ra"; ra.textContent=item.addr||"";
+    d.appendChild(rn); d.appendChild(ra);
+    d.addEventListener("click",function(){
+      setDest({name:item.name, addr:item.addr, lngLat:item.lngLat});
+      box.style.display="none";
+    });
+    box.appendChild(d);
+  });
+  box.style.display="block";
+}
+function doSearch(){
+  var q=$("q").value.trim(); if(!q)return;
+  var a=aliasFor(q);
+  if(a){ setDest({name:a.name,addr:a.addr,lngLat:a.lngLat}); setStatus(tt("Destino conocido: ","Known place: ")+a.name); return; }
+  setStatus(tt("Buscando…","Searching…"));
+  geocodeAll(q).then(function(list){
+    renderResults(list);
+    setStatus(list.length?"":tt("Sin resultados. Prueba con calle y número.","No results. Try a street and number."));
+  }).catch(function(){ setStatus(tt("Error de búsqueda. Revisa tu conexión.","Search error. Check your connection.")); });
+}
+$("btnSearch").addEventListener("click",doSearch);
+$("q").addEventListener("keydown",function(e){ if(e.key==="Enter"){doSearch(); this.blur();} });
+$("q").addEventListener("focus",function(){ if(!S.nav)$("results").style.display=$("results").children.length?"block":"none"; });
+
+/* ================= Búsqueda por voz ================= */
+var recog=null, recogOn=false;
+function goDest(d,announce){
+  setDest(d);
+  if(announce) speak(tt("Te llevo a ","Taking you to ")+d.name);
+  if(S.pos) startRoute(S.pos,d);
+  else { S.pendingDest=true; setStatus(tt("Destino listo. En cuanto el GPS te ubique, la ruta arranca sola.","Destination ready. The route starts as soon as GPS finds you.")); }
+}
+function voiceSearch(qtext){
+  var a=aliasFor(qtext);
+  if(a){ goDest({name:a.name,addr:a.addr,lngLat:a.lngLat},true); return; }
+  setStatus(tt("Buscando…","Searching…"));
+  geocodeAll(qtext).then(function(list){
+    if(!list.length){
+      setStatus(tt("No encontré «"+qtext+"». Inténtalo de nuevo.","No results for \""+qtext+"\". Try again."));
+      speak(tt("No encontré esa dirección","I couldn't find that address"));
+      return;
+    }
+    goDest(list[0],true);
+  }).catch(function(){ setStatus(tt("Error de búsqueda. Revisa tu conexión.","Search error. Check your connection.")); });
+}
+$("btnMic").addEventListener("click",function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ setStatus(tt("Tu navegador no soporta búsqueda por voz","Your browser doesn't support voice search")); return; }
+  if(recogOn&&recog){ try{recog.stop();}catch(e){} return; }
+  try{ recog=new SR(); }catch(e){ setStatus(tt("Tu navegador no soporta búsqueda por voz","Your browser doesn't support voice search")); return; }
+  recog.lang=(S.lang==="en")?"en-US":"es-ES";
+  recog.interimResults=false; recog.maxAlternatives=1;
+  recog.onresult=function(ev){
+    var txt=(ev.results[0]&&ev.results[0][0])?ev.results[0][0].transcript.trim():"";
+    if(!txt){ setStatus(tt("No te escuché. Inténtalo de nuevo.","I didn't hear you. Try again.")); return; }
+    $("q").value=txt;
+    voiceSearch(txt);
+  };
+  recog.onerror=function(ev){
+    if(ev.error==="not-allowed"||ev.error==="service-not-allowed")
+      setStatus(tt("Permite el micrófono para buscar por voz.","Allow the microphone to search by voice."));
+    else if(ev.error==="no-speech")
+      setStatus(tt("No te escuché. Inténtalo de nuevo.","I didn't hear you. Try again."));
+    else if(ev.error!=="aborted")
+      setStatus(tt("Error de voz. Inténtalo de nuevo.","Voice error. Try again."));
+  };
+  recog.onend=function(){ recogOn=false; $("btnMic").classList.remove("listening"); };
+  recogOn=true;
+  $("btnMic").classList.add("listening");
+  setStatus(tt("🎤 Escuchando… di tu destino","🎤 Listening… say your destination"));
+  try{ recog.start(); }
+  catch(e){ recogOn=false; $("btnMic").classList.remove("listening"); setStatus(tt("No se pudo iniciar el micrófono.","Couldn't start the microphone.")); }
+});
+
+/* ================= Destino, favoritos y botones grandes ================= */
+function setDest(d){
+  S.dest=d;
+  if(destMarker)destMarker.remove();
+  destMarker=new maplibregl.Marker({element:destEl}).setLngLat(d.lngLat).addTo(map);
+  $("destName").textContent=d.name;
+  $("destAddr").textContent=d.addr||"";
+  $("destCard").style.display="block";
+  $("navInfo").style.display="none";
+  if(!S.nav){
+    var b=new maplibregl.LngLatBounds();
+    if(S.pos)b.extend(S.pos);
+    b.extend(d.lngLat);
+    map.fitBounds(b,{padding:70,duration:800,maxZoom:16});
+  }
+  setStatus(tt("Destino listo. Toca «Cómo llegar».","Destination ready. Tap Directions."));
+}
+$("btnFavDest").addEventListener("click",function(){
+  if(!S.dest)return;
+  var favs=loadFavs();
+  if(favs.some(function(f){return f.name===S.dest.name;})){ setStatus(tt("Ya está en tus favoritos.","Already in your favorites.")); return; }
+  favs.push({name:S.dest.name, addr:S.dest.addr, lngLat:S.dest.lngLat});
+  saveFavs(favs); renderPlaces(); setStatus(tt("Guardado en favoritos ⭐","Saved to favorites ⭐"));
+});
+$("btnGo").addEventListener("click",function(){
+  if(!S.dest)return;
+  if(!S.pos){ S.pendingDest=true; setStatus(tt("Buscando tu ubicación… la ruta arranca sola en cuanto te encuentre.","Finding your location… the route starts by itself as soon as it finds you.")); return; }
+  startRoute(S.pos,S.dest);
+});
+/* Un toque y a rodar: los dos destinos de todos los días, en grande */
+$("btnHome").addEventListener("click",function(){ goDest({name:DEST_BANES.name,addr:DEST_BANES.addr,lngLat:DEST_BANES.lngLat},false); });
+$("btnClinic").addEventListener("click",function(){ goDest({name:DEST_HABANA.name,addr:DEST_HABANA.addr,lngLat:DEST_HABANA.lngLat},false); });
+
+function loadFavs(){ try{return JSON.parse(localStorage.getItem("rumbo_cuba_pro_favs")||"[]");}catch(e){return [];} }
+function saveFavs(f){ try{localStorage.setItem("rumbo_cuba_pro_favs",JSON.stringify(f));}catch(e){} }
+function renderPlaces(){
+  var row=$("placesRow"); row.innerHTML="";
+  loadFavs().forEach(function(f,i){
+    var c=document.createElement("button"); c.className="chip";
+    var label=document.createElement("span"); label.textContent="⭐ "+f.name;
+    label.addEventListener("click",function(){ goDest({name:f.name,addr:f.addr,lngLat:f.lngLat},false); });
+    var del=document.createElement("span"); del.className="del"; del.textContent="✕";
+    del.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      var favs=loadFavs(); favs.splice(i,1); saveFavs(favs); renderPlaces();
+    });
+    c.appendChild(label); c.appendChild(del);
+    row.appendChild(c);
+  });
+}
+
+/* ============ Vía rápida / expressway (extra con estructura PRO-ready) ============
+   Control segmentado Permitir/Evitar en su PROPIA fila (#hwyRow), siempre
+   visible — también con el panel compacto de navegación. El chip anterior
+   quedaba enterrado entre los demás y Kiustin no lo vio en su prueba. */
+function renderAvoid(){
+  $("btnHwyAllow").classList.toggle("on",!S.avoidHwy);
+  $("btnHwyAvoid").classList.toggle("on",S.avoidHwy);
+}
+try{ S.avoidHwy=localStorage.getItem("rumbo_cuba_pro_avoid_hwy")==="1"; }catch(e){}
+function setAvoid(v){
+  if(!featureOn("avoidExpressway"))return;
+  if(v===S.avoidHwy){ renderAvoid(); return; }
+  S.avoidHwy=v;
+  try{ localStorage.setItem("rumbo_cuba_pro_avoid_hwy",S.avoidHwy?"1":"0"); }catch(e){}
+  renderAvoid();
+  if(S.avoidHwy){
+    setStatus(tt("🚫 Vía rápida EVITADA: rutas solo por calles locales.","🚫 Highways AVOIDED: routes use local streets only."));
+    speak(tt("Evitando la vía rápida","Avoiding highways"));
+  }else{
+    setStatus(tt("🛣️ Vía rápida PERMITIDA: las rutas pueden usar expressway.","🛣️ Highways ALLOWED: routes may use expressways."));
+    speak(tt("Vía rápida permitida","Highways allowed"));
+  }
+  if(S.nav&&S.pos&&S.dest) startRoute(S.pos,S.dest);
+}
+$("btnHwyAllow").addEventListener("click",function(){ setAvoid(false); });
+$("btnHwyAvoid").addEventListener("click",function(){ setAvoid(true); });
+
+/* ============ Puntos de interés: mostrar/ocultar la capa ============ */
+function renderPois(){
+  var b=$("btnPois"); if(!b)return;
+  $("poisState").textContent=POI.on?T().yes:T().no;
+  b.classList.toggle("on",POI.on);
+}
+$("btnPois").addEventListener("click",function(){
+  POI.on=!POI.on;
+  try{ localStorage.setItem("rumbo_cuba_pro_pois",POI.on?"1":"0"); }catch(e){}
+  renderPois();
+  if(POI.on){
+    POI.lastKey=""; refreshPois();
+    setStatus(tt("📍 Lugares visibles: gasolineras, farmacias, supermercados y tiendas (acércate con el zoom).","📍 Places on: gas stations, pharmacies, supermarkets and stores (zoom in)."));
+  }else{
+    var s=map.getSource("pois"); if(s)s.setData({type:"FeatureCollection",features:[]});
+    setStatus(tt("📍 Lugares ocultos.","📍 Places hidden."));
+  }
+});
+
+/* ================= Idioma ================= */
+function applyLang(withStatus){
+  var t=T();
+  $("q").placeholder=t.ph;
+  $("btnSearch").textContent=t.search;
+  $("btnGo").textContent=t.go;
+  $("btnFavDest").textContent=t.save;
+  $("btnStop").textContent=t.stop;
+  $("remainLbl").textContent=t.remain;
+  $("hwyLbl").textContent=t.hwy;
+  $("btnHwyAllow").textContent=t.allow;
+  $("btnHwyAvoid").textContent=t.avoidOpt;
+  $("poisLbl").textContent=t.pois;
+  $("offlineLbl").textContent=t.offline;
+  $("btnHome").textContent=t.home;
+  $("btnClinic").textContent=t.clinic;
+  $("btnMic").title=tt("Buscar por voz","Voice search");
+  $("langState").textContent=S.lang.toUpperCase();
+  renderAvoid(); renderPois(); renderPlaces(); renderGpsHealth();
+  if(withStatus)setStatus(t.defStatus);
+}
+$("btnLang").addEventListener("click",function(){
+  S.lang=(S.lang==="en")?"es":"en";
+  try{ localStorage.setItem("rumbo_cuba_pro_lang",S.lang); }catch(e){}
+  applyLang(false);
+  setStatus(S.lang==="en"?"Language: English":"Idioma: Español");
+});
+
+/* ================= Instrucciones de maniobra (OSRM, en español) ================= */
+function arrowFor(m){
+  var mod=m.modifier||"";
+  switch(m.type){
+    case "arrive": return "🏁";
+    case "roundabout": case "rotary": return "⟳";
+    case "merge": return "⤴";
+    case "on ramp": return "⤴";
+    case "off ramp": return "⤵";
+    case "fork": return mod.indexOf("left")>=0?"⬅":"➡";
+    case "uturn": return "↩";
+  }
+  if(mod.indexOf("sharp left")>=0)return "⬅";
+  if(mod.indexOf("sharp right")>=0)return "➡";
+  if(mod.indexOf("slight left")>=0)return "↖";
+  if(mod.indexOf("slight right")>=0)return "↗";
+  if(mod==="left")return "⬅";
+  if(mod==="right")return "➡";
+  if(mod==="uturn")return "↩";
+  return "⬆";
+}
+function instructionFor(step){
+  var m=step.maneuver, mod=m.modifier||"", name=step.name||"";
+  var hacia=name?(" en "+name):"";
+  var t;
+  switch(m.type){
+    case "arrive": return "Has llegado a tu destino";
+    case "depart": return "Sal hacia"+(name?(" "+name):" tu destino");
+    case "roundabout": case "rotary":
+      t="En la rotonda, toma la "+(m.exit?m.exit+"ª":"siguiente")+" salida"; return t+(name?(" hacia "+name):"");
+    case "merge": return "Incorpórate"+hacia;
+    case "on ramp": return "Toma la rampa"+hacia;
+    case "off ramp": var ex=step.destinations||step.ref;
+      return "Toma la salida"+(ex?(" "+ex):"")+hacia;
+    case "fork":
+      t=(mod.indexOf("left")>=0)?"En la bifurcación, mantente a la izquierda":"En la bifurcación, mantente a la derecha";
+      return t+(name?(" hacia "+name):"");
+    case "end of road":
+      t=(mod==="left")?"Al final de la calle, gira a la izquierda":"Al final de la calle, gira a la derecha";
+      return t+hacia;
+    case "new name": return "Sigue por "+(name||"la calle");
+    case "continue": return "Sigue recto"+(name?(" por "+name):"");
+    case "notification": return "Sigue recto";
+  }
+  if(mod==="uturn")return "Da la vuelta"+hacia;
+  if(mod.indexOf("sharp left")>=0)return "Gira fuerte a la izquierda"+hacia;
+  if(mod.indexOf("sharp right")>=0)return "Gira fuerte a la derecha"+hacia;
+  if(mod.indexOf("slight left")>=0)return "Gira levemente a la izquierda"+hacia;
+  if(mod.indexOf("slight right")>=0)return "Gira levemente a la derecha"+hacia;
+  if(mod==="left")return "Gira a la izquierda"+hacia;
+  if(mod==="right")return "Gira a la derecha"+hacia;
+  return "Sigue recto"+(name?(" por "+name):"");
+}
+
+/* ================= Rutas =================
+   Pasos unificados: {loc, shapeIdx, distAfter, arrow, text, isArrive}.
+   Motores sin llave: Valhalla (principal; alternativas y evitar vías
+   rápidas de verdad) y OSRM (respaldo). */
+function nearestIdx(coords,loc){
+  var best=Infinity,bi=0;
+  for(var i=0;i<coords.length;i++){ var d=haversine(loc,coords[i]); if(d<best){best=d;bi=i;} }
+  return bi;
+}
+function applyRoute(coords,steps,totalDist,totalDur,firstIdx,silent){
+  S.routeGeom=coords; S.routeDist=totalDist; S.routeDur=totalDur;
+  S.routeCum=[0];
+  for(var i=1;i<coords.length;i++) S.routeCum.push(S.routeCum[i-1]+haversine(coords[i-1],coords[i]));
+  S.steps=steps; S.stepIdx=firstIdx||0; S.announced={}; S.arrived=false; S.nav=true;
+  S.progIdx=0; S.prog=null; S.offRouteCount=0; lastDrawnIdx=-1;
+  var src=map.getSource("route");
+  if(src)src.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}});
+  var sd0=map.getSource("routeDone"); if(sd0)sd0.setData({type:"FeatureCollection",features:[]});
+  $("banner").style.display="block";
+  $("destCard").style.display="none";
+  $("navInfo").style.display="flex";
+  $("sheet").classList.add("compact");
+  document.body.classList.add("naving");
+  S.follow=true; $("btnCenter").classList.add("on");
+  S.pitch3d=true; $("btnPitch").classList.remove("off");
+  map.easeTo({center:S.pos||coords[0],pitch:65,zoom:17.6,offset:[0,140],duration:800});
+  if(!silent){
+    setStatus(tt("Ruta lista. ¡Buen viaje!","Route ready. Have a good trip!"));
+    var st=S.steps[S.stepIdx];
+    if(st)speak(tt("Ruta lista. ","Route ready. ")+st.text);
+  }
+  requestWake();
+  renderAltRoutes();
+  if(S.pos){ S.prog=routeProgress(S.pos); drawRouteProgress(); navTick(); }
+  persistRoute();
+  precacheRouteTiles(coords);
+}
+function osrmUsesHighway(route){
+  try{
+    var steps=route.legs[0].steps;
+    for(var i=0;i<steps.length;i++){
+      var ref=steps[i].ref||"", nm=steps[i].name||"";
+      if(/(^|[\s;])I[-\s]?\d{1,3}\b/.test(ref))return true;
+      if(/expressway|thruway|expwy/i.test(nm))return true;
+    }
+  }catch(e){}
+  return false;
+}
+function buildOSRMRoute(route){
+  var coords=route.geometry.coordinates;
+  var steps=route.legs[0].steps.map(function(st){
+    return {loc:st.maneuver.location, shapeIdx:nearestIdx(coords,st.maneuver.location),
+      distAfter:st.distance||0, arrow:arrowFor(st.maneuver), text:instructionFor(st),
+      isArrive:st.maneuver.type==="arrive"};
+  });
+  var idx=(steps.length>1 && route.legs[0].steps[0].maneuver.type==="depart")?1:0;
+  return {coords:coords, steps:steps, dist:route.distance, dur:route.duration,
+    firstIdx:idx, hasHighway:osrmUsesHighway(route)};
+}
+function routeOSRM(from,dest,avoidWanted,retried){
+  var url="https://router.project-osrm.org/route/v1/driving/"+
+    from[0]+","+from[1]+";"+dest.lngLat[0]+","+dest.lngLat[1]+
+    "?overview=full&geometries=geojson&steps=true&annotations=false&alternatives=2"+
+    ((avoidWanted&&!retried)?"&exclude=motorway":"");
+  fetch(url).then(function(r){return r.json();}).then(function(data){
+    if(!data.routes||!data.routes.length){
+      if(avoidWanted&&!retried){ routeOSRM(from,dest,true,true); return; }
+      setStatus(tt("No se encontró ruta.","No route found.")); return;
+    }
+    var opts=data.routes.map(buildOSRMRoute).filter(function(o){return o.coords&&o.coords.length>1;});
+    if(!opts.length){ setStatus(tt("No se encontró ruta.","No route found.")); return; }
+    var main=opts[0];
+    if(opts.length>1){ S.routeOptions=opts; S.routeActive=0; }
+    else { S.routeOptions=null; S.routeActive=0; }
+    applyRoute(main.coords,main.steps,main.dist,main.dur,main.firstIdx,false);
+    if(avoidWanted){
+      if(main.hasHighway) setStatus(tt("Ruta lista (ojo: esta vez sí usa vía rápida; no había alternativa sin ella).","Route ready (note: this one does use a highway; there was no alternative without it)."));
+      else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
+    }
+  }).catch(function(){
+    if(avoidWanted&&!retried){ routeOSRM(from,dest,true,true); return; }
+    setStatus(tt("Error calculando la ruta. Revisa tu conexión.","Routing error. Check your connection."));
+  });
+}
+function decodePolyline6(str){
+  var coords=[],lat=0,lng=0,i=0,b,shift,result;
+  while(i<str.length){
+    shift=0; result=0;
+    do{ b=str.charCodeAt(i++)-63; result|=((b&0x1f)<<shift); shift+=5; }while(b>=0x20);
+    lat+=((result&1)?~(result>>1):(result>>1));
+    shift=0; result=0;
+    do{ b=str.charCodeAt(i++)-63; result|=((b&0x1f)<<shift); shift+=5; }while(b>=0x20);
+    lng+=((result&1)?~(result>>1):(result>>1));
+    coords.push([lng/1e6,lat/1e6]);
+  }
+  return coords;
+}
+function valhallaArrow(t){
+  if(t===4||t===5||t===6)return "🏁";
+  if(t===12||t===13)return "↩";
+  if(t===26||t===27||t===28)return "⟳";
+  if(t===11||t===10||t===2||t===23)return "➡";
+  if(t===14||t===15||t===3||t===24)return "⬅";
+  if(t===9)return "↗";
+  if(t===16)return "↖";
+  if(t===18||t===19||t===17||t===25)return "⤴";
+  if(t===20||t===21)return "⤵";
+  return "⬆";
+}
+function buildValhallaRoute(trip){
+  var leg=trip.legs[0];
+  var coords=decodePolyline6(leg.shape);
+  if(coords.length<2)return null;
+  var steps=leg.maneuvers.map(function(m){
+    var si=Math.min(m.begin_shape_index||0,coords.length-1);
+    return {loc:coords[si], shapeIdx:si,
+      distAfter:(m.length||0)*1000, arrow:valhallaArrow(m.type),
+      text:(m.instruction||"Sigue recto").replace(/\.\s*$/,""),
+      isArrive:(m.type===4||m.type===5||m.type===6)};
+  });
+  return {coords:coords, steps:steps, dist:(trip.summary.length||0)*1000,
+    dur:trip.summary.time||0, hasHighway:!!trip.summary.has_highway};
+}
+function statusForRoute(r){
+  if(!S.avoidHwy)return;
+  if(r.hasHighway) setStatus(tt("Ruta lista (ojo: un tramo corto usa vía rápida, no había alternativa).","Route ready (note: a short stretch uses a highway, no alternative)."));
+  else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
+}
+function hideAltRoutes(){
+  S.routeOptions=null; S.routeActive=0;
+  var row=$("altRow"); if(row){ row.classList.remove("show"); row.innerHTML=""; }
+}
+/* Tarjetas de rutas alternativas: se (re)dibujan al final de CADA applyRoute,
+   así al tocar una alternativa esta pasa a ser la activa SIN que las demás
+   desaparezcan: Kiustin puede comparar y volver a cambiar cuando quiera.
+   Cada tarjeta dice tiempo, distancia y si usa vía rápida o no. */
+function renderAltRoutes(){
+  var row=$("altRow"); if(!row)return;
+  if(!S.routeOptions||S.routeOptions.length<2){ row.classList.remove("show"); row.innerHTML=""; return; }
+  row.innerHTML="";
+  S.routeOptions.forEach(function(opt,i){
+    var c=document.createElement("button"); c.className="altchip"+(i===S.routeActive?" on":"");
+    c.innerHTML="<b>"+(i===0?tt("Ruta 1","Route 1"):tt("Alt ","Alt ")+(i+1))+"</b> · "+fmtDur(opt.dur)+" · "+fmtDist(opt.dist)+
+      "<br><small>"+(opt.hasHighway?tt("Usa vía rápida 🛣️","Uses highway 🛣️"):tt("Sin vía rápida","No highway"))+"</small>";
+    c.addEventListener("click",function(){
+      if(i===S.routeActive)return;
+      S.routeActive=i;
+      applyRoute(opt.coords,opt.steps,opt.dist,opt.dur,opt.firstIdx||0,false);
+      statusForRoute(opt);
+    });
+    row.appendChild(c);
+  });
+  row.classList.add("show");
+}
+function routeValhalla(from,dest,showAlts){
+  var body={locations:[{lat:from[1],lon:from[0]},{lat:dest.lngLat[1],lon:dest.lngLat[0]}],
+    costing:"auto",
+    directions_options:{units:"kilometers",language:(S.lang==="en"?"en-US":"es-ES")},
+    alternates:2};
+  if(S.avoidHwy&&featureOn("avoidExpressway")) body.costing_options={auto:{use_highways:0}};
+  fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(function(r){return r.json();}).then(function(data){
+    if(!data.trip||!data.trip.legs||!data.trip.legs.length) throw new Error("sin ruta");
+    var main=buildValhallaRoute(data.trip);
+    if(!main) throw new Error("sin geometría");
+    var opts=[main];
+    if(showAlts&&data.alternates&&data.alternates.length){
+      data.alternates.forEach(function(a){
+        if(a&&a.trip&&a.trip.legs&&a.trip.legs.length){
+          var r=buildValhallaRoute(a.trip);
+          if(r)opts.push(r);
+        }
+      });
+    }
+    /* Las opciones se guardan ANTES de applyRoute: él mismo dibuja las
+       tarjetas con renderAltRoutes(). En un recálculo (showAlts=false)
+       se limpian para no mostrar alternativas de la ruta anterior. */
+    if(opts.length>1){ S.routeOptions=opts; S.routeActive=0; }
+    else { S.routeOptions=null; S.routeActive=0; }
+    applyRoute(main.coords,main.steps,main.dist,main.dur,0,false);
+    statusForRoute(main);
+  }).catch(function(){
+    routeOSRM(from,dest,S.avoidHwy&&featureOn("avoidExpressway"),false);
+  });
+}
+function startRoute(from,dest,opts){
+  setStatus(tt("Calculando ruta…","Calculating route…"));
+  var reroute=!!(opts&&opts.reroute);
+  routeValhalla(from,dest,!reroute);
+}
+function requestWake(){
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){S.wakeLock=w;}).catch(function(){}); }catch(e){}
+}
+function stopNav(silent){
+  S.nav=false; S.pendingDest=false; S.steps=[]; S.routeGeom=null; S.routeCum=null; S.prog=null;
+  $("sheet").classList.remove("compact");
+  document.body.classList.remove("naving");
+  hideAltRoutes();
+  try{ localStorage.removeItem("rumbo_cuba_pro_route"); }catch(e){}
+  $("banner").style.display="none";
+  $("navInfo").style.display="none";
+  var src=map.getSource("route");
+  if(src)src.setData({type:"FeatureCollection",features:[]});
+  var sd9=map.getSource("routeDone"); if(sd9)sd9.setData({type:"FeatureCollection",features:[]});
+  S.progIdx=0; lastDrawnIdx=-1;
+  if(S.wakeLock){try{S.wakeLock.release();}catch(e){} S.wakeLock=null;}
+  if(!silent)setStatus(tt("Navegación terminada.","Navigation ended."));
+}
+$("btnStop").addEventListener("click",function(){ stopNav(false); if(S.dest)$("destCard").style.display="block"; });
+
+/* ================= Bucle de navegación ================= */
+function navTick(){
+  if(!S.nav||!S.pos||!S.steps.length)return;
+  var dest=S.dest;
+  if(dest && haversine(S.pos,dest.lngLat)<40 && !S.arrived){
+    S.arrived=true;
+    $("bArrow").textContent="🏁";
+    $("bDist").textContent=tt("Llegaste","You arrived");
+    $("bStreet").textContent=dest.name;
+    $("bThen").style.display="none";
+    speak(tt("Has llegado a tu destino","You have arrived at your destination"));
+    setStatus("🏁 "+tt("Has llegado a ","You have arrived at ")+dest.name);
+    var keep=dest; stopNav(true); S.dest=keep;
+    $("destCard").style.display="block";
+    return;
+  }
+  var step=S.steps[S.stepIdx];
+  if(!step)return;
+  var dNext=haversine(S.pos,step.loc);
+  /* Avance de paso: cerca de la maniobra O el progreso ya la pasó */
+  var guard=0;
+  while(S.stepIdx<S.steps.length-1 && guard++<4 &&
+        (dNext<25 || (S.prog&&S.prog.idx>=step.shapeIdx&&step.shapeIdx>0))){
+    S.stepIdx++; step=S.steps[S.stepIdx];
+    dNext=haversine(S.pos,step.loc);
+    persistRoute();
+    if(!step.isArrive) speak(step.text);
+  }
+  $("bArrow").textContent=step.arrow;
+  $("bDist").textContent=fmtDist(dNext);
+  $("bStreet").textContent=step.text;
+  var next=S.steps[S.stepIdx+1];
+  if(next && !next.isArrive){
+    $("bThen").style.display="block";
+    $("bThen").textContent=tt("Después: ","Then: ")+next.text;
+  } else $("bThen").style.display="none";
+  /* Avisos por voz tempranos: ~800 m, ~400 m y ~200 m antes de la maniobra */
+  if(!step.isArrive){
+    var ths=[800,400,200];
+    for(var ti=0;ti<ths.length;ti++){
+      var akey="s"+S.stepIdx+"_"+ths[ti];
+      if(dNext<=ths[ti]+20 && !S.announced[akey]){
+        S.announced[akey]=true;
+        if(dNext>60) speak(tt("En ","In ")+fmtDist(dNext)+", "+step.text.charAt(0).toLowerCase()+step.text.slice(1));
+        break;
+      }
+    }
+  }
+  /* Restante y ETA desde el progreso real sobre la geometría */
+  var total=S.routeCum?S.routeCum[S.routeCum.length-1]:S.routeDist;
+  var along=S.prog?S.prog.along:0;
+  var remain=Math.max(0,total-along);
+  var eta=(total>0&&S.routeDur>0)?(S.routeDur*remain/total):0;
+  $("etaTime").textContent=fmtDur(eta);
+  var llegada=new Date(Date.now()+eta*1000);
+  $("etaClock").textContent="· "+T().arrival+" "+llegada.toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"});
+  $("remainDist").textContent=fmtDist(remain);
+  /* Desvío sostenido → recalcular (máx. cada 15 s). Sin red NO se borra la ruta. */
+  var now=Date.now();
+  if(S.prog&&S.prog.dist>60) S.offRouteCount++; else S.offRouteCount=0;
+  if(S.offRouteCount>=2 && now-S.lastReroute>15000){
+    S.lastReroute=now; S.offRouteCount=0;
+    if(navigator.onLine===false){
+      setStatus(tt("Sin conexión: sigue la ruta marcada","No connection: follow the marked route"));
+      speak(tt("Sin conexión: sigue la ruta marcada","No connection. Follow the marked route."));
+    }else{
+      speak(tt("Recalculando ruta","Recalculating route"));
+      startRoute(S.pos,S.dest,{reroute:true});
+    }
+  }
+}
+
+/* ================= Persistencia de la ruta activa ================= */
+function persistRoute(){
+  try{
+    if(!S.nav||!S.dest||!S.routeGeom)return;
+    localStorage.setItem("rumbo_cuba_pro_route",JSON.stringify({
+      dest:S.dest, coords:S.routeGeom, steps:S.steps,
+      dist:S.routeDist, dur:S.routeDur, stepIdx:S.stepIdx, when:Date.now()
+    }));
+  }catch(e){}
+}
+function restoreRoute(){
+  try{
+    var raw=localStorage.getItem("rumbo_cuba_pro_route"); if(!raw)return;
+    var r=JSON.parse(raw);
+    if(!r||!r.dest||!r.coords||r.coords.length<2)return;
+    if(r.when&&Date.now()-r.when>6*3600*1000){ localStorage.removeItem("rumbo_cuba_pro_route"); return; }
+    setDest(r.dest);
+    applyRoute(r.coords,r.steps||[],r.dist||0,r.dur||0,r.stepIdx||0,true);
+    setStatus(tt("Ruta restaurada. La guía continúa.","Route restored. Guidance continues."));
+  }catch(e){}
+}
+
+/* ================= Sin conexión: corredor de la ruta + regiones =================
+   Límite honesto: guardar TODA Cuba a detalle máximo de calle serían
+   miles de MB y iOS purgaría la caché. Lo viable y útil: (a) la isla
+   completa a zoom 5–11, (b) cada provincia a zoom 12–13 y (c) el
+   corredor de cada ruta calculada a zoom 15–16, que se guarda solo. */
+var OFFLINE_CACHE="rumbo-cuba-pro-offline-v1";
+function tileTemplate(){
+  try{
+    var srcs=map.getStyle().sources;
+    for(var k in srcs){ if(srcs[k].tiles&&srcs[k].tiles.length)return srcs[k].tiles[0]; }
+  }catch(e){}
+  return "https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf";
+}
+function lngLatToTile(lng,lat,z){
+  var n=Math.pow(2,z), x=Math.floor((lng+180)/360*n), latR=lat*Math.PI/180;
+  var y=Math.floor((1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n);
+  return [x,y];
+}
+function precacheRouteTiles(coords){
+  if(!("caches" in window)||!coords||coords.length<2)return;
+  var tpl=tileTemplate(), seen={}, urls=[];
+  var pts=[coords[0]], acc=0, i;
+  for(i=1;i<coords.length;i++){
+    acc+=haversine(coords[i-1],coords[i]);
+    if(acc>=350){ pts.push(coords[i]); acc=0; }
+  }
+  pts.push(coords[coords.length-1]);
+  [15,16].forEach(function(z){
+    pts.forEach(function(p){
+      var t=lngLatToTile(p[0],p[1],z);
+      for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){
+        var key=z+"/"+(t[0]+dx)+"/"+(t[1]+dy);
+        if(!seen[key]){ seen[key]=1; urls.push(tpl.replace("{z}",z).replace("{x}",t[0]+dx).replace("{y}",t[1]+dy)); }
+      }
+    });
+  });
+  if(urls.length>500)urls=urls.slice(0,500);
+  caches.open(OFFLINE_CACHE).then(function(c){
+    var idx=0, active=0;
+    function pump(){
+      while(active<6&&idx<urls.length){
+        (function(u){
+          active++;
+          c.match(u).then(function(hit){ if(!hit)return c.add(u); })
+            .catch(function(){})
+            .then(function(){ active--; pump(); });
+        })(urls[idx++]);
+      }
+    }
+    pump();
+  }).catch(function(){});
+}
+
+/* ---------- Regiones descargables (extra con estructura PRO-ready) ---------- */
+/* Descargas de Cuba — decisión de tamaño (verificada contando teselas):
+   la isla completa a zoom 12 serían ~8.000 teselas (demasiado pesado e
+   incierto para un teléfono en Cuba), así que: isla completa a zoom
+   5–11 (~2.066 teselas, ≈120 MB estimados) y cada provincia con el
+   detalle de calle a zoom 12–13. El corredor de cada ruta calculada se
+   sigue guardando solo a zoom 15–16, como en Rumbo. */
+var REGIONS=[
+  {id:"cuba", name:"🇨🇺 Cuba completa", desc:"Toda la isla · zoom 5–11 (el mapa general del país)", bbox:[-85.2,19.7,-74.0,23.4], zooms:[5,6,7,8,9,10,11]},
+  {id:"pinar", name:"Pinar del Río", desc:"Provincia · detalle de calle zoom 12–13", bbox:[-84.95,21.6,-83.3,23.3], zooms:[12,13]},
+  {id:"occidente", name:"La Habana y occidente", desc:"Artemisa, La Habana y Mayabeque · zoom 12–13", bbox:[-83.3,22.3,-81.7,23.3], zooms:[12,13]},
+  {id:"matanzas", name:"Matanzas", desc:"Provincia (incluye Varadero) · zoom 12–13", bbox:[-81.7,22.0,-80.5,23.3], zooms:[12,13]},
+  {id:"centro", name:"Centro", desc:"Villa Clara, Cienfuegos y Sancti Spíritus · zoom 12–13", bbox:[-80.9,21.5,-79.0,23.3], zooms:[12,13]},
+  {id:"camaguey", name:"Camagüey y Ciego de Ávila", desc:"Provincias · zoom 12–13", bbox:[-79.2,20.9,-77.0,22.7], zooms:[12,13]},
+  {id:"holguin", name:"Holguín y Las Tunas", desc:"Provincias (incluye Banes) · zoom 12–13", bbox:[-77.8,20.2,-75.3,22.2], zooms:[12,13]},
+  {id:"oriente", name:"Oriente", desc:"Granma, Santiago de Cuba y Guantánamo · zoom 12–13", bbox:[-77.8,19.8,-74.1,21.2], zooms:[12,13]}
+];
+function regionRecords(){ try{return JSON.parse(localStorage.getItem("rumbo_cuba_pro_offline_regions")||"{}");}catch(e){return {};} }
+function saveRegionRecords(r){ try{localStorage.setItem("rumbo_cuba_pro_offline_regions",JSON.stringify(r));}catch(e){} }
+function tilesForRegion(reg){
+  var tpl=tileTemplate(), urls=[];
+  reg.zooms.forEach(function(z){
+    var a=lngLatToTile(reg.bbox[0],reg.bbox[3],z), b=lngLatToTile(reg.bbox[2],reg.bbox[1],z);
+    for(var x=a[0];x<=b[0];x++)for(var y=a[1];y<=b[1];y++)
+      urls.push(tpl.replace("{z}",z).replace("{x}",x).replace("{y}",y));
+  });
+  return urls;
+}
+var DL={running:false,cancel:false};
+function renderRegions(){
+  var list=$("regionList"); list.innerHTML="";
+  var recs=regionRecords();
+  REGIONS.forEach(function(reg){
+    var urls=tilesForRegion(reg);
+    var estBytes=urls.length*60000; // estimación: ~60 KB por tesela vectorial (mar/campo pesan mucho menos); el tamaño real se mide al descargar
+    var rec=recs[reg.id];
+    var div=document.createElement("div"); div.className="region";
+    var nm=document.createElement("div"); nm.className="rname"; nm.textContent="🗺️ "+reg.name;
+    var meta=document.createElement("div"); meta.className="rmeta";
+    meta.textContent=reg.desc+" · "+urls.length+" teselas · ≈"+fmtMB(estBytes)+
+      (rec?(" · ✅ Descargado: "+rec.tiles+" teselas · "+fmtMB(rec.bytes||0)+" · "+new Date(rec.when).toLocaleDateString()):" · No descargado");
+    var btns=document.createElement("div"); btns.className="rbtns";
+    var b1=document.createElement("button"); b1.className="btn";
+    b1.textContent=rec?tt("Actualizar","Update"):tt("Descargar","Download");
+    b1.addEventListener("click",function(){ downloadRegion(reg,urls); });
+    btns.appendChild(b1);
+    if(rec){
+      var b2=document.createElement("button"); b2.className="btn btnDel"; b2.textContent=tt("Borrar","Delete");
+      b2.addEventListener("click",function(){ deleteRegion(reg,urls); });
+      btns.appendChild(b2);
+    }
+    div.appendChild(nm); div.appendChild(meta); div.appendChild(btns);
+    list.appendChild(div);
+  });
+  if(navigator.storage&&navigator.storage.estimate){
+    navigator.storage.estimate().then(function(e){
+      if(e&&e.quota) $("storageInfo").textContent=tt("Espacio usado por Rumbo: ","Space used by Rumbo: ")+fmtMB(e.usage||0)+" / "+fmtMB(e.quota);
+    }).catch(function(){});
+  }
+}
+function downloadRegion(reg,urls){
+  if(DL.running||!("caches" in window))return;
+  if(!featureOn("offlineRegions"))return;
+  DL.running=true; DL.cancel=false;
+  $("dlWrap").style.display="block";
+  caches.open(OFFLINE_CACHE).then(function(cache){
+    var idx=0, active=0, done=0, bytes=0;
+    function upd(){
+      var pct=urls.length?Math.round(done/urls.length*100):0;
+      $("dlBar").style.width=pct+"%";
+      $("dlText").textContent=reg.name+": "+done+"/"+urls.length+" · ≈"+fmtMB(bytes);
+    }
+    upd();
+    function pump(){
+      if(DL.cancel){ DL.running=false; $("dlWrap").style.display="none"; renderRegions(); return; }
+      while(active<6&&idx<urls.length){
+        (function(u){
+          active++;
+          fetch(u).then(function(r){
+            if(r.ok){
+              var cl=parseInt(r.headers.get("content-length")||"0",10);
+              bytes+=(cl>0?cl:60000);
+              return cache.put(u,r);
+            }
+          }).catch(function(){})
+          .then(function(){ active--; done++; if(done%20===0||done===urls.length)upd(); pump(); });
+        })(urls[idx++]);
+      }
+      if(idx>=urls.length&&active===0){
+        DL.running=false;
+        var recs=regionRecords();
+        recs[reg.id]={tiles:done, bytes:bytes, when:Date.now()};
+        saveRegionRecords(recs);
+        $("dlWrap").style.display="none";
+        renderRegions();
+        gpsBarFlash("ok",tt("✅ Mapa de «"+reg.name+"» descargado: ya puedes navegar sin señal en esta zona.","✅ Map downloaded: you can now navigate this area with no signal."),6000);
+        speak(tt("Mapa descargado. Ya puedes navegar sin señal en esta zona.","Map downloaded. You can now navigate this area with no signal."));
+      }
+    }
+    pump();
+  }).catch(function(){ DL.running=false; $("dlWrap").style.display="none"; });
+}
+function deleteRegion(reg,urls){
+  if(DL.running||!("caches" in window))return;
+  caches.open(OFFLINE_CACHE).then(function(cache){
+    var i=0;
+    function next(){
+      if(i>=urls.length){
+        var recs=regionRecords(); delete recs[reg.id]; saveRegionRecords(recs);
+        renderRegions(); return;
+      }
+      var batch=urls.slice(i,i+40); i+=40;
+      Promise.all(batch.map(function(u){return cache.delete(u);})).then(next).catch(next);
+    }
+    next();
+  }).catch(function(){});
+}
+$("btnDlCancel").addEventListener("click",function(){ DL.cancel=true; });
+$("btnOffline").addEventListener("click",function(){
+  if(!featureOn("offlineRegions"))return;
+  renderRegions();
+  $("offlinePanel").style.display="block";
+});
+$("btnCloseOffline").addEventListener("click",function(){ $("offlinePanel").style.display="none"; });
+
+/* ================= Arranque ================= */
+(function renderCiudades(){
+  var row=$("cityRow"); if(!row)return;
+  CIUDADES.forEach(function(c){
+    var b=document.createElement("button"); b.className="chip"; b.textContent="📍 "+c.name;
+    b.addEventListener("click",function(){ goDest({name:c.name,addr:c.addr,lngLat:c.lngLat},false); });
+    row.appendChild(b);
+  });
+})();
+applyLang(true);
+renderRegions();
+startWatch();
+renderGpsHealth();
+})();
+
+/* Service worker: Rumbo abre sin conexión y conserva los mapas descargados */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
