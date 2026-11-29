@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Propina — Propinas y turnos</title>
+<meta name="description" content="Anota tus propinas y tus turnos, descubre cuánto ganas de verdad por hora y alcanza tu meta de ahorro. Track your tips and shifts and see your real hourly rate.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#062a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Propina">
+<style>
+  :root{
+    --bg:#062a30; --panel:rgba(10,61,66,.92); --panel2:rgba(14,80,84,.85);
+    --gold:#f5c542; --gold2:#ffd968; --teal:#17e6c8; --txt:#f4f1e6; --muted:#a8c8c2;
+    --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(120% 90% at 50% 0%, #0d4a4c 0%, var(--bg) 55%, #04191d 100%);
+    color:var(--txt); min-height:100vh;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 28px);
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  header{text-align:center;margin-bottom:14px;position:relative;}
+  header img{width:92px;height:92px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(245,197,66,.35);}
+  h1{margin:12px 0 2px;font-size:34px;letter-spacing:.5px;color:var(--gold);text-shadow:0 2px 14px rgba(245,197,66,.35);}
+  .sub{color:var(--muted);font-size:15px;margin:0;}
+  .langbar{display:flex;justify-content:center;gap:8px;margin-top:14px;}
+  .langbtn{
+    border:1px solid rgba(245,197,66,.4);background:rgba(0,0,0,.3);color:var(--muted);
+    border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .langbtn.on{background:linear-gradient(180deg,var(--gold2),#dfa91f);color:#231a02;border-color:transparent;box-shadow:0 4px 14px rgba(245,197,66,.35);}
+  .card{
+    background:linear-gradient(165deg,var(--panel2),var(--panel));
+    border:1px solid rgba(245,197,66,.28); border-radius:var(--radius);
+    padding:18px; margin:16px 0; box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .card h2{margin:0 0 6px;font-size:19px;color:var(--gold2);}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .stat{background:rgba(0,0,0,.3);border:1px solid rgba(245,197,66,.18);border-radius:14px;padding:12px 8px;text-align:center;}
+  .stat .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+  .stat .val{font-size:21px;font-weight:800;color:#fff;margin-top:4px;}
+  .stat .det{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35;}
+  .bignum{
+    margin-top:14px;border:1px solid rgba(23,230,200,.5);background:rgba(23,230,200,.08);
+    border-radius:16px;padding:14px;text-align:center;
+  }
+  .bignum .lab{font-size:13px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+  .bignum .val{font-size:40px;font-weight:800;color:var(--gold);text-shadow:0 2px 14px rgba(245,197,66,.35);line-height:1.15;}
+  .bignum .det{font-size:13px;color:var(--muted);}
+  .summary{
+    margin-top:14px;font-size:16px;line-height:1.5;background:rgba(0,0,0,.25);
+    border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;
+  }
+  .summary b{color:var(--gold2);}
+  label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 6px;font-weight:600;}
+  label:first-of-type{margin-top:2px;}
+  input[type="date"],input[type="number"]{
+    width:100%;font-size:18px;padding:12px;border-radius:12px;border:2px solid rgba(245,197,66,.35);
+    background:rgba(0,0,0,.35);color:#fff;outline:none;color-scheme:dark;
+  }
+  input:focus{border-color:var(--gold);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .bigbtn{
+    width:100%;margin-top:18px;border:none;border-radius:16px;padding:15px;font-size:18px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold2),#dfa91f);color:#231a02;box-shadow:0 6px 18px rgba(245,197,66,.35);
+  }
+  .bigbtn:active{transform:scale(.97);}
+  .smallbtn{
+    border:1px solid rgba(245,197,66,.4);background:rgba(0,0,0,.3);color:var(--gold2);
+    border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;
+  }
+  .smallbtn:active{transform:scale(.96);}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:22px;}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .bar .amt{font-size:11px;color:var(--gold2);font-weight:700;margin-bottom:5px;white-space:nowrap;}
+  .bar .col{
+    width:100%;max-width:44px;border-radius:8px 8px 4px 4px;min-height:4px;
+    background:linear-gradient(180deg,var(--gold2),#c8931a);
+    box-shadow:0 4px 10px rgba(0,0,0,.4), inset 0 2px 4px rgba(255,255,255,.45);
+  }
+  .bar.today .col{background:linear-gradient(180deg,#7ff5e2,var(--teal));}
+  .bar .day{font-size:11.5px;color:var(--muted);margin-top:7px;text-transform:capitalize;}
+  .bar.today .day{color:var(--teal);font-weight:700;}
+  .prog{height:22px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid rgba(245,197,66,.3);overflow:hidden;margin:10px 0 6px;}
+  .prog .fill{
+    height:100%;width:0%;border-radius:999px;transition:width .5s ease;
+    background:linear-gradient(90deg,#0da88f,var(--teal));
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.4);
+  }
+  .goalnums{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);}
+  .goalnums b{color:#fff;}
+  .hist{border-top:1px solid rgba(245,197,66,.18);padding:13px 0 3px;}
+  .hist:first-of-type{border-top:none;padding-top:4px;}
+  .hist .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .hist .date{font-weight:700;font-size:16px;color:#fff;text-transform:capitalize;}
+  .hist .tot{font-weight:800;font-size:17px;color:var(--gold);}
+  .hist .det{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .hist .det b{color:var(--txt);}
+  .del{
+    flex:none;border:1px solid rgba(255,120,120,.45);background:rgba(120,0,0,.25);color:#ffb3b3;
+    border-radius:10px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .del:active{transform:scale(.94);}
+  .none{font-size:15px;color:var(--muted);padding:6px 0 2px;line-height:1.5;}
+  .saved-msg{font-size:14px;color:var(--teal);font-weight:700;margin-top:10px;min-height:18px;}
+  .foot{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:20px;}
+  .foot b{color:var(--gold2);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon-512.png" alt="Mi Propina">
+    <h1 data-i18n="appname">MI PROPINA</h1>
+    <p class="sub" data-i18n="tagline">Tus propinas y tus turnos, claros como el agua</p>
+    <div class="langbar">
+      <button class="langbtn" id="lang-es">Español</button>
+      <button class="langbtn" id="lang-en">English</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2 data-i18n="dash_t">📊 Tu dinero</h2>
+    <div class="grid">
+      <div class="stat"><div class="lab" data-i18n="today">Hoy</div><div class="val" id="d-today">$0</div><div class="det" id="d-today-det"></div></div>
+      <div class="stat"><div class="lab" data-i18n="week">Esta semana</div><div class="val" id="d-week">$0</div><div class="det" id="d-week-det"></div></div>
+      <div class="stat"><div class="lab" data-i18n="month">Este mes</div><div class="val" id="d-month">$0</div><div class="det" id="d-month-det"></div></div>
+    </div>
+    <div class="bignum">
+      <div class="lab" data-i18n="realrate">⭐ Tu hora real</div>
+      <div class="val" id="d-rate">$0.00</div>
+      <div class="det" id="d-rate-det"></div>
+    </div>
+    <div class="summary" id="d-summary"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="chart_t">📈 Últimos 7 días</h2>
+    <p class="hint" data-i18n="chart_h">Propinas de cada día (efectivo + tarjeta).</p>
+    <div class="chart" id="chart"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="add_t">➕ Anotar un turno</h2>
+    <label for="f-date" data-i18n="f_date">Fecha</label>
+    <input id="f-date" type="date">
+    <div class="row2">
+      <div>
+        <label for="f-hours" data-i18n="f_hours">Horas trabajadas</label>
+        <input id="f-hours" type="number" inputmode="decimal" min="0" step="0.25" placeholder="8">
+      </div>
+      <div>
+        <label for="f-wage" data-i18n="f_wage">Sueldo base por hora ($)</label>
+        <input id="f-wage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="10.00">
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="f-cash" data-i18n="f_cash">Propinas en efectivo ($)</label>
+        <input id="f-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+      </div>
+      <div>
+        <label for="f-card" data-i18n="f_card">Propinas con tarjeta ($)</label>
+        <input id="f-card" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+      </div>
+    </div>
+    <button class="bigbtn" id="f-save" data-i18n="f_save">Guardar turno</button>
+    <div class="saved-msg" id="f-msg"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="goal_t">🎯 Tu meta de ahorro</h2>
+    <p class="hint" data-i18n="goal_h">Aparta un % de cada propina y mira cómo crece tu guardadito.</p>
+    <div class="row2">
+      <div>
+        <label for="g-amount" data-i18n="g_amount">Meta ($)</label>
+        <input id="g-amount" type="number" inputmode="decimal" min="0" step="1" placeholder="1000">
+      </div>
+      <div>
+        <label for="g-pct" data-i18n="g_pct">% de propinas que guardo</label>
+        <input id="g-pct" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="20">
+      </div>
+    </div>
+    <div class="prog"><div class="fill" id="g-fill"></div></div>
+    <div class="goalnums"><span id="g-saved"></span><span id="g-left"></span></div>
+    <button class="smallbtn" id="g-save" data-i18n="g_save">Guardar meta</button>
+    <div class="saved-msg" id="g-msg"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="hist_t">🗓️ Historial de turnos</h2>
+    <div id="hist"></div>
+  </div>
+
+  <p class="foot">
+    <span data-i18n="foot1">Tus datos se guardan solo en tu teléfono. Sin cuentas, sin servidores.</span><br>
+    <span data-i18n="foot2">Hecha para meseros, bartenders, repartidores, barberos y todo el que vive de su trabajo y sus propinas.</span><br>
+    App de <b>Kiustin G</b> · kiusting.com
+  </p>
+</div>
+
+<script>
+"use strict";
+var KEY = "mipropina_v1";
+var I18N = {
+  es: {
+    appname: "MI PROPINA",
+    tagline: "Tus propinas y tus turnos, claros como el agua",
+    dash_t: "📊 Tu dinero",
+    today: "Hoy", week: "Esta semana", month: "Este mes",
+    tips_word: "propinas",
+    realrate: "⭐ Tu hora real",
+    rate_none: "Anota tu primer turno y descubre cuánto ganas de verdad por hora, con propinas incluidas.",
+    rate_det: "Contando sueldo + propinas en {h} h trabajadas. Tu base es {b}/h: las propinas te suben {x}/h más.",
+    chart_t: "📈 Últimos 7 días",
+    chart_h: "Propinas de cada día (efectivo + tarjeta).",
+    add_t: "➕ Anotar un turno",
+    f_date: "Fecha", f_hours: "Horas trabajadas", f_wage: "Sueldo base por hora ($)",
+    f_cash: "Propinas en efectivo ($)", f_card: "Propinas con tarjeta ($)",
+    f_save: "Guardar turno",
+    f_saved: "✅ Turno guardado.",
+    f_err: "Pon las horas trabajadas para guardar el turno.",
+    goal_t: "🎯 Tu meta de ahorro",
+    goal_h: "Aparta un % de cada propina y mira cómo crece tu guardadito.",
+    g_amount: "Meta ($)", g_pct: "% de propinas que guardo",
+    g_save: "Guardar meta", g_saved: "✅ Meta guardada.",
+    g_saved_amt: "Guardado: {v}",
+    g_left: "Te faltan {v}",
+    g_nogoal: "Pon una meta y empieza a guardar.",
+    g_done: "🎉 ¡Meta alcanzada! Ya guardaste {v}.",
+    hist_t: "🗓️ Historial de turnos",
+    hist_none: "Todavía no tienes turnos anotados. Cuando trabajes, anota aquí tus horas y tus propinas: en segundos sabrás cuánto hiciste.",
+    del: "Borrar",
+    h_line: "{h} h · sueldo {w} · efectivo {c} · tarjeta {k}",
+    h_total: "Total del turno",
+    sum_first: "Esta es tu <b>primera semana</b> con turnos anotados. La semana que viene te comparo para que veas si vas subiendo. 💪",
+    sum_better: "Esta semana vas <b>{p}% mejor</b> que la anterior: {a} contra {b} en total (sueldo + propinas). ¡Sigue así! 🔥",
+    sum_worse: "Esta semana vas <b>{p}% por debajo</b> de la anterior: {a} contra {b} en total (sueldo + propinas). Semana floja… la próxima se recupera. 💪",
+    sum_same: "Esta semana vas <b>igual que la anterior</b>: {a} en total (sueldo + propinas). Estable es bueno. 👍",
+    sum_none: "Cuando anotes turnos de dos semanas distintas, aquí te digo si vas mejor o peor que la semana anterior.",
+    foot1: "Tus datos se guardan solo en tu teléfono. Sin cuentas, sin servidores.",
+    foot2: "Hecha para meseros, bartenders, repartidores, barberos y todo el que vive de su trabajo y sus propinas."
+  },
+  en: {
+    appname: "MY TIPS",
+    tagline: "Your tips and shifts, plain and clear",
+    dash_t: "📊 Your money",
+    today: "Today", week: "This week", month: "This month",
+    tips_word: "tips",
+    realrate: "⭐ Your real hourly rate",
+    rate_none: "Log your first shift and find out what you really make per hour, tips included.",
+    rate_det: "Counting wages + tips over {h} h worked. Your base is {b}/h: tips add {x}/h more.",
+    chart_t: "📈 Last 7 days",
+    chart_h: "Tips per day (cash + card).",
+    add_t: "➕ Log a shift",
+    f_date: "Date", f_hours: "Hours worked", f_wage: "Base wage per hour ($)",
+    f_cash: "Cash tips ($)", f_card: "Card tips ($)",
+    f_save: "Save shift",
+    f_saved: "✅ Shift saved.",
+    f_err: "Enter the hours worked to save the shift.",
+    goal_t: "🎯 Your savings goal",
+    goal_h: "Set aside a % of every tip and watch your stash grow.",
+    g_amount: "Goal ($)", g_pct: "% of tips I set aside",
+    g_save: "Save goal", g_saved: "✅ Goal saved.",
+    g_saved_amt: "Saved: {v}",
+    g_left: "{v} to go",
+    g_nogoal: "Set a goal and start saving.",
+    g_done: "🎉 Goal reached! You have set aside {v}.",
+    hist_t: "🗓️ Shift history",
+    hist_none: "No shifts logged yet. After work, enter your hours and tips here: in seconds you'll know exactly what you made.",
+    del: "Delete",
+    h_line: "{h} h · wages {w} · cash {c} · card {k}",
+    h_total: "Shift total",
+    sum_first: "This is your <b>first week</b> with logged shifts. Next week I'll compare so you can see if you're climbing. 💪",
+    sum_better: "This week you're <b>{p}% ahead</b> of last week: {a} vs {b} total (wages + tips). Keep it up! 🔥",
+    sum_worse: "This week you're <b>{p}% below</b> last week: {a} vs {b} total (wages + tips). Slow week… the next one bounces back. 💪",
+    sum_same: "This week you're <b>even with last week</b>: {a} total (wages + tips). Steady is good. 👍",
+    sum_none: "Once you log shifts in two different weeks, I'll tell you here whether you're doing better or worse than last week.",
+    foot1: "Your data lives only on your phone. No accounts, no servers.",
+    foot2: "Made for servers, bartenders, delivery drivers, barbers and everyone who lives on their work and their tips."
+  }
+};
+var $ = function(id){ return document.getElementById(id); };
+
+function load(){
+  try {
+    var d = JSON.parse(localStorage.getItem(KEY));
+    if(d && typeof d === "object") return d;
+  } catch(e){}
+  return null;
+}
+var S = load() || { lang:"es", wage:0, goal:0, pct:20, shifts:[] };
+if(!S.shifts) S.shifts = [];
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function T(k){ return I18N[S.lang][k]; }
+function fill(str, map){
+  return str.replace(/\{(\w)\}/g, function(m, k){ return map[k] !== undefined ? map[k] : m; });
+}
+function money(n){
+  return "$" + (Math.round(n*100)/100).toLocaleString(S.lang === "en" ? "en-US" : "es-US", {minimumFractionDigits: (n % 1 === 0 ? 0 : 2), maximumFractionDigits: 2});
+}
+function money2(n){
+  return "$" + n.toLocaleString(S.lang === "en" ? "en-US" : "es-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function num(v){ var n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; }
+
+/* dates: work with "YYYY-MM-DD" strings, local time */
+function parseD(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function fmtD(d){
+  var m = "" + (d.getMonth()+1), day = "" + d.getDate();
+  if(m.length < 2) m = "0" + m;
+  if(day.length < 2) day = "0" + day;
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function todayStr(){ return fmtD(new Date()); }
+function addDays(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; }
+function mondayOf(d){ var x = addDays(d, 0); var dow = (x.getDay()+6) % 7; return addDays(x, -dow); }
+
+function shiftTips(sh){ return sh.cash + sh.card; }
+function shiftTotal(sh){ return sh.hours * sh.wage + sh.cash + sh.card; }
+function sumRange(fromStr, toStr){
+  var tips = 0, total = 0, hours = 0;
+  S.shifts.forEach(function(sh){
+    if(sh.date >= fromStr && sh.date <= toStr){
+      tips += shiftTips(sh); total += shiftTotal(sh); hours += sh.hours;
+    }
+  });
+  return {tips:tips, total:total, hours:hours};
+}
+
+function render(){
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n");
+    if(I18N[S.lang][k]) el.innerHTML = I18N[S.lang][k];
+  });
+  $("lang-es").className = "langbtn" + (S.lang === "es" ? " on" : "");
+  $("lang-en").className = "langbtn" + (S.lang === "en" ? " on" : "");
+
+  var now = new Date();
+  var tStr = todayStr();
+  var mon = mondayOf(now), sun = addDays(mon, 6);
+  var mFrom = fmtD(new Date(now.getFullYear(), now.getMonth(), 1));
+  var mTo = fmtD(new Date(now.getFullYear(), now.getMonth()+1, 0));
+
+  var dT = sumRange(tStr, tStr);
+  var dW = sumRange(fmtD(mon), fmtD(sun));
+  var dM = sumRange(mFrom, mTo);
+
+  $("d-today").textContent = money(dT.tips);
+  $("d-today-det").textContent = money(dT.total) + " " + (S.lang === "en" ? "total" : "en total");
+  $("d-week").textContent = money(dW.tips);
+  $("d-week-det").textContent = money(dW.total) + " " + (S.lang === "en" ? "total" : "en total");
+  $("d-month").textContent = money(dM.tips);
+  $("d-month-det").textContent = money(dM.total) + " " + (S.lang === "en" ? "total" : "en total");
+
+  var all = sumRange("0000-01-01", "9999-12-31");
+  if(all.hours > 0){
+    var rate = all.total / all.hours;
+    var baseAvg = 0, wh = 0;
+    S.shifts.forEach(function(sh){ baseAvg += sh.wage * sh.hours; wh += sh.hours; });
+    baseAvg = wh > 0 ? baseAvg / wh : 0;
+    $("d-rate").textContent = money2(rate) + "/h";
+    $("d-rate-det").textContent = fill(T("rate_det"), {
+      h: (Math.round(all.hours*100)/100),
+      b: money2(baseAvg),
+      x: money2(rate - baseAvg)
+    });
+  } else {
+    $("d-rate").textContent = "$0.00/h";
+    $("d-rate-det").textContent = T("rate_none");
+  }
+
+  /* week over week summary */
+  var prevMon = addDays(mon, -7), prevSun = addDays(mon, -1);
+  var dP = sumRange(fmtD(prevMon), fmtD(prevSun));
+  var html;
+  if(S.shifts.length === 0){
+    html = T("sum_none");
+  } else if(dP.total === 0 && dW.total > 0){
+    html = T("sum_first");
+  } else if(dP.total > 0 && dW.total > 0){
+    var pct = Math.round(Math.abs(dW.total - dP.total) / dP.total * 100);
+    if(dW.total > dP.total) html = fill(T("sum_better"), {p:pct, a:money(dW.total), b:money(dP.total)});
+    else if(dW.total < dP.total) html = fill(T("sum_worse"), {p:pct, a:money(dW.total), b:money(dP.total)});
+    else html = fill(T("sum_same"), {a:money(dW.total)});
+  } else {
+    html = T("sum_none");
+  }
+  $("d-summary").innerHTML = html;
+
+  /* chart: last 7 days */
+  var days = [];
+  var max = 0;
+  for(var i = 6; i >= 0; i--){
+    var d = addDays(now, -i);
+    var r = sumRange(fmtD(d), fmtD(d));
+    days.push({d:d, tips:r.tips, today: i === 0});
+    if(r.tips > max) max = r.tips;
+  }
+  var loc = S.lang === "en" ? "en-US" : "es-ES";
+  $("chart").innerHTML = days.map(function(x){
+    var h = max > 0 ? Math.max(4, Math.round(x.tips / max * 100)) : 4;
+    var name = x.d.toLocaleDateString(loc, {weekday:"short"}).replace(".","");
+    return '<div class="bar' + (x.today ? " today" : "") + '">'
+      + '<div class="amt">' + (x.tips > 0 ? money(x.tips) : "") + '</div>'
+      + '<div class="col" style="height:' + h + '%"></div>'
+      + '<div class="day">' + name + " " + x.d.getDate() + '</div></div>';
+  }).join("");
+
+  /* goal */
+  var savedAmt = all.tips * (num(S.pct) / 100);
+  if(num(S.goal) > 0){
+    var p = Math.min(100, Math.round(savedAmt / S.goal * 100));
+    $("g-fill").style.width = p + "%";
+    if(savedAmt >= S.goal){
+      $("g-saved").innerHTML = "<b>" + money(savedAmt) + "</b>";
+      $("g-left").textContent = fill(T("g_done"), {v: money(S.goal)});
+    } else {
+      $("g-saved").innerHTML = fill(T("g_saved_amt"), {v: "<b>" + money(savedAmt) + "</b>"}) + " (" + p + "%)";
+      $("g-left").textContent = fill(T("g_left"), {v: money(S.goal - savedAmt)});
+    }
+  } else {
+    $("g-fill").style.width = "0%";
+    $("g-saved").textContent = fill(T("g_saved_amt"), {v: money(savedAmt)});
+    $("g-left").textContent = T("g_nogoal");
+  }
+
+  /* history */
+  var sorted = S.shifts.slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.id - a.id;
+  });
+  if(sorted.length === 0){
+    $("hist").innerHTML = '<p class="none">' + T("hist_none") + "</p>";
+  } else {
+    $("hist").innerHTML = sorted.map(function(sh){
+      var d = parseD(sh.date);
+      var dname = d.toLocaleDateString(loc, {weekday:"long", day:"numeric", month:"long"});
+      var line = fill(T("h_line"), {
+        h: sh.hours, w: money(sh.hours * sh.wage), c: money(sh.cash), k: money(sh.card)
+      });
+      return '<div class="hist"><div class="top"><span class="date">' + dname + '</span>'
+        + '<span style="display:flex;gap:8px;align-items:center"><span class="tot">' + money(shiftTotal(sh)) + '</span>'
+        + '<button class="del" data-del="' + sh.id + '">' + T("del") + "</button></span></div>"
+        + '<div class="det">' + line + " · <b>" + money(shiftTips(sh)) + " " + T("tips_word") + "</b></div></div>";
+    }).join("");
+  }
+}
+
+$("lang-es").addEventListener("click", function(){ S.lang = "es"; save(); render(); });
+$("lang-en").addEventListener("click", function(){ S.lang = "en"; save(); render(); });
+
+$("f-save").addEventListener("click", function(){
+  var hours = num($("f-hours").value);
+  if(hours <= 0){
+    $("f-msg").style.color = "#ffb3b3";
+    $("f-msg").textContent = T("f_err");
+    return;
+  }
+  var wage = num($("f-wage").value);
+  var date = $("f-date").value || todayStr();
+  S.shifts.push({
+    id: Date.now(),
+    date: date,
+    hours: hours,
+    wage: wage,
+    cash: num($("f-cash").value),
+    card: num($("f-card").value)
+  });
+  S.wage = wage;
+  save();
+  $("f-cash").value = ""; $("f-card").value = ""; $("f-hours").value = "";
+  $("f-msg").style.color = "";
+  $("f-msg").textContent = T("f_saved");
+  render();
+});
+
+$("g-save").addEventListener("click", function(){
+  S.goal = num($("g-amount").value);
+  var p = num($("g-pct").value);
+  S.pct = p > 100 ? 100 : p;
+  save();
+  $("g-msg").textContent = T("g_saved");
+  render();
+});
+
+$("hist").addEventListener("click", function(e){
+  var b = e.target.closest("[data-del]");
+  if(!b) return;
+  var id = +b.getAttribute("data-del");
+  S.shifts = S.shifts.filter(function(sh){ return sh.id !== id; });
+  save();
+  render();
+});
+
+/* init form */
+$("f-date").value = todayStr();
+if(S.wage) $("f-wage").value = S.wage;
+if(S.goal) $("g-amount").value = S.goal;
+$("g-pct").value = S.pct;
+render();
+</script>
+</body>
+</html>
