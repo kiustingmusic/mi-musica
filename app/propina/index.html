@@ -114,6 +114,28 @@
   .saved-msg{font-size:14px;color:var(--teal);font-weight:700;margin-top:10px;min-height:18px;}
   .foot{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:20px;}
   .foot b{color:var(--gold2);}
+  /* ===== Polish premium + sección PRO ===== */
+  header img{width:112px;height:112px;border-radius:26px;box-shadow:0 16px 42px rgba(0,0,0,.6),0 0 0 2px rgba(245,197,66,.55),0 0 34px rgba(245,197,66,.28);}
+  h1{font-size:37px;letter-spacing:1.5px;}
+  .card{border-radius:22px;box-shadow:0 16px 38px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.12);}
+  .stat{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.35));}
+  .card.pro{
+    border:2px solid var(--gold);
+    background:linear-gradient(165deg, rgba(64,52,8,.92), rgba(10,61,66,.96));
+    box-shadow:0 16px 44px rgba(0,0,0,.55), 0 0 28px rgba(245,197,66,.22), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .card.pro h2{color:var(--gold);font-size:22px;text-shadow:0 2px 12px rgba(245,197,66,.4);}
+  .prolist{list-style:none;margin:12px 0 4px;padding:0;}
+  .prolist li{font-size:15.5px;line-height:1.45;padding:8px 0 8px 30px;position:relative;border-bottom:1px dashed rgba(245,197,66,.22);}
+  .prolist li:last-child{border-bottom:none;}
+  .prolist li::before{content:"⭐";position:absolute;left:2px;top:8px;font-size:14px;}
+  .probtn{
+    display:block;text-align:center;text-decoration:none;width:100%;margin-top:16px;border:none;border-radius:16px;
+    padding:16px;font-size:19px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold2),#dfa91f);color:#231a02;box-shadow:0 8px 22px rgba(245,197,66,.45);
+  }
+  .probtn:active{transform:scale(.97);}
+  .pronote{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -201,6 +223,21 @@
     <div id="hist"></div>
   </div>
 
+  <div class="card pro">
+    <h2 data-i18n="pro_t">👑 Versión PRO</h2>
+    <p class="hint" data-i18n="pro_h">Para los que viven de sus propinas y quieren el control completo de su dinero:</p>
+    <ul class="prolist">
+      <li data-i18n="pro_b1">Resumen mensual y anual de todo lo que ganaste</li>
+      <li data-i18n="pro_b2">Exporta tu historial a CSV, listo para tus taxes</li>
+      <li data-i18n="pro_b3">Tip-out por turno: lo que repartes a busser y barback, y tu propina neta</li>
+      <li data-i18n="pro_b4">Tu mejor día y tu mejor semana, para saber cuándo rindes más</li>
+      <li data-i18n="pro_b5">Estimado de reserva para taxes: cuánto apartar de cada propina</li>
+    </ul>
+    <!-- PAYHIP_URL: el botón de compra se conecta cuando Kiustin publique el producto en Payhip -->
+    <a class="probtn" id="pro-buy" href="#" data-i18n="pro_btn">Quiero la versión PRO 👑</a>
+    <p class="pronote" data-i18n="pro_note">Pago único. Sin suscripción. Funciona en tu teléfono, sin cuentas.</p>
+  </div>
+
   <p class="foot">
     <span data-i18n="foot1">Tus datos se guardan solo en tu teléfono. Sin cuentas, sin servidores.</span><br>
     <span data-i18n="foot2">Hecha para meseros, bartenders, repartidores, barberos y todo el que vive de su trabajo y sus propinas.</span><br>
@@ -248,7 +285,16 @@ var I18N = {
     sum_same: "Esta semana vas <b>igual que la anterior</b>: {a} en total (sueldo + propinas). Estable es bueno. 👍",
     sum_none: "Cuando anotes turnos de dos semanas distintas, aquí te digo si vas mejor o peor que la semana anterior.",
     foot1: "Tus datos se guardan solo en tu teléfono. Sin cuentas, sin servidores.",
-    foot2: "Hecha para meseros, bartenders, repartidores, barberos y todo el que vive de su trabajo y sus propinas."
+    foot2: "Hecha para meseros, bartenders, repartidores, barberos y todo el que vive de su trabajo y sus propinas.",
+    pro_t: "👑 Versión PRO",
+    pro_h: "Para los que viven de sus propinas y quieren el control completo de su dinero:",
+    pro_b1: "Resumen mensual y anual de todo lo que ganaste",
+    pro_b2: "Exporta tu historial a CSV, listo para tus taxes",
+    pro_b3: "Tip-out por turno: lo que repartes a busser y barback, y tu propina neta",
+    pro_b4: "Tu mejor día y tu mejor semana, para saber cuándo rindes más",
+    pro_b5: "Estimado de reserva para taxes: cuánto apartar de cada propina",
+    pro_btn: "Quiero la versión PRO 👑",
+    pro_note: "Pago único. Sin suscripción. Funciona en tu teléfono, sin cuentas."
   },
   en: {
     appname: "MY TIPS",
@@ -286,9 +332,23 @@ var I18N = {
     sum_same: "This week you're <b>even with last week</b>: {a} total (wages + tips). Steady is good. 👍",
     sum_none: "Once you log shifts in two different weeks, I'll tell you here whether you're doing better or worse than last week.",
     foot1: "Your data lives only on your phone. No accounts, no servers.",
-    foot2: "Made for servers, bartenders, delivery drivers, barbers and everyone who lives on their work and their tips."
+    foot2: "Made for servers, bartenders, delivery drivers, barbers and everyone who lives on their work and their tips.",
+    pro_t: "👑 PRO Version",
+    pro_h: "For those who live on their tips and want full control of their money:",
+    pro_b1: "Monthly and yearly summaries of everything you earned",
+    pro_b2: "Export your history to CSV, ready for your taxes",
+    pro_b3: "Per-shift tip-out: what you share with busser and barback, and your net tips",
+    pro_b4: "Your best day and best week, so you know when you earn most",
+    pro_b5: "Tax-reserve estimate: how much to set aside from every tip",
+    pro_btn: "Get the PRO version 👑",
+    pro_note: "One-time payment. No subscription. Works on your phone, no accounts."
   }
 };
+/* ===== PAYHIP_URL =====
+   Enlace de compra de la versión PRO en Payhip.
+   Por ahora "#" — cuando Kiustin publique el producto en Payhip,
+   pegar aquí la URL (ej. https://payhip.com/b/XXXXX) y el botón queda conectado. */
+var PAYHIP_URL = "#";
 var $ = function(id){ return document.getElementById(id); };
 
 function load(){
@@ -504,6 +564,7 @@ $("hist").addEventListener("click", function(e){
 });
 
 /* init form */
+$("pro-buy").href = PAYHIP_URL;
 $("f-date").value = todayStr();
 if(S.wage) $("f-wage").value = S.wage;
 if(S.goal) $("g-amount").value = S.goal;
