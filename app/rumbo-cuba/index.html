@@ -764,6 +764,13 @@ function onPos(p){
     if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:65,zoom:17.6,offset:[0,140],duration:650});
     else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),duration:650});
   }
+  /* Semáforos/POIs manejando: el easeTo continuo de la cámara interrumpe el
+     moveend, así que el refresco por vista casi nunca corría en ruta — causa
+     de que no se vieran semáforos en la prueba del 2026-11-30. Se refresca
+     aquí con throttle de 4 s; refreshSignals/refreshPois ya acotan por
+     bounds y no repiten la misma vista. */
+  var nowMs=Date.now();
+  if(nowMs-(SIG.lastNav||0)>4000){ SIG.lastNav=nowMs; try{refreshSignals();}catch(e){} try{refreshPois();}catch(e){} }
   renderGpsHealth();
   if(S.nav) navTick();
 }
