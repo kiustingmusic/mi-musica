@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi Cheque — Calcula tu cheque antes de que llegue</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Mi Cheque: estima tu pago por hora con overtime, diferenciales y propinas, y mira cuánto te queda después de impuestos y deducciones. Por Kiustin G.">
+<style>
+:root{--teal:#07332f;--teal2:#0b4f46;--gold:#f2b33d;--bg:#f6f3ee;--card:#fff;--ink:#1d2321;--muted:#6b7572;--line:#e7e0d4;--ok:#1d9e75}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--teal);color:var(--ink)}
+#app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100dvh;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.45)}
+header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;padding:14px 18px 12px;position:sticky;top:0;z-index:30}
+header .row{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:800}.logo span{color:var(--gold)}
+.tag{font-size:12.5px;opacity:.85;margin-top:2px}
+.langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;font-size:12.5px;cursor:pointer;font-weight:700}
+main{flex:1;padding:14px 14px 30px;overflow-y:auto}
+h2.sec{font-size:17px;margin:16px 2px 10px;color:var(--teal)}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;color:var(--teal)}
+.fld input,.fld select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;background:#fff;font-family:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.net{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-radius:22px;padding:20px;text-align:center;margin-top:16px;box-shadow:0 10px 28px rgba(7,51,47,.25)}
+.net .lab{font-size:13px;opacity:.85;letter-spacing:.5px;font-weight:700}
+.net .big{font-size:44px;font-weight:800;margin:4px 0}
+.net .sub{font-size:13.5px;opacity:.9}
+.lines{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 15px;margin-top:14px}
+.lrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.lrow:last-child{border-bottom:none}
+.lrow span{color:var(--muted)}
+.lrow b{font-variant-numeric:tabular-nums}
+.lrow.minus b{color:#c0392b}
+.lrow.plus b{color:var(--teal2)}
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e09a1f);color:#3a2800}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--line)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+.scen{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scen b{color:var(--teal)}
+.scen small{display:block;color:var(--muted)}
+.scen button{border:none;background:#fdecec;color:#a11;border-radius:9px;padding:7px 10px;cursor:pointer;font-weight:700}
+.probox{background:linear-gradient(135deg,#fdf3d8,#fbe9bd);border:1.5px solid #eed9a0;border-radius:18px;padding:16px;text-align:center;margin-top:16px}
+.probox b{color:#7a5a00;font-size:16px}
+.probox p{font-size:13.5px;color:#6b5510;line-height:1.5;margin-top:5px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#123;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;z-index:200;display:none;max-width:88%;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="row">
+    <div>
+      <div class="logo">💵 Mi Cheque<span>.</span></div>
+      <div class="tag" id="hdrTag">Calcula tu cheque antes de que llegue</div>
+    </div>
+    <button class="langbtn" id="langBtn">EN</button>
+  </div>
+</header>
+<main>
+  <h2 class="sec" data-i="h1">Tu trabajo</h2>
+  <div class="grid2">
+    <div class="fld"><label data-i="rate">Pago por hora ($)</label><input id="rate" type="number" inputmode="decimal" step="0.01" placeholder="20.00"></div>
+    <div class="fld"><label data-i="freq">Frecuencia de pago</label><select id="freq"><option value="26">Cada 2 semanas</option><option value="52">Semanal</option><option value="24">Dos veces al mes</option><option value="12">Mensual</option></select></div>
+  </div>
+  <div class="grid2">
+    <div class="fld"><label data-i="hrs">Horas regulares</label><input id="hrs" type="number" inputmode="decimal" step="0.25" placeholder="80"></div>
+    <div class="fld"><label data-i="ot">Horas extra (×1.5)</label><input id="ot" type="number" inputmode="decimal" step="0.25" placeholder="0"></div>
+  </div>
+  <div class="grid2">
+    <div class="fld"><label data-i="dt">Horas dobles (×2)</label><input id="dt" type="number" inputmode="decimal" step="0.25" placeholder="0"></div>
+    <div class="fld"><label data-i="diff">Diferencial por hora ($)</label><input id="diff" type="number" inputmode="decimal" step="0.05" placeholder="0"></div>
+  </div>
+  <div class="grid2">
+    <div class="fld"><label data-i="diffh">Horas con diferencial</label><input id="diffh" type="number" inputmode="decimal" step="0.25" placeholder="0"></div>
+    <div class="fld"><label data-i="tips">Propinas / bonos ($)</label><input id="tips" type="number" inputmode="decimal" step="1" placeholder="0"></div>
+  </div>
+
+  <h2 class="sec" data-i="h2">Impuestos y deducciones (estimados)</h2>
+  <div class="grid2">
+    <div class="fld"><label data-i="fed">Impuesto federal (%)</label><input id="fed" type="number" inputmode="decimal" step="0.5" value="10"></div>
+    <div class="fld"><label data-i="state">Impuesto estatal (%)</label><input id="state" type="number" inputmode="decimal" step="0.5" value="4"></div>
+  </div>
+  <div class="grid2">
+    <div class="fld"><label data-i="k401">401(k) / retiro (%)</label><input id="k401" type="number" inputmode="decimal" step="0.5" value="0"></div>
+    <div class="fld"><label data-i="health">Salud por cheque ($)</label><input id="health" type="number" inputmode="decimal" step="1" value="0"></div>
+  </div>
+  <div class="fld"><label data-i="other">Otras deducciones ($)</label><input id="other" type="number" inputmode="decimal" step="1" value="0"></div>
+
+  <div class="net">
+    <div class="lab" data-i="netlab">TU CHEQUE ESTIMADO (NETO)</div>
+    <div class="big" id="netBig">$0.00</div>
+    <div class="sub" id="netSub"></div>
+  </div>
+  <div class="lines" id="lines"></div>
+
+  <div id="proArea">
+    <h2 class="sec">📁 <span data-i="scen">Mis escenarios</span> <span id="scenLock">🔒</span></h2>
+    <div id="scenList"></div>
+    <div class="grid2">
+      <input id="scenName" type="text" placeholder="Nombre (ej: Clínica)" style="padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit">
+      <button class="btn gold" id="saveScen" style="margin-top:0" data-i="save">Guardar escenario</button>
+    </div>
+    <p class="note" data-i="scennote">Con PRO guardas varios trabajos o turnos y los comparas: ¿cuánto cambia tu cheque si subes el 401(k) o haces 8 horas extra más?</p>
+  </div>
+
+  <div class="probox" id="proBox">
+    <b>👑 Mi Cheque PRO</b>
+    <p>Escenarios ilimitados para comparar trabajos y turnos, proyección anual con aumentos y resumen listo para compartir. Pago único.</p>
+    <button class="btn gold" id="buyPro" style="margin-top:10px">Quiero la versión PRO</button>
+  </div>
+  <p class="note" data-i="disc">Esto es una <b>estimación</b> para planificarte: el cheque real depende de tu W-4, tu estado y las reglas de tu empleador. FICA (Seguro Social y Medicare) se calcula al 7.65% fijo. Tus números se guardan solo en tu teléfono.</p>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const PRO = false;
+const PAYHIP_URL = 'PEGAR_URL_PRO';
+const $ = id => document.getElementById(id);
+const F = ['rate','freq','hrs','ot','dt','diff','diffh','tips','fed','state','k401','health','other'];
+let LANG = 'es';
+const L = {
+  es:{ tag:'Calcula tu cheque antes de que llegue', h1:'Tu trabajo', rate:'Pago por hora ($)', freq:'Frecuencia de pago', hrs:'Horas regulares', ot:'Horas extra (×1.5)', dt:'Horas dobles (×2)', diff:'Diferencial por hora ($)', diffh:'Horas con diferencial', tips:'Propinas / bonos ($)', h2:'Impuestos y deducciones (estimados)', fed:'Impuesto federal (%)', state:'Impuesto estatal (%)', k401:'401(k) / retiro (%)', health:'Salud por cheque ($)', other:'Otras deducciones ($)', netlab:'TU CHEQUE ESTIMADO (NETO)', scen:'Mis escenarios', save:'Guardar escenario', scennote:'Con PRO guardas varios trabajos o turnos y los comparas: ¿cuánto cambia tu cheque si subes el 401(k) o haces 8 horas extra más?', disc:'Esto es una <b>estimación</b> para planificarte: el cheque real depende de tu W-4, tu estado y las reglas de tu empleador. FICA (Seguro Social y Medicare) se calcula al 7.65% fijo. Tus números se guardan solo en tu teléfono.',
+    gross:'Bruto del período', reg:'regulares', otl:'extra ×1.5', dtl:'dobles ×2', diffl:'diferencial', tipsl:'propinas/bonos', fica:'FICA (7.65%)', fedl:'Federal', statel:'Estatal', k401l:'401(k)', healthl:'Salud', otherl:'Otras deducciones', per:'por período', year:'al año', eff:'efectivo', empty:'Escribe tu pago por hora y tus horas para ver tu cheque.', nametoast:'Ponle un nombre al escenario.', saved:'Escenario guardado ✅', loaded:'Escenario cargado', del:'borrado', prolock:'🔒 Los escenarios son de la versión PRO' },
+  en:{ tag:'Know your paycheck before it lands', h1:'Your job', rate:'Hourly rate ($)', freq:'Pay frequency', hrs:'Regular hours', ot:'Overtime hours (×1.5)', dt:'Double-time hours (×2)', diff:'Differential per hour ($)', diffh:'Hours with differential', tips:'Tips / bonuses ($)', h2:'Taxes & deductions (estimated)', fed:'Federal tax (%)', state:'State tax (%)', k401:'401(k) / retirement (%)', health:'Health per check ($)', other:'Other deductions ($)', netlab:'YOUR ESTIMATED PAYCHECK (NET)', scen:'My scenarios', save:'Save scenario', scennote:'With PRO you save several jobs or shifts and compare them: how does your check change if you raise your 401(k) or add 8 overtime hours?', disc:'This is an <b>estimate</b> for planning: your real check depends on your W-4, your state and your employer\'s rules. FICA (Social Security & Medicare) is calculated at a fixed 7.65%. Your numbers are stored only on your phone.',
+    gross:'Gross for the period', reg:'regular', otl:'overtime ×1.5', dtl:'double ×2', diffl:'differential', tipsl:'tips/bonuses', fica:'FICA (7.65%)', fedl:'Federal', statel:'State', k401l:'401(k)', healthl:'Health', otherl:'Other deductions', per:'per period', year:'per year', eff:'effective', empty:'Enter your hourly rate and hours to see your check.', nametoast:'Give the scenario a name.', saved:'Scenario saved ✅', loaded:'Scenario loaded', del:'deleted', prolock:'🔒 Scenarios are a PRO feature' }
+};
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
+function num(id){ const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function money(v){ return '$' + v.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function calc(){
+  const t = L[LANG];
+  const rate = num('rate'), hrs = num('hrs'), ot = num('ot'), dt = num('dt');
+  const reg = rate*hrs, otp = rate*1.5*ot, dtp = rate*2*dt, dif = num('diff')*num('diffh'), tips = num('tips');
+  const gross = reg + otp + dtp + dif + tips;
+  const k401v = gross * num('k401')/100;
+  const taxable = Math.max(0, gross - k401v);
+  const fica = gross * 0.0765, fed = taxable * num('fed')/100, st = taxable * num('state')/100;
+  const health = num('health'), other = num('other');
+  const net = gross - k401v - fica - fed - st - health - other;
+  const periods = num('freq') || 26;
+  const totH = hrs + ot + dt;
+  $('netBig').textContent = money(Math.max(0, net));
+  $('netSub').textContent = gross > 0 ? `${money(net*periods)} ${t.year} · ${totH ? money(gross/totH) + '/h ' + t.eff : ''}` : '';
+  const row = (lab, v, cls) => v ? `<div class="lrow ${cls||''}"><span>${lab}</span><b>${cls==='minus'?'−':''}${money(v)}</b></div>` : '';
+  $('lines').innerHTML = gross > 0 ? `
+    ${row(`${t.gross}`, gross, 'plus')}
+    ${row(`· ${hrs} h ${t.reg}`, reg)}${row(`· ${ot} h ${t.otl}`, otp)}${row(`· ${dt} h ${t.dtl}`, dtp)}${row(`· ${t.diffl}`, dif)}${row(`· ${t.tipsl}`, tips)}
+    ${row(t.k401l, k401v, 'minus')}${row(t.fica, fica, 'minus')}${row(t.fedl, fed, 'minus')}${row(t.statel, st, 'minus')}${row(t.healthl, health, 'minus')}${row(t.otherl, other, 'minus')}
+  ` : `<div class="lrow"><span>${t.empty}</span></div>`;
+  return { gross, net };
+}
+function persist(){
+  const o = {}; F.forEach(f=>o[f] = $(f).value);
+  localStorage.setItem((PRO?'micheque_pro_':'micheque_') + 'inputs', JSON.stringify(o));
+}
+function restore(){
+  try{
+    const o = JSON.parse(localStorage.getItem((PRO?'micheque_pro_':'micheque_') + 'inputs') || '{}');
+    F.forEach(f=>{ if(o[f] !== undefined) $(f).value = o[f]; });
+  }catch(e){}
+}
+F.forEach(f=>$(f).addEventListener('input', ()=>{ calc(); persist(); }));
+
+/* ===== Escenarios (PRO) ===== */
+function getScen(){ try{ return JSON.parse(localStorage.getItem((PRO?'micheque_pro_':'micheque_') + 'scen') || '[]'); }catch(e){ return []; } }
+function paintScen(){
+  const t = L[LANG], list = getScen();
+  $('scenList').innerHTML = list.length ? list.map((s, i)=>{
+    const r = s.data; const gross = (r.rate*r.hrs) + (r.rate*1.5*r.ot) + (r.rate*2*r.dt) + (r.diff*r.diffh) + (+r.tips||0);
+    return `<div class="scen"><div><b>${s.name}</b><small>${money(gross)} ${t.gross.toLowerCase()}</small></div><span><button data-load="${i}">Usar</button> <button data-del="${i}">✕</button></span></div>`;
+  }).join('') : '';
+  $('scenList').querySelectorAll('[data-load]').forEach(b=>b.onclick = ()=>{ const s = getScen()[+b.dataset.load]; F.forEach(f=>{ if(s.data[f] !== undefined) $(f).value = s.data[f]; }); calc(); persist(); toast(L[LANG].loaded + ': ' + s.name); });
+  $('scenList').querySelectorAll('[data-del]').forEach(b=>b.onclick = ()=>{ const a = getScen(); const nm = a[+b.dataset.del].name; a.splice(+b.dataset.del, 1); localStorage.setItem((PRO?'micheque_pro_':'micheque_') + 'scen', JSON.stringify(a)); paintScen(); toast(nm + ' ' + L[LANG].del); });
+}
+$('saveScen').onclick = ()=>{
+  if(!PRO){ toast(L[LANG].prolock); return; }
+  const name = $('scenName').value.trim();
+  if(!name){ toast(L[LANG].nametoast); return; }
+  const data = {}; F.forEach(f=>data[f] = num(f)); data.freq = $('freq').value;
+  const a = getScen(); a.push({ name, data });
+  localStorage.setItem('micheque_pro_scen', JSON.stringify(a));
+  $('scenName').value = ''; paintScen(); toast(L[LANG].saved);
+};
+if(PRO){ $('scenLock').textContent = ''; $('proBox').classList.add('hidden'); }
+$('buyPro').onclick = ()=>{
+  if(PRO) return;
+  if(PAYHIP_URL.includes('PEGAR')){ toast('La versión PRO abre muy pronto.'); return; }
+  window.open(PAYHIP_URL, '_blank');
+};
+
+/* ===== Idioma ===== */
+function applyLang(){
+  const t = L[LANG];
+  $('hdrTag').textContent = t.tag;
+  document.querySelectorAll('[data-i]').forEach(el=>{ const k = el.dataset.i; if(t[k]) el.innerHTML = t[k]; });
+  $('langBtn').textContent = LANG === 'es' ? 'EN' : 'ES';
+  calc(); paintScen();
+}
+$('langBtn').onclick = ()=>{ LANG = LANG === 'es' ? 'en' : 'es'; applyLang(); };
+restore(); applyLang();
+</script>
+</body>
+</html>
