@@ -125,9 +125,9 @@ const F = ['rate','freq','hrs','ot','dt','diff','diffh','tips','fed','state','k4
 let LANG = 'es';
 const L = {
   es:{ tag:'Calcula tu cheque antes de que llegue', h1:'Tu trabajo', rate:'Pago por hora ($)', freq:'Frecuencia de pago', hrs:'Horas regulares', ot:'Horas extra (×1.5)', dt:'Horas dobles (×2)', diff:'Diferencial por hora ($)', diffh:'Horas con diferencial', tips:'Propinas / bonos ($)', h2:'Impuestos y deducciones (estimados)', fed:'Impuesto federal (%)', state:'Impuesto estatal (%)', k401:'401(k) / retiro (%)', health:'Salud por cheque ($)', other:'Otras deducciones ($)', netlab:'TU CHEQUE ESTIMADO (NETO)', scen:'Mis escenarios', save:'Guardar escenario', scennote:'Con PRO guardas varios trabajos o turnos y los comparas: ¿cuánto cambia tu cheque si subes el 401(k) o haces 8 horas extra más?', disc:'Esto es una <b>estimación</b> para planificarte: el cheque real depende de tu W-4, tu estado y las reglas de tu empleador. FICA (Seguro Social y Medicare) se calcula al 7.65% fijo. Tus números se guardan solo en tu teléfono.',
-    gross:'Bruto del período', reg:'regulares', otl:'extra ×1.5', dtl:'dobles ×2', diffl:'diferencial', tipsl:'propinas/bonos', fica:'FICA (7.65%)', fedl:'Federal', statel:'Estatal', k401l:'401(k)', healthl:'Salud', otherl:'Otras deducciones', per:'por período', year:'al año', eff:'efectivo', empty:'Escribe tu pago por hora y tus horas para ver tu cheque.', nametoast:'Ponle un nombre al escenario.', saved:'Escenario guardado ✅', loaded:'Escenario cargado', del:'borrado', prolock:'🔒 Los escenarios son de la versión PRO' },
+    gross:'Bruto del período', reg:'regulares', otl:'extra ×1.5', dtl:'dobles ×2', diffl:'diferencial', tipsl:'propinas/bonos', fica:'FICA (7.65%)', fedl:'Federal', statel:'Estatal', k401l:'401(k)', healthl:'Salud', otherl:'Otras deducciones', per:'por período', year:'al año', eff:'efectivo', empty:'Escribe tu pago por hora y tus horas para ver tu cheque.', nametoast:'Ponle un nombre al escenario.', saved:'Escenario guardado ✅', loaded:'Escenario cargado', del:'borrado', prolock:'🔒 Los escenarios son de la versión PRO', use:'Usar', prosoon:'La versión PRO abre muy pronto.', abouth:'Acerca de Mi Cheque PRO', aboutp:'Mi Cheque PRO es la versión completa de la calculadora de nómina de Kiustin G: además del cálculo del cheque estimado con todas sus deducciones, permite guardar escenarios con nombre para comparar trabajos, turnos y ofertas lado a lado. Es una estimación educativa: el cheque real depende de tu W-4, tu estado y tu empleador.' },
   en:{ tag:'Know your paycheck before it lands', h1:'Your job', rate:'Hourly rate ($)', freq:'Pay frequency', hrs:'Regular hours', ot:'Overtime hours (×1.5)', dt:'Double-time hours (×2)', diff:'Differential per hour ($)', diffh:'Hours with differential', tips:'Tips / bonuses ($)', h2:'Taxes & deductions (estimated)', fed:'Federal tax (%)', state:'State tax (%)', k401:'401(k) / retirement (%)', health:'Health per check ($)', other:'Other deductions ($)', netlab:'YOUR ESTIMATED PAYCHECK (NET)', scen:'My scenarios', save:'Save scenario', scennote:'With PRO you save several jobs or shifts and compare them: how does your check change if you raise your 401(k) or add 8 overtime hours?', disc:'This is an <b>estimate</b> for planning: your real check depends on your W-4, your state and your employer\'s rules. FICA (Social Security & Medicare) is calculated at a fixed 7.65%. Your numbers are stored only on your phone.',
-    gross:'Gross for the period', reg:'regular', otl:'overtime ×1.5', dtl:'double ×2', diffl:'differential', tipsl:'tips/bonuses', fica:'FICA (7.65%)', fedl:'Federal', statel:'State', k401l:'401(k)', healthl:'Health', otherl:'Other deductions', per:'per period', year:'per year', eff:'effective', empty:'Enter your hourly rate and hours to see your check.', nametoast:'Give the scenario a name.', saved:'Scenario saved ✅', loaded:'Scenario loaded', del:'deleted', prolock:'🔒 Scenarios are a PRO feature' }
+    gross:'Gross for the period', reg:'regular', otl:'overtime ×1.5', dtl:'double ×2', diffl:'differential', tipsl:'tips/bonuses', fica:'FICA (7.65%)', fedl:'Federal', statel:'State', k401l:'401(k)', healthl:'Health', otherl:'Other deductions', per:'per period', year:'per year', eff:'effective', empty:'Enter your hourly rate and hours to see your check.', nametoast:'Give the scenario a name.', saved:'Scenario saved ✅', loaded:'Scenario loaded', del:'deleted', prolock:'🔒 Scenarios are a PRO feature', use:'Use', prosoon:'The PRO version is coming very soon.', abouth:'About Mi Cheque PRO', aboutp:'Mi Cheque PRO is the full version of the Kiustin G paycheck calculator: on top of the estimated check calculation with all its deductions, it lets you save named scenarios to compare jobs, shifts and offers side by side. It is an educational estimate: your real check depends on your W-4, your state and your employer.' }
 };
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
 function num(id){ const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
@@ -172,7 +172,7 @@ function paintScen(){
   const t = L[LANG], list = getScen();
   $('scenList').innerHTML = list.length ? list.map((s, i)=>{
     const r = s.data; const gross = (r.rate*r.hrs) + (r.rate*1.5*r.ot) + (r.rate*2*r.dt) + (r.diff*r.diffh) + (+r.tips||0);
-    return `<div class="scen"><div><b>${s.name}</b><small>${money(gross)} ${t.gross.toLowerCase()}</small></div><span><button data-load="${i}">Usar</button> <button data-del="${i}">✕</button></span></div>`;
+    return `<div class="scen"><div><b>${s.name}</b><small>${money(gross)} ${t.gross.toLowerCase()}</small></div><span><button data-load="${i}">${t.use}</button> <button data-del="${i}">✕</button></span></div>`;
   }).join('') : '';
   $('scenList').querySelectorAll('[data-load]').forEach(b=>b.onclick = ()=>{ const s = getScen()[+b.dataset.load]; F.forEach(f=>{ if(s.data[f] !== undefined) $(f).value = s.data[f]; }); calc(); persist(); toast(L[LANG].loaded + ': ' + s.name); });
   $('scenList').querySelectorAll('[data-del]').forEach(b=>b.onclick = ()=>{ const a = getScen(); const nm = a[+b.dataset.del].name; a.splice(+b.dataset.del, 1); localStorage.setItem((PRO?'micheque_pro_':'micheque_') + 'scen', JSON.stringify(a)); paintScen(); toast(nm + ' ' + L[LANG].del); });
@@ -189,7 +189,7 @@ $('saveScen').onclick = ()=>{
 if(PRO){ $('scenLock').textContent = ''; $('proBox').classList.add('hidden'); }
 $('buyPro').onclick = ()=>{
   if(PRO) return;
-  if(PAYHIP_URL.includes('PEGAR')){ toast('La versión PRO abre muy pronto.'); return; }
+  if(PAYHIP_URL.includes('PEGAR')){ toast(L[LANG].prosoon); return; }
   window.open(PAYHIP_URL, '_blank');
 };
 
@@ -200,6 +200,8 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(el=>{ const k = el.dataset.i; if(t[k]) el.innerHTML = t[k]; });
   $('langBtn').textContent = LANG === 'es' ? 'EN' : 'ES';
   calc(); paintScen();
+  const ah = $('aboutH'), ap = $('aboutP');
+  if(ah && ap){ ah.textContent = t.abouth; ap.textContent = t.aboutp; }
 }
 $('langBtn').onclick = ()=>{ LANG = LANG === 'es' ? 'en' : 'es'; applyLang(); };
 restore(); applyLang();
@@ -207,8 +209,8 @@ restore(); applyLang();
 
 <!-- KIUSTIN-ABOUT: descripcion estatica, visible sin JavaScript -->
 <section aria-label="Acerca de esta aplicación" style="max-width:720px;margin:28px auto 20px;padding:18px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;color:inherit;">
-<h2 style="font-size:1.15rem;margin:0 0 8px;">Acerca de Mi Cheque PRO</h2>
-<p style="margin:0;">Mi Cheque PRO es la versión completa de la calculadora de nómina de Kiustin G: además del cálculo del cheque estimado con todas sus deducciones, permite guardar escenarios con nombre para comparar trabajos, turnos y ofertas lado a lado. Es una estimación educativa: el cheque real depende de tu W-4, tu estado y tu empleador.</p>
+<h2 id="aboutH" style="font-size:1.15rem;margin:0 0 8px;">Acerca de Mi Cheque PRO</h2>
+<p id="aboutP" style="margin:0;">Mi Cheque PRO es la versión completa de la calculadora de nómina de Kiustin G: además del cálculo del cheque estimado con todas sus deducciones, permite guardar escenarios con nombre para comparar trabajos, turnos y ofertas lado a lado. Es una estimación educativa: el cheque real depende de tu W-4, tu estado y tu empleador.</p>
 </section>
 </body>
 </html>

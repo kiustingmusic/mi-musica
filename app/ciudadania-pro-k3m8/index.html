@@ -102,7 +102,7 @@ h2.sec{font-size:19px;margin:4px 2px 10px}
     <button class="mode" id="mWrong"><span class="ic">🎯</span><span><b id="mwT">Repasar mis fallos</b><small id="mwS">Solo las preguntas que has fallado</small></span><span class="lock" id="wrongLock">🔒</span></button>
     <div class="probox" id="proBox">
       <b>👑 Rumbo a la Ciudadanía PRO</b>
-      <p>Examen simulado completo con la regla oficial (se detiene al llegar a 12 buenas o 9 malas), repaso de tus fallos y práctica ilimitada. Pago único.</p>
+      <p id="proP">Examen simulado completo con la regla oficial (se detiene al llegar a 12 buenas o 9 malas), repaso de tus fallos y práctica ilimitada. Pago único.</p>
       <button class="btn gold" id="buyPro" style="margin-top:10px">Quiero la versión PRO</button>
     </div>
     <p class="note" id="infoNote"><b>¿Qué examen te toca?</b> Si presentaste tu N-400 <b>antes del 20 de octubre de 2025</b>, tu examen es el de 2008 (100 preguntas; te preguntan 10 y apruebas con 6). Si la presentaste <b>desde esa fecha</b>, te toca el examen <b>2025: 128 preguntas</b>; te preguntan hasta 20 y apruebas con 12. Esta app entrena el examen 2025 completo y el modo especial 65/20. Las respuestas con nombres de funcionarios pueden cambiar: verifica siempre en uscis.gov antes de tu entrevista. App de estudio de Kiustin G; no es asesoría legal.</p>
@@ -127,14 +127,14 @@ h2.sec{font-size:19px;margin:4px 2px 10px}
   <section class="view" id="v-quiz">
     <span class="backlink" onclick="go('home')" style="color:var(--teal2);font-weight:700;cursor:pointer">← <span data-i="back">Volver</span></span>
     <div class="scorebar" style="margin-top:10px">
-      <div class="sc"><b id="qPos">1/10</b><div>pregunta</div></div>
-      <div class="sc"><b id="qOk" style="color:var(--ok)">0</b><div>buenas</div></div>
-      <div class="sc"><b id="qBad" style="color:var(--bad)">0</b><div>malas</div></div>
+      <div class="sc"><b id="qPos">1/10</b><div id="qPosL">pregunta</div></div>
+      <div class="sc"><b id="qOk" style="color:var(--ok)">0</b><div id="qOkL">buenas</div></div>
+      <div class="sc"><b id="qBad" style="color:var(--bad)">0</b><div id="qBadL">malas</div></div>
     </div>
     <div class="card" id="quizCard"></div>
     <div id="quizOpts" style="margin-top:12px"></div>
     <div id="examBtns" class="hidden">
-      <p class="note" style="text-align:center">Di tu respuesta <b>en voz alta</b>, como en la entrevista, y luego revísala.</p>
+      <p class="note" id="examNote" style="text-align:center">Di tu respuesta <b>en voz alta</b>, como en la entrevista, y luego revísala.</p>
       <button class="btn blue" id="eReveal">Ver la respuesta</button>
       <div class="rowbtns hidden" id="eGrade">
         <button class="btn" id="eBad" style="background:linear-gradient(135deg,#d64545,#b03030)">✗ La fallé</button>
@@ -146,7 +146,7 @@ h2.sec{font-size:19px;margin:4px 2px 10px}
   <!-- RESULTADO -->
   <section class="view" id="v-result">
     <div class="card"><div class="result" id="resultBox"></div></div>
-    <button class="btn" onclick="go('home')">Volver al inicio</button>
+    <button class="btn" id="rHome" onclick="go('home')">Volver al inicio</button>
   </section>
 </main>
 </div>
@@ -155,6 +155,10 @@ h2.sec{font-size:19px;margin:4px 2px 10px}
 <script>
 const PRO = true;
 const PAYHIP_URL = 'PEGAR_URL_PRO';
+const ABOUT = {
+  es:{ h:'Acerca de Rumbo a la Ciudadanía PRO', p:'Rumbo a la Ciudadanía PRO es la versión completa de la app de Kiustin G para el examen de ciudadanía: las 128 preguntas oficiales del examen de civismo 2025 en inglés y español, con audio, tarjetas de estudio, modo 65/20, examen simulado con la regla oficial de parada (12 respuestas buenas o 9 malas) y repaso de tus fallos. Está pensada para estudiar un poco cada día hasta llegar seguro a la entrevista. Es material de estudio; no es asesoría legal.' },
+  en:{ h:'About Rumbo a la Ciudadanía PRO', p:'Rumbo a la Ciudadanía PRO is the full version of the Kiustin G app for the citizenship test: the 128 official questions of the 2025 civics test in English and Spanish, with audio, study flashcards, the 65/20 mode, a mock exam with the official stopping rule (12 correct answers or 9 wrong ones), and a review of your mistakes. It is designed so you can study a little every day until you walk into the interview with confidence. It is study material; it is not legal advice.' }
+};
 const $ = id => document.getElementById(id);
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
 function go(v){ document.querySelectorAll('.view').forEach(s=>s.classList.remove('on')); $('v-'+v).classList.add('on'); window.scrollTo(0,0); if(v==='home') paintProgress(); }
@@ -301,8 +305,27 @@ const store = {
   set wrong(a){ localStorage.setItem(KEY+'wrong', JSON.stringify(a)); }
 };
 let LANG = 'es';
+const CAT_EN = { 'Gobierno':'Government', 'Historia':'History', 'Símbolos y fiestas':'Symbols & Holidays' };
+function catName(c){ return LANG === 'en' ? (CAT_EN[c] || c) : c; }
 const T = {
-  es:{ back:'Volver' }, en:{ back:'Back' }
+  es:{ back:'Volver', hdrTag:'Examen de ciudadanía USA · en español', heroT:'Tu ciudadanía empieza aquí', heroP:'Las 128 preguntas oficiales del examen 2025, en inglés y español, con audio para practicar como en la entrevista real.', progT:'Tu progreso',
+    msT:'Estudiar con tarjetas', msS:'Las 128 preguntas, una por una, con audio en inglés', mqT:'Práctica rápida', mqS:'10 preguntas de opción múltiple, como repaso', m65T:'Modo 65/20', m65S:'Las 20 preguntas especiales si tienes 65+ años y 20+ de residente', meT:'Examen simulado', meS:'20 preguntas orales, apruebas con 12 — igual que el real', mwT:'Repasar mis fallos', mwS:'Solo las preguntas que has fallado',
+    proP:'Examen simulado completo con la regla oficial (se detiene al llegar a 12 buenas o 9 malas), repaso de tus fallos y práctica ilimitada. Pago único.', buyPro:'Quiero la versión PRO',
+    infoNote:'<b>¿Qué examen te toca?</b> Si presentaste tu N-400 <b>antes del 20 de octubre de 2025</b>, tu examen es el de 2008 (100 preguntas; te preguntan 10 y apruebas con 6). Si la presentaste <b>desde esa fecha</b>, te toca el examen <b>2025: 128 preguntas</b>; te preguntan hasta 20 y apruebas con 12. Esta app entrena el examen 2025 completo y el modo especial 65/20. Las respuestas con nombres de funcionarios pueden cambiar: verifica siempre en uscis.gov antes de tu entrevista. App de estudio de Kiustin G; no es asesoría legal.',
+    prev:'← Anterior', next:'Siguiente →', review:'🔁 Repasar luego', known:'✅ Ya la sé', qPosL:'pregunta', qOkL:'buenas', qBadL:'malas',
+    examNote:'Di tu respuesta <b>en voz alta</b>, como en la entrevista, y luego revísala.', eReveal:'Ver la respuesta', eBad:'✗ La fallé', eOk:'✓ La dije bien', rHome:'Volver al inicio',
+    all:'Todas', question:'PREGUNTA', ofWord:'DE', masteredTag:'· ✅ dominada', listen:'🔊 Escuchar en inglés', seeAnswer:'Ver respuesta', exam:'EXAMEN SIMULADO', practice:'PRÁCTICA',
+    toastKnown:'✅ Marcada como dominada', toastReview:'🔁 Queda para repasar', toast65:'⭐ Modo 65/20: las 20 preguntas especiales', toastExamLock:'🔒 El examen simulado es de la versión PRO', toastWrongLock:'🔒 El repaso de fallos es de la versión PRO', toastNoWrong:'🎉 No tienes fallos guardados', toastProSoon:'La versión PRO abre muy pronto.',
+    passT:'¡Aprobaste!', failT:'Sigue practicando', examName:'Examen simulado', practiceName:'Práctica', good:'buenas', bad:'malas', and:'y', ofN:'de', questions:'preguntas', passMsg:'Así se responde el día de tu entrevista. ¡Vas por buen camino!', failMsg:'Repasa tus fallos y vuelve a intentarlo: cada intento te acerca a tu ciudadanía.' },
+  en:{ back:'Back', hdrTag:'U.S. citizenship test · in English', heroT:'Your citizenship starts here', heroP:'The 128 official questions of the 2025 test, in English and Spanish, with audio to practice like the real interview.', progT:'Your progress',
+    msT:'Study with flashcards', msS:'All 128 questions, one by one, with audio in English', mqT:'Quick practice', mqS:'10 multiple-choice questions, as a review', m65T:'65/20 Mode', m65S:'The 20 special questions if you are 65 or older and have been a resident for 20+ years', meT:'Mock exam', meS:'20 oral questions, you pass with 12 — just like the real one', mwT:'Review my mistakes', mwS:'Only the questions you have missed',
+    proP:'Full mock exam with the official rule (it stops at 12 correct or 9 wrong answers), a review of your mistakes, and unlimited practice. One-time payment.', buyPro:'Get the PRO version',
+    infoNote:'<b>Which test applies to you?</b> If you filed your N-400 <b>before October 20, 2025</b>, your test is the 2008 version (100 questions; they ask you 10 and you pass with 6). If you filed it <b>on or after that date</b>, you get the <b>2025 test: 128 questions</b>; they ask up to 20 and you pass with 12. This app trains the complete 2025 test and the special 65/20 mode. Answers that include the names of officials can change: always check uscis.gov before your interview. A study app by Kiustin G; it is not legal advice.',
+    prev:'← Previous', next:'Next →', review:'🔁 Review later', known:'✅ I know it', qPosL:'question', qOkL:'correct', qBadL:'wrong',
+    examNote:'Say your answer <b>out loud</b>, like in the interview, and then check it.', eReveal:'See the answer', eBad:'✗ I missed it', eOk:'✓ I said it right', rHome:'Back to home',
+    all:'All', question:'QUESTION', ofWord:'OF', masteredTag:'· ✅ mastered', listen:'🔊 Listen in English', seeAnswer:'See answer', exam:'MOCK EXAM', practice:'PRACTICE',
+    toastKnown:'✅ Marked as mastered', toastReview:'🔁 Saved for review', toast65:'⭐ 65/20 mode: the 20 special questions', toastExamLock:'🔒 The mock exam is part of the PRO version', toastWrongLock:'🔒 Reviewing your mistakes is part of the PRO version', toastNoWrong:'🎉 You have no saved mistakes', toastProSoon:'The PRO version is coming very soon.',
+    passT:'You passed!', failT:'Keep practicing', examName:'Mock exam', practiceName:'Practice', good:'correct', bad:'wrong', and:'and', ofN:'of', questions:'questions', passMsg:'That is how you answer on the day of your interview. You are on the right track!', failMsg:'Review your mistakes and try again: every attempt brings you closer to your citizenship.' }
 };
 function speak(text){
   try{
@@ -322,28 +345,28 @@ function paintProgress(){
 let studyList = Q.slice(), sIdx = 0, sShowA = false, catFilter = '';
 function paintChips(){
   const cats = ['', 'Gobierno', 'Historia', 'Símbolos y fiestas'];
-  $('catChips').innerHTML = cats.map(c=>`<button data-c="${c}" class="${c===catFilter?'on':''}">${c===''?'Todas':c}</button>`).join('');
+  $('catChips').innerHTML = cats.map(c=>`<button data-c="${c}" class="${c===catFilter?'on':''}">${c==='' ? T[LANG].all : catName(c)}</button>`).join('');
   $('catChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ catFilter = b.dataset.c; studyList = catFilter ? Q.filter(q=>q[1]===catFilter) : Q.slice(); sIdx = 0; sShowA = false; paintChips(); paintCard(); });
 }
 function paintCard(){
   const q = studyList[sIdx]; if(!q) return;
   const known = store.known.has(q[0]);
   $('studyCard').innerHTML = `
-    <div class="num">PREGUNTA ${q[0]} DE 128 ${known?'· ✅ dominada':''}</div>
-    <span class="cat">${q[1]}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
+    <div class="num">${T[LANG].question} ${q[0]} ${T[LANG].ofWord} 128 ${known ? T[LANG].masteredTag : ''}</div>
+    <span class="cat">${catName(q[1])}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
     <div class="q">${q[3]}</div>
     <div class="qes">${q[5]}</div>
-    <button class="btn blue" id="cListen" style="max-width:240px;margin:14px auto 0">🔊 Escuchar en inglés</button>
-    ${sShowA ? `<div class="a">${q[4]}</div><div class="aes">${q[6]}</div>` : `<button class="btn gold" id="cShow" style="max-width:260px;margin:14px auto 0">Ver respuesta</button>`}`;
+    <button class="btn blue" id="cListen" style="max-width:240px;margin:14px auto 0">${T[LANG].listen}</button>
+    ${sShowA ? `<div class="a">${q[4]}</div><div class="aes">${q[6]}</div>` : `<button class="btn gold" id="cShow" style="max-width:260px;margin:14px auto 0">${T[LANG].seeAnswer}</button>`}`;
   $('cListen').onclick = ()=>speak(q[3]);
   const sh = $('cShow'); if(sh) sh.onclick = ()=>{ sShowA = true; paintCard(); };
 }
 $('sPrev').onclick = ()=>{ sIdx = (sIdx - 1 + studyList.length) % studyList.length; sShowA = false; paintCard(); };
 $('sNext').onclick = ()=>{ sIdx = (sIdx + 1) % studyList.length; sShowA = false; paintCard(); };
-$('sKnown').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.add(q[0]); store.known = k; const w = store.wrong.filter(n=>n!==q[0]); store.wrong = w; toast('✅ Marcada como dominada'); $('sNext').onclick(); };
-$('sReview').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.delete(q[0]); store.known = k; toast('🔁 Queda para repasar'); $('sNext').onclick(); };
+$('sKnown').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.add(q[0]); store.known = k; const w = store.wrong.filter(n=>n!==q[0]); store.wrong = w; toast(T[LANG].toastKnown); $('sNext').onclick(); };
+$('sReview').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.delete(q[0]); store.known = k; toast(T[LANG].toastReview); $('sNext').onclick(); };
 $('mStudy').onclick = ()=>{ studyList = Q.slice(); catFilter=''; sIdx = 0; sShowA = false; paintChips(); paintCard(); go('study'); };
-$('mStar').onclick = ()=>{ studyList = Q.filter(q=>q[2]===1); catFilter=''; sIdx = 0; sShowA = false; $('catChips').innerHTML=''; paintCard(); go('study'); toast('⭐ Modo 65/20: las 20 preguntas especiales'); };
+$('mStar').onclick = ()=>{ studyList = Q.filter(q=>q[2]===1); catFilter=''; sIdx = 0; sShowA = false; $('catChips').innerHTML=''; paintCard(); go('study'); toast(T[LANG].toast65); };
 
 /* ===== QUIZ Y EXAMEN ===== */
 let quiz = null;
@@ -362,11 +385,11 @@ function paintQuiz(){
   $('qPos').textContent = (quiz.i+1) + '/' + quiz.list.length;
   $('qOk').textContent = quiz.ok; $('qBad').textContent = quiz.bad;
   $('quizCard').innerHTML = `
-    <div class="num">${quiz.mode==='exam' ? 'EXAMEN SIMULADO' : 'PRÁCTICA'} · PREGUNTA ${q[0]}</div>
-    <span class="cat">${q[1]}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
+    <div class="num">${quiz.mode==='exam' ? T[LANG].exam : T[LANG].practice} · ${T[LANG].question} ${q[0]}</div>
+    <span class="cat">${catName(q[1])}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
     <div class="q">${q[3]}</div>
     <div class="qes">${q[5]}</div>
-    <button class="btn blue" id="qListen" style="max-width:240px;margin:12px auto 0">🔊 Escuchar en inglés</button>
+    <button class="btn blue" id="qListen" style="max-width:240px;margin:12px auto 0">${T[LANG].listen}</button>
     <div id="examAnswer"></div>`;
   $('qListen').onclick = ()=>speak(q[3]);
   if(quiz.mode === 'exam'){
@@ -403,45 +426,67 @@ function finishQuiz(){
   const pass = quiz.mode === 'exam' ? quiz.ok >= 12 : quiz.ok >= Math.ceil(quiz.list.length * 0.6);
   $('resultBox').innerHTML = `
     <div class="big">${pass ? '🎉' : '💪'}</div>
-    <h2>${pass ? '¡Aprobaste!' : 'Sigue practicando'}</h2>
-    <p>${quiz.mode==='exam' ? 'Examen simulado' : 'Práctica'}: <b>${quiz.ok} buenas</b> y <b>${quiz.bad} malas</b> de ${quiz.i + (quiz.mode==='exam' ? 1 : 0) || quiz.list.length} preguntas.<br>
-    ${pass ? 'Así se responde el día de tu entrevista. ¡Vas por buen camino!' : 'Repasa tus fallos y vuelve a intentarlo: cada intento te acerca a tu ciudadanía.'}</p>`;
+    <h2>${pass ? T[LANG].passT : T[LANG].failT}</h2>
+    <p>${quiz.mode==='exam' ? T[LANG].examName : T[LANG].practiceName}: <b>${quiz.ok} ${T[LANG].good}</b> ${T[LANG].and} <b>${quiz.bad} ${T[LANG].bad}</b> ${T[LANG].ofN} ${quiz.i + (quiz.mode==='exam' ? 1 : 0) || quiz.list.length} ${T[LANG].questions}.<br>
+    ${pass ? T[LANG].passMsg : T[LANG].failMsg}</p>`;
   go('result');
 }
 $('mQuiz').onclick = ()=>startQuiz(Q, PRO ? 20 : 10, 'quiz');
 $('mExam').onclick = ()=>{
-  if(!PRO){ toast('🔒 El examen simulado es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  if(!PRO){ toast(T[LANG].toastExamLock); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
   startQuiz(Q, 20, 'exam');
 };
 $('mWrong').onclick = ()=>{
-  if(!PRO){ toast('🔒 El repaso de fallos es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  if(!PRO){ toast(T[LANG].toastWrongLock); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
   const w = store.wrong;
-  if(!w.length){ toast('🎉 No tienes fallos guardados'); return; }
+  if(!w.length){ toast(T[LANG].toastNoWrong); return; }
   startQuiz(Q.filter(q=>w.includes(q[0])), Math.min(20, w.length), 'quiz');
 };
 $('buyPro').onclick = ()=>{
   if(PRO) return;
-  if(PAYHIP_URL.includes('PEGAR')){ toast('La versión PRO abre muy pronto.'); return; }
+  if(PAYHIP_URL.includes('PEGAR')){ toast(T[LANG].toastProSoon); return; }
   window.open(PAYHIP_URL, '_blank');
 };
 if(PRO){ $('proBox').classList.add('hidden'); $('examLock').textContent = ''; $('wrongLock').textContent = ''; }
 
 /* ===== IDIOMA (interfaz) ===== */
-$('langBtn').onclick = ()=>{
-  LANG = LANG === 'es' ? 'en' : 'es';
+function applyLang(){
+  const t = T[LANG];
   $('langBtn').textContent = LANG === 'es' ? 'EN' : 'ES';
-  $('hdrTag').textContent = LANG === 'es' ? 'Examen de ciudadanía USA · en español' : 'U.S. citizenship test · in Spanish';
-  $('heroT').textContent = LANG === 'es' ? 'Tu ciudadanía empieza aquí' : 'Your citizenship starts here';
-  $('heroP').textContent = LANG === 'es' ? 'Las 128 preguntas oficiales del examen 2025, en inglés y español, con audio para practicar como en la entrevista real.' : 'The 128 official questions of the 2025 test, in English and Spanish, with audio to practice like the real interview.';
+  $('hdrTag').textContent = t.hdrTag;
+  $('heroT').textContent = t.heroT;
+  $('heroP').textContent = t.heroP;
+  $('progT').textContent = t.progT;
+  $('msT').textContent = t.msT; $('msS').textContent = t.msS;
+  $('mqT').textContent = t.mqT; $('mqS').textContent = t.mqS;
+  $('m65T').textContent = t.m65T; $('m65S').textContent = t.m65S;
+  $('meT').textContent = t.meT; $('meS').textContent = t.meS;
+  $('mwT').textContent = t.mwT; $('mwS').textContent = t.mwS;
+  $('proP').textContent = t.proP;
+  $('buyPro').textContent = t.buyPro;
+  $('infoNote').innerHTML = t.infoNote;
+  document.querySelectorAll('[data-i="back"]').forEach(el=>{ el.textContent = t.back; });
+  $('sPrev').textContent = t.prev; $('sNext').textContent = t.next;
+  $('sReview').textContent = t.review; $('sKnown').textContent = t.known;
+  $('qPosL').textContent = t.qPosL; $('qOkL').textContent = t.qOkL; $('qBadL').textContent = t.qBadL;
+  $('examNote').innerHTML = t.examNote;
+  $('eReveal').textContent = t.eReveal;
+  $('eBad').textContent = t.eBad; $('eOk').textContent = t.eOk;
+  $('rHome').textContent = t.rHome;
+  const ah = $('aboutH'), ap = $('aboutP');
+  if(ah && ap){ ah.textContent = ABOUT[LANG].h; ap.textContent = ABOUT[LANG].p; }
   paintProgress();
-};
+  if($('v-study').classList.contains('on')){ paintChips(); paintCard(); }
+  if($('v-quiz').classList.contains('on') && quiz){ paintQuiz(); }
+}
+$('langBtn').onclick = ()=>{ LANG = LANG === 'es' ? 'en' : 'es'; applyLang(); };
 paintProgress();
 </script>
 
 <!-- KIUSTIN-ABOUT: descripcion estatica, visible sin JavaScript -->
 <section aria-label="Acerca de esta aplicación" style="max-width:720px;margin:28px auto 20px;padding:18px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;color:inherit;">
-<h2 style="font-size:1.15rem;margin:0 0 8px;">Acerca de Rumbo a la Ciudadanía PRO</h2>
-<p style="margin:0;">Rumbo a la Ciudadanía PRO es la versión completa de la app de Kiustin G para el examen de ciudadanía: las 128 preguntas oficiales del examen de civismo 2025 en inglés y español, con audio, tarjetas de estudio, modo 65/20, examen simulado con la regla oficial de parada (12 respuestas buenas o 9 malas) y repaso de tus fallos. Está pensada para estudiar un poco cada día hasta llegar seguro a la entrevista. Es material de estudio; no es asesoría legal.</p>
+<h2 id="aboutH" style="font-size:1.15rem;margin:0 0 8px;">Acerca de Rumbo a la Ciudadanía PRO</h2>
+<p id="aboutP" style="margin:0;">Rumbo a la Ciudadanía PRO es la versión completa de la app de Kiustin G para el examen de ciudadanía: las 128 preguntas oficiales del examen de civismo 2025 en inglés y español, con audio, tarjetas de estudio, modo 65/20, examen simulado con la regla oficial de parada (12 respuestas buenas o 9 malas) y repaso de tus fallos. Está pensada para estudiar un poco cada día hasta llegar seguro a la entrevista. Es material de estudio; no es asesoría legal.</p>
 </section>
 </body>
 </html>
