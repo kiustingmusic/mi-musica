@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Rumbo a la Ciudadanía — Examen de ciudadanía USA en español</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Prepárate para el examen de ciudadanía de Estados Unidos: las 128 preguntas oficiales del examen 2025 en inglés y español, con audio, tarjetas de estudio y práctica. Por Kiustin G.">
+<style>
+:root{--teal:#07332f;--teal2:#0b4f46;--gold:#f2b33d;--blue:#1a4f9c;--red:#b22234;--bg:#f6f3ee;--card:#fff;--ink:#1d2321;--muted:#6b7572;--line:#e7e0d4;--ok:#1d9e75;--bad:#d64545}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--teal);color:var(--ink)}
+#app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100dvh;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.45)}
+header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;padding:14px 18px 12px;position:sticky;top:0;z-index:30}
+header .row{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:800}.logo span{color:var(--gold)}
+.tag{font-size:12.5px;opacity:.85;margin-top:2px}
+.langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;font-size:12.5px;cursor:pointer;font-weight:700}
+main{flex:1;padding:14px 14px 30px;overflow-y:auto}
+.view{display:none}.view.on{display:block}
+h2.sec{font-size:19px;margin:4px 2px 10px}
+.hero{background:linear-gradient(135deg,var(--blue),#123a75);color:#fff;border-radius:22px;padding:22px 18px;text-align:center;margin-bottom:14px;box-shadow:0 10px 28px rgba(7,51,47,.25)}
+.hero .flag{font-size:44px}
+.hero h1{font-size:21px;line-height:1.3;margin:6px 0}
+.hero p{font-size:14px;opacity:.94;line-height:1.5}
+.mode{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;cursor:pointer;box-shadow:0 4px 14px rgba(7,51,47,.07);width:100%;text-align:left;font-family:inherit}
+.mode .ic{font-size:30px;flex:none}
+.mode b{font-size:16.5px;color:var(--teal);display:block}
+.mode small{font-size:13px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.mode .lock{margin-left:auto;font-size:19px;flex:none}
+.prog{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:14px}
+.prog .bar{height:12px;background:#eee7d8;border-radius:6px;overflow:hidden;margin-top:8px}
+.prog .bar div{height:100%;background:linear-gradient(90deg,var(--ok),#35c48d);width:0%}
+.prog b{color:var(--teal)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+.note b{color:var(--ink)}
+.card{background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(7,51,47,.13);padding:22px 18px;text-align:center}
+.card .num{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.card .cat{display:inline-block;background:#eef6f3;border:1.5px solid #cfe5dc;color:var(--teal2);font-size:11.5px;font-weight:700;border-radius:14px;padding:4px 10px;margin:8px 0 4px}
+.card .star{display:inline-block;background:#fdf3d8;border:1.5px solid #eed9a0;color:#7a5a00;font-size:11.5px;font-weight:700;border-radius:14px;padding:4px 10px;margin:8px 0 4px}
+.card .q{font-size:21px;font-weight:800;line-height:1.35;color:var(--ink);margin:10px 0 4px}
+.card .qes{font-size:15px;color:var(--muted);line-height:1.45}
+.card .a{font-size:19px;font-weight:700;color:var(--teal2);line-height:1.4;margin-top:14px}
+.card .aes{font-size:14.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e09a1f);color:#3a2800}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--line)}
+.btn.blue{background:linear-gradient(135deg,var(--blue),#123a75)}
+.btn:disabled{opacity:.45}
+.rowbtns{display:flex;gap:10px}
+.rowbtns .btn{flex:1}
+.opt{display:block;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 15px;font-size:15.5px;font-weight:600;text-align:left;cursor:pointer;margin-bottom:9px;font-family:inherit;color:var(--ink)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.opt.ok{border-color:var(--ok);background:#e9f9f2}
+.opt.bad{border-color:var(--bad);background:#fdeeee}
+.scorebar{display:flex;gap:10px;margin-bottom:12px}
+.scorebar .sc{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:9px 4px}
+.scorebar .sc b{font-size:19px;color:var(--teal)}
+.scorebar .sc div{font-size:11.5px;color:var(--muted)}
+.result{text-align:center;padding:12px 0}
+.result .big{font-size:52px}
+.result h2{font-size:23px;margin:8px 0}
+.result p{font-size:15px;color:#444;line-height:1.55}
+.chipset{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chipset button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chipset button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.probox{background:linear-gradient(135deg,#fdf3d8,#fbe9bd);border:1.5px solid #eed9a0;border-radius:18px;padding:16px;text-align:center;margin-top:14px}
+.probox b{color:#7a5a00;font-size:16px}
+.probox p{font-size:13.5px;color:#6b5510;line-height:1.5;margin-top:5px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#123;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;z-index:200;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:88%;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="row">
+    <div>
+      <div class="logo">🏛️ Rumbo a la Ciudadanía<span>.</span></div>
+      <div class="tag" id="hdrTag">Examen de ciudadanía USA · en español</div>
+    </div>
+    <button class="langbtn" id="langBtn">EN</button>
+  </div>
+</header>
+<main>
+  <!-- INICIO -->
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <div class="flag">🇺🇸</div>
+      <h1 id="heroT">Tu ciudadanía empieza aquí</h1>
+      <p id="heroP">Las 128 preguntas oficiales del examen 2025, en inglés y español, con audio para practicar como en la entrevista real.</p>
+    </div>
+    <div class="prog">
+      <b id="progT">Tu progreso</b>: <span id="progTxt">0 de 128 dominadas</span>
+      <div class="bar"><div id="progBar"></div></div>
+    </div>
+    <button class="mode" id="mStudy"><span class="ic">📚</span><span><b id="msT">Estudiar con tarjetas</b><small id="msS">Las 128 preguntas, una por una, con audio en inglés</small></span></button>
+    <button class="mode" id="mQuiz"><span class="ic">✍️</span><span><b id="mqT">Práctica rápida</b><small id="mqS">10 preguntas de opción múltiple, como repaso</small></span></button>
+    <button class="mode" id="mStar"><span class="ic">⭐</span><span><b id="m65T">Modo 65/20</b><small id="m65S">Las 20 preguntas especiales si tienes 65+ años y 20+ de residente</small></span></button>
+    <button class="mode" id="mExam"><span class="ic">🇺🇸</span><span><b id="meT">Examen simulado</b><small id="meS">20 preguntas orales, apruebas con 12 — igual que el real</small></span><span class="lock" id="examLock">🔒</span></button>
+    <button class="mode" id="mWrong"><span class="ic">🎯</span><span><b id="mwT">Repasar mis fallos</b><small id="mwS">Solo las preguntas que has fallado</small></span><span class="lock" id="wrongLock">🔒</span></button>
+    <div class="probox" id="proBox">
+      <b>👑 Rumbo a la Ciudadanía PRO</b>
+      <p>Examen simulado completo con la regla oficial (se detiene al llegar a 12 buenas o 9 malas), repaso de tus fallos y práctica ilimitada. Pago único.</p>
+      <button class="btn gold" id="buyPro" style="margin-top:10px">Quiero la versión PRO</button>
+    </div>
+    <p class="note" id="infoNote"><b>¿Qué examen te toca?</b> Si presentaste tu N-400 <b>antes del 20 de octubre de 2025</b>, tu examen es el de 2008 (100 preguntas; te preguntan 10 y apruebas con 6). Si la presentaste <b>desde esa fecha</b>, te toca el examen <b>2025: 128 preguntas</b>; te preguntan hasta 20 y apruebas con 12. Esta app entrena el examen 2025 completo y el modo especial 65/20. Las respuestas con nombres de funcionarios pueden cambiar: verifica siempre en uscis.gov antes de tu entrevista. App de estudio de Kiustin G; no es asesoría legal.</p>
+  </section>
+
+  <!-- ESTUDIO -->
+  <section class="view" id="v-study">
+    <span class="backlink" onclick="go('home')" style="color:var(--teal2);font-weight:700;cursor:pointer">← <span data-i="back">Volver</span></span>
+    <div class="chipset" id="catChips" style="margin-top:10px"></div>
+    <div class="card" id="studyCard"></div>
+    <div class="rowbtns">
+      <button class="btn ghost" id="sPrev">← Anterior</button>
+      <button class="btn ghost" id="sNext">Siguiente →</button>
+    </div>
+    <div class="rowbtns">
+      <button class="btn" id="sReview" style="background:linear-gradient(135deg,#d98a2b,#b96f14)">🔁 Repasar luego</button>
+      <button class="btn" id="sKnown" style="background:linear-gradient(135deg,#1d9e75,#147a5b)">✅ Ya la sé</button>
+    </div>
+  </section>
+
+  <!-- QUIZ / EXAMEN -->
+  <section class="view" id="v-quiz">
+    <span class="backlink" onclick="go('home')" style="color:var(--teal2);font-weight:700;cursor:pointer">← <span data-i="back">Volver</span></span>
+    <div class="scorebar" style="margin-top:10px">
+      <div class="sc"><b id="qPos">1/10</b><div>pregunta</div></div>
+      <div class="sc"><b id="qOk" style="color:var(--ok)">0</b><div>buenas</div></div>
+      <div class="sc"><b id="qBad" style="color:var(--bad)">0</b><div>malas</div></div>
+    </div>
+    <div class="card" id="quizCard"></div>
+    <div id="quizOpts" style="margin-top:12px"></div>
+    <div id="examBtns" class="hidden">
+      <p class="note" style="text-align:center">Di tu respuesta <b>en voz alta</b>, como en la entrevista, y luego revísala.</p>
+      <button class="btn blue" id="eReveal">Ver la respuesta</button>
+      <div class="rowbtns hidden" id="eGrade">
+        <button class="btn" id="eBad" style="background:linear-gradient(135deg,#d64545,#b03030)">✗ La fallé</button>
+        <button class="btn" id="eOk" style="background:linear-gradient(135deg,#1d9e75,#147a5b)">✓ La dije bien</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="view" id="v-result">
+    <div class="card"><div class="result" id="resultBox"></div></div>
+    <button class="btn" onclick="go('home')">Volver al inicio</button>
+  </section>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const PRO = false;
+const PAYHIP_URL = 'PEGAR_URL_PRO';
+const $ = id => document.getElementById(id);
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
+function go(v){ document.querySelectorAll('.view').forEach(s=>s.classList.remove('on')); $('v-'+v).classList.add('on'); window.scrollTo(0,0); if(v==='home') paintProgress(); }
+
+/* ===== LAS 128 PREGUNTAS OFICIALES · EXAMEN 2025 (USCIS M-1778) =====
+   [nº, categoría, 65/20, pregunta EN, respuesta EN, pregunta ES, respuesta ES] */
+const Q = [
+[1,'Gobierno',0,'What is the form of government of the United States?','Republic','¿Cuál es la forma de gobierno de los Estados Unidos?','República'],
+[2,'Gobierno',1,'What is the supreme law of the land?','The (U.S.) Constitution','¿Cuál es la ley suprema del país?','La Constitución (de los EE. UU.)'],
+[3,'Gobierno',0,'Name one thing the U.S. Constitution does.','Protects the rights of the people','Nombra una cosa que hace la Constitución.','Protege los derechos del pueblo'],
+[4,'Gobierno',0,'The U.S. Constitution starts with the words "We the People." What does "We the People" mean?','Self-government','La Constitución empieza con «We the People» (Nosotros el Pueblo). ¿Qué significa?','Autogobierno: el pueblo se gobierna a sí mismo'],
+[5,'Gobierno',0,'How are changes made to the U.S. Constitution?','Amendments (the amendment process)','¿Cómo se hacen cambios a la Constitución?','Con enmiendas (el proceso de enmiendas)'],
+[6,'Gobierno',0,'What does the Bill of Rights protect?','The basic rights of Americans','¿Qué protege la Declaración de Derechos (Bill of Rights)?','Los derechos básicos de los estadounidenses'],
+[7,'Gobierno',1,'How many amendments does the U.S. Constitution have?','Twenty-seven (27)','¿Cuántas enmiendas tiene la Constitución?','Veintisiete (27)'],
+[8,'Gobierno',0,'Why is the Declaration of Independence important?','It says America is free from British control','¿Por qué es importante la Declaración de Independencia?','Dice que América es libre del control británico'],
+[9,'Gobierno',0,'What founding document said the American colonies were free from Britain?','Declaration of Independence','¿Qué documento fundacional dijo que las colonias americanas eran libres de Gran Bretaña?','La Declaración de Independencia'],
+[10,'Gobierno',0,'Name two important ideas from the Declaration of Independence and the U.S. Constitution.','Equality and liberty','Nombra dos ideas importantes de la Declaración de Independencia y de la Constitución.','Igualdad y libertad'],
+[11,'Gobierno',0,'The words "Life, Liberty, and the pursuit of Happiness" are in what founding document?','Declaration of Independence','Las palabras «Vida, Libertad y la búsqueda de la Felicidad» están en ¿qué documento fundacional?','La Declaración de Independencia'],
+[12,'Gobierno',1,'What is the economic system of the United States?','Capitalism (free market economy)','¿Cuál es el sistema económico de los Estados Unidos?','Capitalismo (economía de libre mercado)'],
+[13,'Gobierno',0,'What is the rule of law?','Everyone must follow the law. No one is above the law.','¿Qué es el imperio de la ley (rule of law)?','Todos deben cumplir la ley. Nadie está por encima de la ley.'],
+[14,'Gobierno',0,'Many documents influenced the U.S. Constitution. Name one.','Declaration of Independence','Muchos documentos influyeron en la Constitución. Nombra uno.','La Declaración de Independencia'],
+[15,'Gobierno',0,'There are three branches of government. Why?','So one part does not become too powerful (checks and balances)','Hay tres ramas del gobierno. ¿Por qué?','Para que una parte no se vuelva demasiado poderosa (frenos y contrapesos)'],
+[16,'Gobierno',0,'Name the three branches of government.','Legislative, executive, and judicial','Nombra las tres ramas del gobierno.','Legislativa, ejecutiva y judicial'],
+[17,'Gobierno',0,'The President of the United States is in charge of which branch of government?','Executive branch','El Presidente está a cargo de ¿qué rama del gobierno?','La rama ejecutiva'],
+[18,'Gobierno',0,'What part of the federal government writes laws?','(U.S.) Congress','¿Qué parte del gobierno federal escribe las leyes?','El Congreso (de los EE. UU.)'],
+[19,'Gobierno',0,'What are the two parts of the U.S. Congress?','Senate and House (of Representatives)','¿Cuáles son las dos partes del Congreso?','El Senado y la Cámara (de Representantes)'],
+[20,'Gobierno',1,'Name one power of the U.S. Congress.','Writes laws','Nombra un poder del Congreso.','Escribir leyes'],
+[21,'Gobierno',0,'How many U.S. senators are there?','One hundred (100)','¿Cuántos senadores hay?','Cien (100)'],
+[22,'Gobierno',0,'How long is a term for a U.S. senator?','Six (6) years','¿Cuánto dura el mandato de un senador?','Seis (6) años'],
+[23,'Gobierno',0,"Who is one of your state's U.S. senators now?",'Answers will vary — for New York: Chuck Schumer and Kirsten Gillibrand','¿Quién es uno de los senadores de tu estado ahora?','La respuesta varía — para Nueva York: Chuck Schumer y Kirsten Gillibrand'],
+[24,'Gobierno',0,'How many voting members are in the House of Representatives?','Four hundred thirty-five (435)','¿Cuántos miembros con voto hay en la Cámara de Representantes?','Cuatrocientos treinta y cinco (435)'],
+[25,'Gobierno',0,'How long is a term for a member of the House of Representatives?','Two (2) years','¿Cuánto dura el mandato de un miembro de la Cámara?','Dos (2) años'],
+[26,'Gobierno',0,'Why do U.S. representatives serve shorter terms than U.S. senators?','To more closely follow public opinion','¿Por qué los representantes sirven mandatos más cortos que los senadores?','Para seguir más de cerca la opinión pública'],
+[27,'Gobierno',0,'How many senators does each state have?','Two (2)','¿Cuántos senadores tiene cada estado?','Dos (2)'],
+[28,'Gobierno',0,'Why does each state have two senators?','Equal representation (the Great Compromise)','¿Por qué cada estado tiene dos senadores?','Representación igualitaria (el Gran Compromiso)'],
+[29,'Gobierno',0,'Name your U.S. representative.','Answers will vary (depends on your district)','Nombra a tu representante en la Cámara.','La respuesta varía (depende de tu distrito)'],
+[30,'Gobierno',1,'What is the name of the Speaker of the House of Representatives now?','Mike Johnson (verify before your interview)','¿Cómo se llama el Presidente de la Cámara de Representantes ahora?','Mike Johnson (verifícalo antes de tu entrevista)'],
+[31,'Gobierno',0,'Who does a U.S. senator represent?','Citizens of their state','¿A quién representa un senador?','A los ciudadanos de su estado'],
+[32,'Gobierno',0,'Who elects U.S. senators?','Citizens from their state','¿Quién elige a los senadores?','Los ciudadanos de su estado'],
+[33,'Gobierno',0,'Who does a member of the House of Representatives represent?','Citizens in their (congressional) district','¿A quién representa un miembro de la Cámara?','A los ciudadanos de su distrito (del Congreso)'],
+[34,'Gobierno',0,'Who elects members of the House of Representatives?','Citizens from their (congressional) district','¿Quién elige a los miembros de la Cámara?','Los ciudadanos de su distrito (del Congreso)'],
+[35,'Gobierno',0,'Some states have more representatives than other states. Why?',"Because of the state's population",'Algunos estados tienen más representantes que otros. ¿Por qué?','Por la población del estado'],
+[36,'Gobierno',1,'The President of the United States is elected for how many years?','Four (4) years','¿Por cuántos años se elige al Presidente?','Cuatro (4) años'],
+[37,'Gobierno',0,'The President of the United States can serve only two terms. Why?','Because of the 22nd Amendment','El Presidente solo puede servir dos mandatos. ¿Por qué?','Por la Enmienda 22'],
+[38,'Gobierno',1,'What is the name of the President of the United States now?','Donald Trump (verify before your interview)','¿Cómo se llama el Presidente de los Estados Unidos ahora?','Donald Trump (verifícalo antes de tu entrevista)'],
+[39,'Gobierno',1,'What is the name of the Vice President of the United States now?','JD Vance (verify before your interview)','¿Cómo se llama el Vicepresidente ahora?','JD Vance (verifícalo antes de tu entrevista)'],
+[40,'Gobierno',0,'If the president can no longer serve, who becomes president?','The Vice President','Si el presidente ya no puede servir, ¿quién se convierte en presidente?','El Vicepresidente'],
+[41,'Gobierno',0,'Name one power of the president.','Signs bills into law','Nombra un poder del presidente.','Firmar proyectos para convertirlos en ley'],
+[42,'Gobierno',0,'Who is Commander in Chief of the U.S. military?','The President','¿Quién es el Comandante en Jefe de las fuerzas armadas?','El Presidente'],
+[43,'Gobierno',0,'Who signs bills to become laws?','The President','¿Quién firma los proyectos para que sean leyes?','El Presidente'],
+[44,'Gobierno',1,'Who vetoes bills?','The President','¿Quién veta los proyectos de ley?','El Presidente'],
+[45,'Gobierno',0,'Who appoints federal judges?','The President','¿Quién nombra a los jueces federales?','El Presidente'],
+[46,'Gobierno',0,'The executive branch has many parts. Name one.','President','La rama ejecutiva tiene muchas partes. Nombra una.','El Presidente'],
+[47,'Gobierno',0,"What does the President's Cabinet do?",'Advises the President','¿Qué hace el Gabinete del Presidente?','Asesora al Presidente'],
+[48,'Gobierno',0,'What are two Cabinet-level positions?','Secretary of State and Secretary of the Treasury','¿Cuáles son dos cargos del Gabinete?','Secretario de Estado y Secretario del Tesoro'],
+[49,'Gobierno',0,'Why is the Electoral College important?','It decides who is elected president','¿Por qué es importante el Colegio Electoral?','Decide quién es elegido presidente'],
+[50,'Gobierno',0,'What is one part of the judicial branch?','Supreme Court','¿Cuál es una parte de la rama judicial?','La Corte Suprema'],
+[51,'Gobierno',0,'What does the judicial branch do?','Reviews laws','¿Qué hace la rama judicial?','Revisa las leyes'],
+[52,'Gobierno',1,'What is the highest court in the United States?','Supreme Court','¿Cuál es el tribunal más alto de los Estados Unidos?','La Corte Suprema'],
+[53,'Gobierno',0,'How many seats are on the Supreme Court?','Nine (9)','¿Cuántos puestos hay en la Corte Suprema?','Nueve (9)'],
+[54,'Gobierno',0,'How many Supreme Court justices are usually needed to decide a case?','Five (5)','¿Cuántos jueces de la Corte Suprema se necesitan normalmente para decidir un caso?','Cinco (5)'],
+[55,'Gobierno',0,'How long do Supreme Court justices serve?','For life (lifetime appointment)','¿Cuánto tiempo sirven los jueces de la Corte Suprema?','De por vida (nombramiento vitalicio)'],
+[56,'Gobierno',0,'Supreme Court justices serve for life. Why?','To be independent (of politics)','Los jueces de la Corte Suprema sirven de por vida. ¿Por qué?','Para ser independientes (de la política)'],
+[57,'Gobierno',0,'Who is the Chief Justice of the United States now?','John Roberts (verify before your interview)','¿Quién es el Presidente de la Corte Suprema ahora?','John Roberts (verifícalo antes de tu entrevista)'],
+[58,'Gobierno',0,'Name one power that is only for the federal government.','Declare war','Nombra un poder que es solo del gobierno federal.','Declarar la guerra'],
+[59,'Gobierno',0,'Name one power that is only for the states.','Provide schooling and education','Nombra un poder que es solo de los estados.','Proveer escuelas y educación'],
+[60,'Gobierno',0,'What is the purpose of the 10th Amendment?','Powers not given to the federal government belong to the states or to the people','¿Cuál es el propósito de la Enmienda 10?','Los poderes no dados al gobierno federal pertenecen a los estados o al pueblo'],
+[61,'Gobierno',1,'Who is the governor of your state now?','Answers will vary — for New York: Kathy Hochul','¿Quién es el gobernador de tu estado ahora?','La respuesta varía — para Nueva York: Kathy Hochul'],
+[62,'Gobierno',0,'What is the capital of your state?','Answers will vary — for New York: Albany','¿Cuál es la capital de tu estado?','La respuesta varía — para Nueva York: Albany'],
+[63,'Gobierno',0,'There are four amendments to the U.S. Constitution about who can vote. Describe one of them.','Citizens eighteen (18) and older (can vote)','Hay cuatro enmiendas sobre quién puede votar. Describe una.','Los ciudadanos de 18 años o más (pueden votar)'],
+[64,'Gobierno',0,'Who can vote in federal elections, run for federal office, and serve on a jury in the United States?','Citizens (U.S. citizens)','¿Quiénes pueden votar en elecciones federales, postularse a cargos federales y servir en un jurado?','Los ciudadanos (de los EE. UU.)'],
+[65,'Gobierno',0,'What are three rights of everyone living in the United States?','Freedom of speech, freedom of religion, and freedom of assembly','¿Cuáles son tres derechos de todas las personas que viven en los Estados Unidos?','Libertad de expresión, libertad de religión y libertad de reunión'],
+[66,'Gobierno',1,'What do we show loyalty to when we say the Pledge of Allegiance?','The United States and the flag','¿A qué mostramos lealtad cuando decimos el Juramento a la Bandera?','A los Estados Unidos y a la bandera'],
+[67,'Gobierno',0,'Name two promises that new citizens make in the Oath of Allegiance.','Defend the (U.S.) Constitution and obey the laws of the United States','Nombra dos promesas que hacen los nuevos ciudadanos en el Juramento de Lealtad.','Defender la Constitución y obedecer las leyes de los Estados Unidos'],
+[68,'Gobierno',0,'How can people become United States citizens?','Be born in the United States or naturalize','¿Cómo puede una persona convertirse en ciudadana de los Estados Unidos?','Nacer en los Estados Unidos o naturalizarse'],
+[69,'Gobierno',0,'What are two examples of civic participation in the United States?','Vote and join a political party','¿Cuáles son dos ejemplos de participación cívica?','Votar y unirse a un partido político'],
+[70,'Gobierno',0,'What is one way Americans can serve their country?','Vote','¿Cuál es una manera en que los estadounidenses pueden servir a su país?','Votar'],
+[71,'Gobierno',0,'Why is it important to pay federal taxes?','Required by law','¿Por qué es importante pagar los impuestos federales?','Es requerido por ley'],
+[72,'Gobierno',0,'It is important for all men age 18 through 25 to register for the Selective Service. Name one reason why.','Required by law','Es importante que todos los hombres de 18 a 25 años se registren en el Servicio Selectivo. Nombra una razón.','Es requerido por ley'],
+[73,'Historia',0,'The colonists came to America for many reasons. Name one.','Freedom','Los colonos vinieron a América por muchas razones. Nombra una.','Libertad'],
+[74,'Historia',1,'Who lived in America before the Europeans arrived?','American Indians (Native Americans)','¿Quiénes vivían en América antes de que llegaran los europeos?','Los indios americanos (nativos americanos)'],
+[75,'Historia',0,'What group of people was taken and sold as slaves?','Africans (people from Africa)','¿Qué grupo de personas fue traído y vendido como esclavos?','Los africanos (personas de África)'],
+[76,'Historia',0,'What war did the Americans fight to win independence from Britain?','American Revolution (the Revolutionary War)','¿Qué guerra lucharon los americanos para ganar la independencia de Gran Bretaña?','La Revolución Americana (la Guerra Revolucionaria)'],
+[77,'Historia',0,'Name one reason why the Americans declared independence from Britain.','High taxes (taxation without representation)','Nombra una razón por la que los americanos declararon la independencia de Gran Bretaña.','Impuestos altos (impuestos sin representación)'],
+[78,'Historia',1,'Who wrote the Declaration of Independence?','(Thomas) Jefferson','¿Quién escribió la Declaración de Independencia?','(Thomas) Jefferson'],
+[79,'Historia',0,'When was the Declaration of Independence adopted?','July 4, 1776','¿Cuándo se adoptó la Declaración de Independencia?','El 4 de julio de 1776'],
+[80,'Historia',0,'The American Revolution had many important events. Name one.','(Battle of) Yorktown','La Revolución Americana tuvo muchos eventos importantes. Nombra uno.','(La batalla de) Yorktown'],
+[81,'Historia',0,'There were 13 original states. Name five.','New York, New Jersey, Pennsylvania, Virginia, and Georgia','Hubo 13 estados originales. Nombra cinco.','Nueva York, Nueva Jersey, Pensilvania, Virginia y Georgia'],
+[82,'Historia',0,'What founding document was written in 1787?','(U.S.) Constitution','¿Qué documento fundacional se escribió en 1787?','La Constitución (de los EE. UU.)'],
+[83,'Historia',0,'The Federalist Papers supported the passage of the U.S. Constitution. Name one of the writers.','(James) Madison','Los Federalist Papers apoyaron la aprobación de la Constitución. Nombra uno de los autores.','(James) Madison'],
+[84,'Historia',0,'Why were the Federalist Papers important?','They helped people understand the (U.S.) Constitution','¿Por qué fueron importantes los Federalist Papers?','Ayudaron a la gente a entender la Constitución'],
+[85,'Historia',0,'Benjamin Franklin is famous for many things. Name one.','Inventor','Benjamín Franklin es famoso por muchas cosas. Nombra una.','Inventor'],
+[86,'Historia',1,'George Washington is famous for many things. Name one.','First president of the United States','George Washington es famoso por muchas cosas. Nombra una.','Primer presidente de los Estados Unidos'],
+[87,'Historia',0,'Thomas Jefferson is famous for many things. Name one.','Writer of the Declaration of Independence','Thomas Jefferson es famoso por muchas cosas. Nombra una.','Autor de la Declaración de Independencia'],
+[88,'Historia',0,'James Madison is famous for many things. Name one.','"Father of the Constitution"','James Madison es famoso por muchas cosas. Nombra una.','«Padre de la Constitución»'],
+[89,'Historia',0,'Alexander Hamilton is famous for many things. Name one.','First Secretary of the Treasury','Alexander Hamilton es famoso por muchas cosas. Nombra una.','Primer Secretario del Tesoro'],
+[90,'Historia',0,'What territory did the United States buy from France in 1803?','Louisiana Territory','¿Qué territorio compró Estados Unidos a Francia en 1803?','El Territorio de Luisiana'],
+[91,'Historia',0,'Name one war fought by the United States in the 1800s.','Civil War','Nombra una guerra que luchó Estados Unidos en los años 1800.','La Guerra Civil'],
+[92,'Historia',0,'Name the U.S. war between the North and the South.','The Civil War','Nombra la guerra entre el Norte y el Sur.','La Guerra Civil'],
+[93,'Historia',0,'The Civil War had many important events. Name one.','Emancipation Proclamation','La Guerra Civil tuvo muchos eventos importantes. Nombra uno.','La Proclamación de Emancipación'],
+[94,'Historia',1,'Abraham Lincoln is famous for many things. Name one.','Freed the slaves (Emancipation Proclamation)','Abraham Lincoln es famoso por muchas cosas. Nombra una.','Liberó a los esclavos (Proclamación de Emancipación)'],
+[95,'Historia',0,'What did the Emancipation Proclamation do?','Freed the slaves','¿Qué hizo la Proclamación de Emancipación?','Liberó a los esclavos'],
+[96,'Historia',0,'What U.S. war ended slavery?','The Civil War','¿Qué guerra terminó con la esclavitud?','La Guerra Civil'],
+[97,'Historia',0,'What amendment says all persons born or naturalized in the United States are U.S. citizens?','14th Amendment','¿Qué enmienda dice que toda persona nacida o naturalizada en los Estados Unidos es ciudadana?','La Enmienda 14'],
+[98,'Historia',0,'When did all men get the right to vote?','After the Civil War (15th Amendment, 1870)','¿Cuándo obtuvieron todos los hombres el derecho al voto?','Después de la Guerra Civil (Enmienda 15, 1870)'],
+[99,'Historia',0,"Name one leader of the women's rights movement in the 1800s.",'Susan B. Anthony','Nombra una líder del movimiento por los derechos de la mujer en los 1800.','Susan B. Anthony'],
+[100,'Historia',0,'Name one war fought by the United States in the 1900s.','World War II','Nombra una guerra que luchó Estados Unidos en los años 1900.','La Segunda Guerra Mundial'],
+[101,'Historia',0,'Why did the United States enter World War I?','Because Germany attacked U.S. (civilian) ships','¿Por qué entró Estados Unidos en la Primera Guerra Mundial?','Porque Alemania atacó barcos (civiles) de EE. UU.'],
+[102,'Historia',0,'When did all women get the right to vote?','1920 (19th Amendment)','¿Cuándo obtuvieron todas las mujeres el derecho al voto?','En 1920 (Enmienda 19)'],
+[103,'Historia',0,'What was the Great Depression?','Longest economic recession in modern history','¿Qué fue la Gran Depresión?','La recesión económica más larga de la historia moderna'],
+[104,'Historia',0,'When did the Great Depression start?','The stock market crash of 1929','¿Cuándo empezó la Gran Depresión?','Con el desplome de la bolsa de 1929'],
+[105,'Historia',0,'Who was president during the Great Depression and World War II?','(Franklin) Roosevelt','¿Quién fue presidente durante la Gran Depresión y la Segunda Guerra Mundial?','(Franklin) Roosevelt'],
+[106,'Historia',0,'Why did the United States enter World War II?','(Bombing of) Pearl Harbor','¿Por qué entró Estados Unidos en la Segunda Guerra Mundial?','Por el (bombardeo de) Pearl Harbor'],
+[107,'Historia',0,'Dwight Eisenhower is famous for many things. Name one.','General during World War II','Dwight Eisenhower es famoso por muchas cosas. Nombra una.','General durante la Segunda Guerra Mundial'],
+[108,'Historia',0,"Who was the United States' main rival during the Cold War?",'Soviet Union (USSR)','¿Quién fue el principal rival de Estados Unidos durante la Guerra Fría?','La Unión Soviética (URSS)'],
+[109,'Historia',0,'During the Cold War, what was one main concern of the United States?','Communism','Durante la Guerra Fría, ¿cuál era una preocupación principal de Estados Unidos?','El comunismo'],
+[110,'Historia',0,'Why did the United States enter the Korean War?','To stop the spread of communism','¿Por qué entró Estados Unidos en la Guerra de Corea?','Para detener la expansión del comunismo'],
+[111,'Historia',0,'Why did the United States enter the Vietnam War?','To stop the spread of communism','¿Por qué entró Estados Unidos en la Guerra de Vietnam?','Para detener la expansión del comunismo'],
+[112,'Historia',0,'What did the civil rights movement do?','Fought to end racial discrimination','¿Qué hizo el movimiento por los derechos civiles?','Luchó para acabar con la discriminación racial'],
+[113,'Historia',1,'Martin Luther King, Jr. is famous for many things. Name one.','Fought for civil rights','Martin Luther King, Jr. es famoso por muchas cosas. Nombra una.','Luchó por los derechos civiles'],
+[114,'Historia',0,'Why did the United States enter the Persian Gulf War?','To force the Iraqi military from Kuwait','¿Por qué entró Estados Unidos en la Guerra del Golfo Pérsico?','Para sacar al ejército iraquí de Kuwait'],
+[115,'Historia',1,'What major event happened on September 11, 2001 in the United States?','Terrorists attacked the United States','¿Qué evento importante ocurrió el 11 de septiembre de 2001?','Terroristas atacaron a los Estados Unidos'],
+[116,'Historia',0,'Name one U.S. military conflict after the September 11, 2001 attacks.','War in Afghanistan','Nombra un conflicto militar de EE. UU. después de los ataques del 11 de septiembre.','La guerra en Afganistán'],
+[117,'Historia',0,'Name one American Indian tribe in the United States.','Cherokee','Nombra una tribu de indios americanos en los Estados Unidos.','Cherokee'],
+[118,'Historia',0,'Name one example of an American innovation.','Light bulb','Nombra un ejemplo de una innovación americana.','La bombilla (el foco)'],
+[119,'Símbolos y fiestas',0,'What is the capital of the United States?','Washington, D.C.','¿Cuál es la capital de los Estados Unidos?','Washington, D.C.'],
+[120,'Símbolos y fiestas',0,'Where is the Statue of Liberty?','New York (Harbor) — Liberty Island','¿Dónde está la Estatua de la Libertad?','En Nueva York (el puerto) — Liberty Island'],
+[121,'Símbolos y fiestas',1,'Why does the flag have 13 stripes?','Because there were 13 original colonies','¿Por qué la bandera tiene 13 franjas?','Porque hubo 13 colonias originales'],
+[122,'Símbolos y fiestas',0,'Why does the flag have 50 stars?','Because there are 50 states (one star for each state)','¿Por qué la bandera tiene 50 estrellas?','Porque hay 50 estados (una estrella por cada estado)'],
+[123,'Símbolos y fiestas',0,'What is the name of the national anthem?','The Star-Spangled Banner','¿Cómo se llama el himno nacional?','The Star-Spangled Banner'],
+[124,'Símbolos y fiestas',0,"The Nation's first motto was \"E Pluribus Unum.\" What does that mean?",'Out of many, one','El primer lema de la nación fue «E Pluribus Unum». ¿Qué significa?','De muchos, uno'],
+[125,'Símbolos y fiestas',0,'What is Independence Day?','A holiday to celebrate U.S. independence (the country\'s birthday)','¿Qué es el Día de la Independencia?','Una fiesta para celebrar la independencia de EE. UU. (el cumpleaños del país)'],
+[126,'Símbolos y fiestas',1,'Name three national U.S. holidays.','Thanksgiving Day, Independence Day, and Christmas Day','Nombra tres días feriados nacionales de EE. UU.','El Día de Acción de Gracias, el Día de la Independencia y Navidad'],
+[127,'Símbolos y fiestas',0,'What is Memorial Day?','A holiday to honor soldiers who died in military service','¿Qué es el Memorial Day?','Una fiesta para honrar a los soldados que murieron en servicio militar'],
+[128,'Símbolos y fiestas',0,'What is Veterans Day?','A holiday to honor people who have served in the U.S. military','¿Qué es el Veterans Day?','Una fiesta para honrar a las personas que han servido en las fuerzas armadas']
+];
+
+/* ===== ESTADO ===== */
+const KEY = PRO ? 'ciudadania_pro_' : 'ciudadania_free_';
+const store = {
+  get known(){ try{ return new Set(JSON.parse(localStorage.getItem(KEY+'known')||'[]')); }catch(e){ return new Set(); } },
+  set known(s){ localStorage.setItem(KEY+'known', JSON.stringify([...s])); },
+  get wrong(){ try{ return JSON.parse(localStorage.getItem(KEY+'wrong')||'[]'); }catch(e){ return []; } },
+  set wrong(a){ localStorage.setItem(KEY+'wrong', JSON.stringify(a)); }
+};
+let LANG = 'es';
+const T = {
+  es:{ back:'Volver' }, en:{ back:'Back' }
+};
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.92;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function paintProgress(){
+  const k = store.known.size;
+  $('progTxt').textContent = LANG==='es' ? `${k} de 128 dominadas` : `${k} of 128 mastered`;
+  $('progBar').style.width = (k/128*100) + '%';
+}
+
+/* ===== ESTUDIO ===== */
+let studyList = Q.slice(), sIdx = 0, sShowA = false, catFilter = '';
+function paintChips(){
+  const cats = ['', 'Gobierno', 'Historia', 'Símbolos y fiestas'];
+  $('catChips').innerHTML = cats.map(c=>`<button data-c="${c}" class="${c===catFilter?'on':''}">${c===''?'Todas':c}</button>`).join('');
+  $('catChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ catFilter = b.dataset.c; studyList = catFilter ? Q.filter(q=>q[1]===catFilter) : Q.slice(); sIdx = 0; sShowA = false; paintChips(); paintCard(); });
+}
+function paintCard(){
+  const q = studyList[sIdx]; if(!q) return;
+  const known = store.known.has(q[0]);
+  $('studyCard').innerHTML = `
+    <div class="num">PREGUNTA ${q[0]} DE 128 ${known?'· ✅ dominada':''}</div>
+    <span class="cat">${q[1]}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
+    <div class="q">${q[3]}</div>
+    <div class="qes">${q[5]}</div>
+    <button class="btn blue" id="cListen" style="max-width:240px;margin:14px auto 0">🔊 Escuchar en inglés</button>
+    ${sShowA ? `<div class="a">${q[4]}</div><div class="aes">${q[6]}</div>` : `<button class="btn gold" id="cShow" style="max-width:260px;margin:14px auto 0">Ver respuesta</button>`}`;
+  $('cListen').onclick = ()=>speak(q[3]);
+  const sh = $('cShow'); if(sh) sh.onclick = ()=>{ sShowA = true; paintCard(); };
+}
+$('sPrev').onclick = ()=>{ sIdx = (sIdx - 1 + studyList.length) % studyList.length; sShowA = false; paintCard(); };
+$('sNext').onclick = ()=>{ sIdx = (sIdx + 1) % studyList.length; sShowA = false; paintCard(); };
+$('sKnown').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.add(q[0]); store.known = k; const w = store.wrong.filter(n=>n!==q[0]); store.wrong = w; toast('✅ Marcada como dominada'); $('sNext').onclick(); };
+$('sReview').onclick = ()=>{ const q = studyList[sIdx]; const k = store.known; k.delete(q[0]); store.known = k; toast('🔁 Queda para repasar'); $('sNext').onclick(); };
+$('mStudy').onclick = ()=>{ studyList = Q.slice(); catFilter=''; sIdx = 0; sShowA = false; paintChips(); paintCard(); go('study'); };
+$('mStar').onclick = ()=>{ studyList = Q.filter(q=>q[2]===1); catFilter=''; sIdx = 0; sShowA = false; $('catChips').innerHTML=''; paintCard(); go('study'); toast('⭐ Modo 65/20: las 20 preguntas especiales'); };
+
+/* ===== QUIZ Y EXAMEN ===== */
+let quiz = null;
+function startQuiz(list, n, mode){
+  quiz = { list: shuffle(list).slice(0, n), i: 0, ok: 0, bad: 0, mode };
+  go('quiz'); paintQuiz();
+}
+function distractors(q){
+  const pool = shuffle(Q.filter(x=>x[0]!==q[0] && x[4]!==q[4]));
+  const out = [];
+  for(const p of pool){ if(out.length>=3) break; if(!out.includes(p[4])) out.push(p[4]); }
+  return shuffle([q[4], ...out]);
+}
+function paintQuiz(){
+  const q = quiz.list[quiz.i];
+  $('qPos').textContent = (quiz.i+1) + '/' + quiz.list.length;
+  $('qOk').textContent = quiz.ok; $('qBad').textContent = quiz.bad;
+  $('quizCard').innerHTML = `
+    <div class="num">${quiz.mode==='exam' ? 'EXAMEN SIMULADO' : 'PRÁCTICA'} · PREGUNTA ${q[0]}</div>
+    <span class="cat">${q[1]}</span>${q[2]?'<span class="star">⭐ 65/20</span>':''}
+    <div class="q">${q[3]}</div>
+    <div class="qes">${q[5]}</div>
+    <button class="btn blue" id="qListen" style="max-width:240px;margin:12px auto 0">🔊 Escuchar en inglés</button>
+    <div id="examAnswer"></div>`;
+  $('qListen').onclick = ()=>speak(q[3]);
+  if(quiz.mode === 'exam'){
+    $('quizOpts').innerHTML = ''; $('examBtns').classList.remove('hidden');
+    $('eReveal').classList.remove('hidden'); $('eGrade').classList.add('hidden');
+  } else {
+    $('examBtns').classList.add('hidden');
+    $('quizOpts').innerHTML = distractors(q).map(a=>`<button class="opt" data-a="${a.replace(/"/g,'&quot;')}">${a}</button>`).join('');
+    $('quizOpts').querySelectorAll('.opt').forEach(b=>b.onclick = ()=>{
+      const good = b.dataset.a === q[4];
+      b.classList.add(good ? 'ok' : 'bad');
+      if(!good){ $('quizOpts').querySelectorAll('.opt').forEach(x=>{ if(x.dataset.a === q[4]) x.classList.add('ok'); }); markWrong(q[0]); quiz.bad++; }
+      else { quiz.ok++; unmarkWrong(q[0]); }
+      $('qOk').textContent = quiz.ok; $('qBad').textContent = quiz.bad;
+      $('quizOpts').querySelectorAll('.opt').forEach(x=>x.disabled = true);
+      setTimeout(nextQuiz, good ? 800 : 1800);
+    });
+  }
+}
+function markWrong(n){ const w = store.wrong; if(!w.includes(n)){ w.push(n); store.wrong = w; } const k = store.known; if(k.has(n)){ k.delete(n); store.known = k; } }
+function unmarkWrong(n){ const w = store.wrong.filter(x=>x!==n); store.wrong = w; }
+$('eReveal').onclick = ()=>{ const q = quiz.list[quiz.i]; $('examAnswer').innerHTML = `<div class="a">${q[4]}</div><div class="aes">${q[6]}</div>`; $('eReveal').classList.add('hidden'); $('eGrade').classList.remove('hidden'); };
+$('eOk').onclick = ()=>{ quiz.ok++; const q = quiz.list[quiz.i]; unmarkWrong(q[0]); nextQuiz(); };
+$('eBad').onclick = ()=>{ quiz.bad++; const q = quiz.list[quiz.i]; markWrong(q[0]); nextQuiz(); };
+function nextQuiz(){
+  if(quiz.mode === 'exam'){
+    if(quiz.ok >= 12 || quiz.bad >= 9){ return finishQuiz(); }
+  }
+  quiz.i++;
+  if(quiz.i >= quiz.list.length) return finishQuiz();
+  paintQuiz();
+}
+function finishQuiz(){
+  const pass = quiz.mode === 'exam' ? quiz.ok >= 12 : quiz.ok >= Math.ceil(quiz.list.length * 0.6);
+  $('resultBox').innerHTML = `
+    <div class="big">${pass ? '🎉' : '💪'}</div>
+    <h2>${pass ? '¡Aprobaste!' : 'Sigue practicando'}</h2>
+    <p>${quiz.mode==='exam' ? 'Examen simulado' : 'Práctica'}: <b>${quiz.ok} buenas</b> y <b>${quiz.bad} malas</b> de ${quiz.i + (quiz.mode==='exam' ? 1 : 0) || quiz.list.length} preguntas.<br>
+    ${pass ? 'Así se responde el día de tu entrevista. ¡Vas por buen camino!' : 'Repasa tus fallos y vuelve a intentarlo: cada intento te acerca a tu ciudadanía.'}</p>`;
+  go('result');
+}
+$('mQuiz').onclick = ()=>startQuiz(Q, PRO ? 20 : 10, 'quiz');
+$('mExam').onclick = ()=>{
+  if(!PRO){ toast('🔒 El examen simulado es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  startQuiz(Q, 20, 'exam');
+};
+$('mWrong').onclick = ()=>{
+  if(!PRO){ toast('🔒 El repaso de fallos es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  const w = store.wrong;
+  if(!w.length){ toast('🎉 No tienes fallos guardados'); return; }
+  startQuiz(Q.filter(q=>w.includes(q[0])), Math.min(20, w.length), 'quiz');
+};
+$('buyPro').onclick = ()=>{
+  if(PRO) return;
+  if(PAYHIP_URL.includes('PEGAR')){ toast('La versión PRO abre muy pronto.'); return; }
+  window.open(PAYHIP_URL, '_blank');
+};
+if(PRO){ $('proBox').classList.add('hidden'); $('examLock').textContent = ''; $('wrongLock').textContent = ''; }
+
+/* ===== IDIOMA (interfaz) ===== */
+$('langBtn').onclick = ()=>{
+  LANG = LANG === 'es' ? 'en' : 'es';
+  $('langBtn').textContent = LANG === 'es' ? 'EN' : 'ES';
+  $('hdrTag').textContent = LANG === 'es' ? 'Examen de ciudadanía USA · en español' : 'U.S. citizenship test · in Spanish';
+  $('heroT').textContent = LANG === 'es' ? 'Tu ciudadanía empieza aquí' : 'Your citizenship starts here';
+  $('heroP').textContent = LANG === 'es' ? 'Las 128 preguntas oficiales del examen 2025, en inglés y español, con audio para practicar como en la entrevista real.' : 'The 128 official questions of the 2025 test, in English and Spanish, with audio to practice like the real interview.';
+  paintProgress();
+};
+paintProgress();
+</script>
+</body>
+</html>
