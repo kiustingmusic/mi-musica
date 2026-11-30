@@ -154,7 +154,7 @@ h2.sec{font-size:19px;margin:4px 2px 10px}
 
 <script>
 const PRO = false;
-const PAYHIP_URL = 'PEGAR_URL_PRO';
+const PAYHIP_URL = 'https://payhip.com/b/3UbEs';
 const $ = id => document.getElementById(id);
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
 function go(v){ document.querySelectorAll('.view').forEach(s=>s.classList.remove('on')); $('v-'+v).classList.add('on'); window.scrollTo(0,0); if(v==='home') paintProgress(); }
