@@ -386,3 +386,4 @@ body.health-page{
 .health-app-cta { margin: 14px 0 8px; padding: 16px 20px; border: 1px solid rgba(212,175,55,.35); border-left: 5px solid #d4af37; border-radius: 12px; background: rgba(255,255,255,.04); }
 .health-app-cta a { color: #d4af37; font-weight: 700; text-decoration: none; }
 .health-app-cta a:hover { text-decoration: underline; }
+.app-ico{width:54px;height:54px;object-fit:cover;border-radius:13px;vertical-align:-17px;margin-right:10px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
