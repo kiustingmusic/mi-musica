@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NCLEX Prep — Practica el examen de enfermería con tiempo y racional</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Prepárate para el NCLEX con preguntas profesionales originales estilo examen, cronómetro, racional en español e inglés y resultados por categoría. Por Kiustin G.">
+<style>
+:root{--teal:#07332f;--teal2:#0b4f46;--gold:#f2b33d;--bg:#f6f3ee;--card:#fff;--ink:#1d2321;--muted:#6b7572;--line:#e7e0d4;--ok:#1d9e75;--bad:#d64545}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--teal);color:var(--ink)}
+#app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100dvh;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.45)}
+header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;padding:14px 18px 12px;position:sticky;top:0;z-index:30}
+header .row{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:800}.logo span{color:var(--gold)}
+.tag{font-size:12.5px;opacity:.85;margin-top:2px}
+.langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;font-size:12.5px;cursor:pointer;font-weight:700}
+main{flex:1;padding:14px 14px 30px;overflow-y:auto}
+.view{display:none}.view.on{display:block}
+.hero{background:linear-gradient(135deg,#7a1f3d,#4d1230);color:#fff;border-radius:22px;padding:22px 18px;text-align:center;margin-bottom:14px;box-shadow:0 10px 28px rgba(7,51,47,.25)}
+.hero .ic{font-size:44px}
+.hero h1{font-size:21px;line-height:1.3;margin:6px 0}
+.hero p{font-size:14px;opacity:.94;line-height:1.5}
+.mode{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;cursor:pointer;box-shadow:0 4px 14px rgba(7,51,47,.07);width:100%;text-align:left;font-family:inherit}
+.mode .ic{font-size:30px;flex:none}
+.mode b{font-size:16.5px;color:var(--teal);display:block}
+.mode small{font-size:13px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.mode .lock{margin-left:auto;font-size:19px;flex:none}
+.card{background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(7,51,47,.13);padding:20px 18px}
+.card .num{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.card .cat{display:inline-block;background:#f7e9ef;border:1.5px solid #e3c3d0;color:#7a1f3d;font-size:11.5px;font-weight:700;border-radius:14px;padding:4px 10px;margin:8px 0 4px}
+.card .q{font-size:17.5px;font-weight:700;line-height:1.5;margin:10px 0 4px}
+.card .sata{font-size:12.5px;color:#7a1f3d;font-weight:700}
+.rat{background:#eef6f3;border:1.5px solid #cfe5dc;border-radius:14px;padding:13px 14px;font-size:14.5px;line-height:1.55;margin-top:12px}
+.rat b{color:var(--teal2)}
+.opt{display:block;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;font-size:15px;font-weight:600;text-align:left;cursor:pointer;margin-bottom:9px;font-family:inherit;color:var(--ink);line-height:1.45}
+.opt.ok{border-color:var(--ok);background:#e9f9f2}
+.opt.bad{border-color:var(--bad);background:#fdeeee}
+.opt:disabled{cursor:default}
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e09a1f);color:#3a2800}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45}
+.scorebar{display:flex;gap:10px;margin-bottom:12px}
+.scorebar .sc{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:9px 4px}
+.scorebar .sc b{font-size:19px;color:var(--teal)}
+.scorebar .sc div{font-size:11.5px;color:var(--muted)}
+.scorebar .sc.time b{color:#7a1f3d}
+.result{text-align:center;padding:12px 0}
+.result .big{font-size:52px}
+.result h2{font-size:23px;margin:8px 0}
+.result p{font-size:15px;color:#444;line-height:1.55}
+.catrow{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14.5px}
+.catrow:last-child{border-bottom:none}
+.chipset{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chipset button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chipset button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.probox{background:linear-gradient(135deg,#fdf3d8,#fbe9bd);border:1.5px solid #eed9a0;border-radius:18px;padding:16px;text-align:center;margin-top:14px}
+.probox b{color:#7a5a00;font-size:16px}
+.probox p{font-size:13.5px;color:#6b5510;line-height:1.5;margin-top:5px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#123;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;z-index:200;display:none;max-width:88%;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="row">
+    <div>
+      <div class="logo">🩺 NCLEX Prep<span>.</span></div>
+      <div class="tag" id="hdrTag">Preguntas profesionales · con tiempo y racional</div>
+    </div>
+    <button class="langbtn" id="langBtn">EN</button>
+  </div>
+</header>
+<main>
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <div class="ic">🏥</div>
+      <h1 id="heroT">Entrena como el día del examen</h1>
+      <p id="heroP">Preguntas originales estilo NCLEX, en inglés como el examen real, con racional en español y cronómetro. 56 preguntas en 7 categorías.</p>
+    </div>
+    <button class="mode" id="mCat"><span class="ic">📚</span><span><b>Práctica por categoría</b><small>Sin prisa: responde y lee el racional de cada pregunta</small></span></button>
+    <button class="mode" id="mMini"><span class="ic">⏱️</span><span><b>Mini examen cronometrado</b><small>10 preguntas mezcladas · 13 minutos · como el ritmo real</small></span></button>
+    <button class="mode" id="mFull"><span class="ic">🎓</span><span><b>Examen completo</b><small>56 preguntas · 73 minutos · resultados por categoría</small></span><span class="lock" id="fullLock">🔒</span></button>
+    <button class="mode" id="mWrong"><span class="ic">🎯</span><span><b>Repasar mis fallos</b><small>Solo las preguntas que has fallado</small></span><span class="lock" id="wrongLock">🔒</span></button>
+    <div class="probox" id="proBox">
+      <b>👑 NCLEX Prep PRO</b>
+      <p>Examen completo cronometrado con resultados por categoría, repaso de fallos y bancos ampliados en camino. Pago único.</p>
+      <button class="btn gold" id="buyPro" style="margin-top:10px">Quiero la versión PRO</button>
+    </div>
+    <p class="note"><b>Honesto, como siempre:</b> estas son preguntas de práctica <b>originales</b>, escritas desde los estándares públicos de enfermería — no son preguntas del examen real ni están afiliadas a NCSBN. Sirven para entrenar contenido, ritmo y estrategia. El NCLEX real es adaptativo (85–150 preguntas, hasta 5 horas).</p>
+  </section>
+
+  <section class="view" id="v-pick">
+    <span onclick="go('home')" style="color:var(--teal2);font-weight:700;cursor:pointer">← Volver</span>
+    <h2 style="margin:12px 2px">Elige una categoría</h2>
+    <div class="chipset" id="catChips"></div>
+    <p class="note">Cada categoría trae sus preguntas con racional inmediato. Sin cronómetro: es para aprender.</p>
+  </section>
+
+  <section class="view" id="v-quiz">
+    <span onclick="quitQuiz()" style="color:var(--teal2);font-weight:700;cursor:pointer">← Salir</span>
+    <div class="scorebar" style="margin-top:10px">
+      <div class="sc"><b id="qPos">1/10</b><div>pregunta</div></div>
+      <div class="sc time" id="timeBox"><b id="qTime">--:--</b><div>restante</div></div>
+      <div class="sc"><b id="qOk" style="color:var(--ok)">0</b><div>buenas</div></div>
+      <div class="sc"><b id="qBad" style="color:var(--bad)">0</b><div>malas</div></div>
+    </div>
+    <div class="card" id="quizCard"></div>
+    <div id="quizOpts" style="margin-top:12px"></div>
+    <div id="quizRat"></div>
+    <button class="btn hidden" id="qNext">Siguiente →</button>
+    <button class="btn gold hidden" id="qSubmit">Enviar respuesta</button>
+  </section>
+
+  <section class="view" id="v-result">
+    <div class="card"><div class="result" id="resultBox"></div><div id="catBreak"></div></div>
+    <button class="btn" onclick="go('home')">Volver al inicio</button>
+  </section>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const PRO = false;
+const PAYHIP_URL = 'PEGAR_URL_PRO';
+const $ = id => document.getElementById(id);
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._h); el._h=setTimeout(()=>el.style.display='none',3000); }
+function go(v){ document.querySelectorAll('.view').forEach(s=>s.classList.remove('on')); $('v-'+v).classList.add('on'); window.scrollTo(0,0); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ===== BANCO DE PREGUNTAS ORIGINALES (estilo NCLEX, desde estándares públicos) =====
+   c: categoría · q: pregunta (inglés, como el examen) · o: opciones · a: índice o [índices SATA] · r: racional ES */
+const BANK = [
+/* ---------- FUNDAMENTOS Y SEGURIDAD ---------- */
+{c:'Fundamentos',q:'A nurse is preparing to administer an oral medication to a client. Which action should the nurse take FIRST?',o:['Check the client\'s allergies in the chart','Identify the client using two identifiers','Crush the medication and mix it with applesauce','Document the medication as given'],a:1,r:'Antes de dar cualquier medicamento se verifica la identidad del paciente con DOS identificadores (nombre y fecha de nacimiento o número de récord). Es parte de los derechos de la administración segura y de las metas nacionales de seguridad del paciente.'},
+{c:'Fundamentos',q:'A client with a new prescription for a metered-dose inhaler asks how to know when the inhaler is empty. What is the BEST response by the nurse?',o:['"Shake it and listen for liquid."','"Count the doses you use and compare with the total on the canister."','"Put it in water and see if it floats."','"Use it until no mist comes out."'],a:1,r:'La forma confiable es llevar la cuenta de las dosis usadas y compararlas con el total de dosis del envase. El método de flotar el envase en agua no es seguro ni recomendado.'},
+{c:'Fundamentos',q:'Which client should the nurse assess FIRST after receiving the morning report?',o:['A client with chronic back pain requesting pain medication','A client 1 day post-op reporting incisional pain of 4/10','A client with asthma whose oxygen saturation dropped from 95% to 89%','A client awaiting discharge who needs teaching about a new diet'],a:2,r:'Prioridad ABC (vía aérea, respiración, circulación): una caída de la saturación en un paciente asmático indica deterioro respiratorio y se atiende primero. El dolor crónico y la educación al alta pueden esperar.'},
+{c:'Fundamentos',q:'A nurse finds a client on the floor after a fall. The client states, "I am fine, I just slipped." What is the nurse\'s FIRST action?',o:['Help the client back to bed and document the fall','Assess the client for injury before moving them','Call the family to inform them of the fall','Complete an incident report immediately'],a:1,r:'Primero se VALORA al paciente (signos vitales, dolor, sangrado, nivel de conciencia) antes de moverlo: moverlo sin valorar puede agravar una fractura o lesión interna. Luego se notifica y se documenta.'},
+{c:'Fundamentos',q:'A client is on contact precautions for MRSA. Which personal protective equipment is required before entering the room?',o:['N95 respirator and gloves','Gown and gloves','Surgical mask and gown','Gloves only'],a:1,r:'Precauciones de CONTACTO = bata y guantes. El N95 es para precauciones aéreas (tuberculosis); la mascarilla quirúrgica es para precauciones por gotas.'},
+{c:'Fundamentos',q:'The nurse is caring for a client with a stage 3 pressure injury. Which intervention is MOST important to promote healing?',o:['Massage the reddened skin around the wound','Reposition the client at least every 2 hours','Keep the wound open to air at all times','Apply heat to the wound bed'],a:1,r:'El reposicionamiento frecuente (cada 2 horas o menos) alivia la presión, que es la causa raíz. Nunca se masajea piel enrojecida sobre prominencias óseas porque daña el tejido.'},
+{c:'Fundamentos',q:'A nurse delegates tasks to an unlicensed assistive personnel (UAP). Which task is APPROPRIATE to delegate?',o:['Assessing a client\'s pain level','Teaching a client how to use an incentive spirometer','Measuring and recording vital signs of a stable client','Evaluating a client\'s response to medication'],a:2,r:'El personal no licenciado puede tomar y registrar signos vitales en pacientes ESTABLES. Valorar, enseñar y evaluar son funciones del RN y no se delegan.'},
+{c:'Fundamentos',q:'Which of the following actions by a nursing student requires IMMEDIATE intervention by the instructor?',o:['Performing hand hygiene before entering a client\'s room','Checking a client\'s armband after administering medication','Raising all four side rails for a confused client who is a fall risk','Verifying a medication dose with the medication administration record'],a:1,r:'La identificación del paciente se verifica ANTES de administrar el medicamento, nunca después. Revisar la pulsera tras dar el fármaco rompe el proceso seguro de administración.'},
+/* ---------- FARMACOLOGÍA ---------- */
+{c:'Farmacología',q:'A client is prescribed warfarin. Which laboratory value should the nurse monitor to evaluate the effectiveness of the therapy?',o:['aPTT','INR','Platelet count','Hemoglobin'],a:1,r:'La warfarina se monitoriza con el INR (meta habitual 2.0–3.0). El aPTT se usa para la heparina no fraccionada.'},
+{c:'Farmacología',q:'A client taking furosemide reports muscle weakness and leg cramps. The nurse should assess for which electrolyte imbalance?',o:['Hypernatremia','Hypercalcemia','Hypokalemia','Hypermagnesemia'],a:2,r:'La furosemida (diurético de asa) desperdicia potasio: debilidad muscular y calambres son signos clásicos de HIPOPOTASEMIA. También se vigila por riesgo de toxicidad por digoxina si se combinan.'},
+{c:'Farmacología',q:'Before administering metoprolol, the nurse checks the client\'s vital signs: BP 118/72, HR 52. What should the nurse do?',o:['Administer the medication as prescribed','Hold the medication and notify the provider','Administer half the dose','Give the medication with a full glass of water'],a:1,r:'Los betabloqueadores bajan la frecuencia cardíaca: con FC menor de 60 se RETIENE el medicamento y se notifica al proveedor. Nunca se parte la dosis por cuenta propia.'},
+{c:'Farmacología',q:'A client is started on levothyroxine. Which statement indicates correct understanding of the teaching?',o:['"I will take it with my calcium supplement in the morning."','"I should take it on an empty stomach at the same time each day."','"I can stop it when I feel better."','"It works immediately, within a day or two."'],a:1,r:'La levotiroxina se toma en ayunas, a la misma hora cada día, y separada del calcio y del hierro, que reducen su absorción. Es terapia de por vida y tarda semanas en hacer efecto pleno.'},
+{c:'Farmacología',q:'A client receiving vancomycin IV develops flushing of the face, neck, and torso during the infusion. What is the nurse\'s BEST action?',o:['Stop the infusion permanently and document an allergy','Slow the infusion rate and notify the provider','Administer an antihistamine and continue at the same rate','Increase the infusion rate to finish sooner'],a:1,r:'El «síndrome del hombre rojo» (red man syndrome) es una reacción a la velocidad de infusión, no una alergia verdadera: se enlentece la infusión y se notifica. Suele prevenirse infundiendo la vancomicina en 60 minutos o más.'},
+{c:'Farmacología',q:'Which instruction should the nurse give a client prescribed metformin who is scheduled for a CT scan with IV contrast?',o:['"Take double the dose the day of the scan."','"You may need to hold metformin around the procedure; we will confirm with the provider."','"Metformin has no interaction with contrast studies."','"Stop metformin permanently after the scan."'],a:1,r:'El contraste yodado puede afectar la función renal y, combinado con metformina, aumentar el riesgo de acidosis láctica: por eso suele suspenderse alrededor del estudio según el protocolo y la función renal, con confirmación del proveedor.'},
+{c:'Farmacología',q:'A client with type 1 diabetes is prescribed insulin glargine and insulin lispro. Which statement about these medications is correct?',o:['Glargine can be mixed with lispro in the same syringe','Lispro is the long-acting insulin given at bedtime','Glargine is long-acting and should not be mixed with other insulins','Both insulins peak within 30 minutes'],a:2,r:'La glargina es de acción prolongada (sin pico marcado) y NUNCA se mezcla en la misma jeringa con otras insulinas. La lispro es rápida, de inicio en 15 minutos.'},
+{c:'Farmacología',q:'A client is prescribed morphine sulfate for postoperative pain. Which assessment is the PRIORITY before administering the dose?',o:['Bowel sounds','Respiratory rate','Temperature','Pain location'],a:1,r:'Los opioides deprimen la respiración: la frecuencia respiratoria es la valoración prioritaria antes de cada dosis. Si la FR es menor de 12, se retiene y se notifica.'},
+/* ---------- MÉDICO-QUIRÚRGICO ---------- */
+{c:'Médico-Quirúrgico',q:'A client with heart failure presents with sudden dyspnea, pink frothy sputum, and SpO2 of 88%. What is the nurse\'s FIRST action?',o:['Obtain a full set of orthostatic vital signs','Sit the client upright and administer oxygen','Encourage the client to ambulate to the bathroom','Prepare the client for a chest X-ray in the radiology department'],a:1,r:'Es edema pulmonar agudo: sentar al paciente con las piernas colgando y dar oxígeno mejora la oxigenación de inmediato (prioridad ABC). Luego vienen diuréticos y notificación urgente.'},
+{c:'Médico-Quirúrgico',q:'A client with diabetes has a blood glucose of 58 mg/dL and is alert but shaky and sweaty. What should the nurse do FIRST?',o:['Administer the scheduled dose of insulin','Give 15 grams of a fast-acting carbohydrate','Call the provider for new orders','Recheck the glucose in 1 hour'],a:1,r:'Hipoglucemia en paciente consciente: regla del 15 — 15 g de carbohidrato rápido (ej. 4 oz de jugo) y revalorar en 15 minutos. Nunca se da insulina con glucosa baja.'},
+{c:'Médico-Quirúrgico',q:'Which assessment finding in a client 24 hours after a total thyroidectomy requires IMMEDIATE intervention?',o:['Pain at the incision site rated 3/10','Hoarse voice when speaking','Stridor and respiratory distress','Numbness in the fingers'],a:2,r:'El estridor indica obstrucción de la vía aérea (edema laríngeo o hematoma que comprime): es emergencia ABC. La ronquera y el hormigueo (hipocalcemia por daño paratiroideo) se vigilan, pero la vía aérea manda.'},
+{c:'Médico-Quirúrgico',q:'A client with COPD is receiving oxygen by nasal cannula. Which oxygen saturation target is MOST appropriate for this client?',o:['98–100%','95–100%','88–92%','75–80%'],a:2,r:'En EPOC la meta habitual es 88–92%: saturaciones más altas pueden suprimir el estímulo respiratorio y empeorar la retención de CO2 en pacientes susceptibles.'},
+{c:'Médico-Quirúrgico',q:'A client is admitted with diabetic ketoacidosis (DKA). Which set of findings is expected?',o:['Blood glucose 120 mg/dL, pH 7.40, slow respirations','Blood glucose 480 mg/dL, pH 7.18, rapid deep respirations','Blood glucose 60 mg/dL, pH 7.30, tremors','Blood glucose 300 mg/dL, pH 7.48, shallow respirations'],a:1,r:'CAD = hiperglucemia + acidosis metabólica (pH bajo) + respiración de Kussmaul (rápida y profunda) como compensación. También hay deshidratación y cetonas.'},
+{c:'Médico-Quirúrgico',q:'After a transurethral resection of the prostate (TURP), the nurse notes the urinary drainage is bright red with clots and the client reports bladder spasms. What is the PRIORITY action?',o:['Stop the continuous bladder irrigation','Assess the patency of the catheter and irrigation system','Document the findings as expected after surgery','Encourage the client to drink less fluid'],a:1,r:'Con sangrado rojo brillante y coágulos hay que verificar la PERMEABILIDAD del sistema: un catéter obstruido distiende la vejiga y aumenta el sangrado. El riego continuo no se detiene; se ajusta para mantener la orina rosada clara.'},
+{c:'Médico-Quirúrgico',q:'A client with a new ileostomy asks about expected output. Which response by the nurse is correct?',o:['"The output will be formed and occur once daily."','"Liquid output of 500–1,200 mL per day is expected."','"There should be no output for the first week."','"The output will look like normal urine."'],a:1,r:'La ileostomía drena contenido del intestino delgado: líquido, continuo, típicamente 500–1,200 mL/día tras la adaptación. Por eso el riesgo principal es deshidratación y desequilibrio electrolítico.'},
+{c:'Médico-Quirúrgico',q:'A client returns from surgery with a Jackson-Pratt drain. The bulb is fully expanded and full of bloody drainage 1 hour after emptying. What should the nurse do?',o:['Recompress the bulb and continue routine monitoring','Remove the drain and apply a pressure dressing','Report the rapid drainage accumulation to the surgeon','Irrigate the drain with sterile saline'],a:2,r:'Un llenado tan rápido sugiere sangrado activo: se reporta al cirujano. El drenaje JP nunca se irriga ni se retira sin orden.'},
+/* ---------- MATERNO Y NEONATAL ---------- */
+{c:'Materno',q:'A pregnant client at 38 weeks reports a sudden gush of fluid from the vagina and the nurse notes the umbilical cord protruding from the introitus. What is the FIRST action?',o:['Push the cord back into the uterus','Call for help and place the client in a knee-chest position while relieving pressure on the cord','Start an IV line and obtain vital signs','Prepare the client for a vaginal examination'],a:1,r:'Prolapso de cordón = emergencia: se pide ayuda, se alivia la presión sobre el cordón (posición rodilla-pecho o Trendelenburg, elevando la parte que se presenta con la mano enguantada) y se prepara cesárea urgente. Nunca se empuja el cordón hacia adentro.'},
+{c:'Materno',q:'A client in labor has contractions every 2 minutes lasting 90 seconds, and the fetal heart rate drops to 90 bpm after each contraction. These are:',o:['Early decelerations','Variable decelerations','Late decelerations','Accelerations'],a:2,r:'Desaceleraciones TARDÍAS: caen después del pico de la contracción e indican insuficiencia uteroplacentaria. Se cambia de posición a la madre, se da oxígeno, se detiene la oxitocina si corre y se notifica.'},
+{c:'Materno',q:'A postpartum client 2 hours after vaginal delivery has a boggy uterus and heavy vaginal bleeding. What is the nurse\'s FIRST action?',o:['Administer the prescribed oxytocin','Massage the fundus until it is firm','Call the provider immediately','Encourage the client to ambulate'],a:1,r:'Útero flácido (atonía) = masaje fúndico primero hasta que se ponga firme; es la causa más común de hemorragia posparto temprana. También se vacía la vejiga y se valora la pérdida.'},
+{c:'Materno',q:'Which finding in a newborn requires IMMEDIATE intervention?',o:['Acrocyanosis of the hands and feet','Heart rate of 140 bpm','Respiratory rate of 72 with grunting and retractions','A soft, flat anterior fontanel'],a:2,r:'Quejido y retracciones con taquipnea indican DISTRES respiratorio en el recién nacido: se interviene de inmediato. La acrocianosis y una FC de 140 son hallazgos normales.'},
+{c:'Materno',q:'A pregnant client at 30 weeks is diagnosed with preeclampsia. Which symptom should the nurse teach her to report IMMEDIATELY?',o:['Mild swelling of the ankles in the evening','A severe headache that does not go away','Occasional heartburn after meals','Increased urinary frequency'],a:1,r:'Cefalea severa persistente puede anunciar eclampsia (convulsiones) o afectación cerebral: se reporta de inmediato. También: cambios visuales y dolor epigástrico.'},
+{c:'Materno',q:'A client with gestational diabetes asks why her baby might be large. The nurse explains that fetal macrosomia is related to:',o:['Maternal hypoglycemia crossing the placenta','Excess maternal glucose causing increased fetal insulin production','Decreased placental blood flow','Maternal insulin crossing the placenta and slowing growth'],a:1,r:'La glucosa materna sí cruza la placenta (la insulina no): el feto produce más insulina, que actúa como factor de crecimiento → macrosomía. Riesgo asociado: hipoglucemia neonatal al nacer.'},
+{c:'Materno',q:'During a prenatal visit at 24 weeks, a client\'s fundal height measures 24 cm. The nurse interprets this as:',o:['Smaller than expected for gestational age','Larger than expected for gestational age','Consistent with the gestational age','A sign of fetal growth restriction'],a:2,r:'Entre las semanas 20 y 36, la altura uterina en centímetros ≈ las semanas de gestación (±2 cm). 24 cm a las 24 semanas es lo esperado.'},
+{c:'Materno',q:'A newborn is prescribed vitamin K (phytonadione) shortly after birth. The nurse understands this is given to:',o:['Prevent eye infections','Prevent hemorrhagic disease of the newborn','Treat neonatal jaundice','Stimulate the first bowel movement'],a:1,r:'El recién nacido tiene el intestino estéril y no produce vitamina K, necesaria para sintetizar factores de coagulación: la inyección previene la enfermedad hemorrágica del recién nacido.'},
+/* ---------- PEDIATRÍA ---------- */
+{c:'Pediatría',q:'A 4-year-old is admitted with croup (laryngotracheitis). Which finding requires the MOST urgent intervention?',o:['A barking cough','Low-grade fever','Inspiratory stridor at rest','Decreased appetite'],a:2,r:'El estridor en reposo indica obstrucción significativa de la vía aérea superior: prioridad ABC. La tos perruna es típica del crup, pero el estridor en reposo marca gravedad.'},
+{c:'Pediatría',q:'A toddler is hospitalized with dehydration from gastroenteritis. Which is the MOST reliable indicator of fluid status in this child?',o:['Skin turgor','Daily weight','Mucous membranes','Urine color'],a:1,r:'El peso diario es el indicador más confiable del estado de líquidos en niños (1 kg = 1 L). La turgencia cutánea puede engañar, sobre todo en desnutrición o hipernatremia.'},
+{c:'Pediatría',q:'A nurse is teaching parents about immunizations. A healthy 2-month-old should receive which vaccines at this visit?',o:['MMR and varicella','DTaP, IPV, Hib, hepatitis B, pneumococcal, and rotavirus','Influenza and hepatitis A','HPV and meningococcal'],a:1,r:'A los 2 meses tocan DTaP, IPV, Hib, hepatitis B (2ª), neumocócica y rotavirus. MMR y varicela son a los 12 meses; HPV y meningocócica son de la adolescencia.'},
+{c:'Pediatría',q:'A 6-year-old with asthma is using a peak flow meter. The result falls in the "red zone." What should the parent be taught to do?',o:['Encourage the child to rest and recheck in 4 hours','Give the rescue inhaler and seek medical care promptly','Double the controller medication for one week','Wait for the next scheduled appointment'],a:1,r:'Zona roja = obstrucción severa: inhalador de rescate y atención médica pronta. Nunca se «espera a ver» con zona roja.'},
+{c:'Pediatría',q:'Which play activity is MOST appropriate for a hospitalized 3-year-old?',o:['A complex board game with rules','Finger painting and simple puzzles','Competitive video games','Reading chapter books independently'],a:1,r:'El preescolar aprende con juego imaginativo y manipulativo (pintar con los dedos, rompecabezas simples). Su pensamiento es egocéntrico y mágico; los juegos con reglas complejas son de la edad escolar.'},
+{c:'Pediatría',q:'A child with a new cast on the forearm reports increasing pain not relieved by elevation, and the fingers are pale and cool. The nurse should:',o:['Apply a warm compress to the fingers','Reassure the parents that this is normal after casting','Notify the provider immediately — possible compartment syndrome','Administer an extra dose of pain medication and reassess in 1 hour'],a:2,r:'Dolor creciente + palidez + frialdad = posible síndrome compartimental (las 5 P: pain, pallor, pulselessness, paresthesia, paralysis). Es urgencia: avisar de inmediato; puede requerir bivalvar el yeso o fasciotomía.'},
+{c:'Pediatría',q:'An adolescent with type 1 diabetes wants to play soccer. Which guidance is MOST appropriate?',o:['"Skip your insulin on game days."','"Check your glucose before playing and carry fast-acting glucose with you."','"Avoid all exercise to prevent hypoglycemia."','"Only exercise when your glucose is above 300 mg/dL."'],a:1,r:'El ejercicio baja la glucosa: se mide antes, se lleva glucosa rápida y se ajusta con merienda si hace falta. El ejercicio es parte del buen control, no se evita.'},
+{c:'Pediatría',q:'A nurse is assessing a 9-month-old infant. Which developmental finding should be reported?',o:['The infant babbles and says "mama" nonspecifically','The infant cannot sit without support','The infant has a strong pincer grasp','The infant shows stranger anxiety'],a:1,r:'A los 9 meses el bebé debe sentarse SIN apoyo (se logra hacia los 8 meses). No lograrlo es retraso motor y se reporta. La ansiedad ante extraños es normal a esta edad.'},
+/* ---------- SALUD MENTAL ---------- */
+{c:'Salud Mental',q:'A client with depression states, "I don\'t think anyone would care if I were gone." What is the nurse\'s BEST response?',o:['"That is not true; your family loves you."','"Are you thinking about harming yourself?"','"Let\'s talk about something more positive."','"You should focus on getting better."'],a:1,r:'Ante una expresión de desesperanza se pregunta DIRECTAMENTE por ideación suicida: preguntar no «planta» la idea y permite valorar riesgo y plan. No se minimiza ni se cambia el tema.'},
+{c:'Salud Mental',q:'A client experiencing acute mania is pacing the unit and has not eaten. Which intervention is MOST appropriate?',o:['Insist the client sit at the table for a full meal','Offer high-calorie finger foods the client can eat while walking','Restrain the client so meals can be given safely','Document that the client refuses to eat'],a:1,r:'En manía el paciente no puede sentarse: alimentos de mano, densos en calorías, mientras se mueve («comer sobre la marcha»). Se protege la nutrición sin lucha de poder.'},
+{c:'Salud Mental',q:'A client taking lithium reports nausea, diarrhea, and coarse hand tremors. The nurse should:',o:['Reassure the client these are expected effects','Hold the lithium and notify the provider — possible toxicity','Encourage the client to drink less fluid','Administer the next dose with food'],a:1,r:'Náusea, diarrea y temblor grueso son signos TEMPRANOS de toxicidad por litio (ventana terapéutica estrecha, 0.6–1.2 mEq/L): se retiene la dosis y se notifica.'},
+{c:'Salud Mental',q:'Which statement by a client with schizophrenia requires the MOST immediate follow-up?',o:['"The voices tell me to stay in my room."','"The voices are telling me to hurt my neighbor tonight."','"I stopped taking my medication last week."','"I prefer to eat alone in my room."'],a:1,r:'Alucinaciones de comando con plan y víctima identificables = riesgo para terceros: seguimiento inmediato, valoración de riesgo y deber de advertir según la ley estatal.'},
+{c:'Salud Mental',q:'A nurse is using therapeutic communication with an anxious client. Which response is MOST therapeutic?',o:['"Why are you so anxious today?"','"Tell me more about what is worrying you."','"Everything will be fine, don\'t worry."','"You need to calm down and relax."'],a:1,r:'Las preguntas abiertas que exploran sentimientos son terapéuticas. «¿Por qué?» pone a la defensiva; la falsa tranquilidad («todo saldrá bien») bloquea la comunicación.'},
+{c:'Salud Mental',q:'A client with anorexia nervosa is admitted weighing 78 lb (35.4 kg) at 5\'6" tall. Which is the PRIORITY nursing focus during the first days?',o:['Daily group therapy about body image','Supervised meals and monitoring for refeeding syndrome','Unrestricted exercise to reduce anxiety','Teaching the client to prepare her own meals'],a:1,r:'La prioridad fisiológica es la renutrición SEGURA: el síndrome de realimentación (caída de fósforo, potasio y magnesio) puede ser mortal. Las comidas se supervisan y se vigilan electrolitos.'},
+{c:'Salud Mental',q:'A client is prescribed phenelzine (an MAOI). Which food must the nurse teach the client to AVOID?',o:['Fresh fruit','Aged cheese','White rice','Grilled chicken'],a:1,r:'Los IMAO + alimentos con tiramina (quesos añejos, embutidos, vino tinto) pueden provocar crisis hipertensiva. Es la enseñanza clásica y salvavidas de los IMAO.'},
+{c:'Salud Mental',q:'A newly admitted client with alcohol use disorder is trembling, sweating, and agitated 12 hours after the last drink. The nurse anticipates administering:',o:['Disulfiram','A benzodiazepine such as lorazepam','Naltrexone','An antipsychotic as first-line treatment'],a:1,r:'Son síntomas de abstinencia alcohólica: las benzodiacepinas (protocolo tipo CIWA) previenen convulsiones y delirium tremens. El disulfiram es de mantenimiento y jamás se da en abstinencia aguda.'},
+/* ---------- PRIORIZACIÓN Y DELEGACIÓN ---------- */
+{c:'Priorización',q:'Four clients are assigned to the nurse. Which client should be seen FIRST?',o:['A client with COPD and an SpO2 of 91% on 2 L of oxygen','A client 2 days post-op who needs a dressing change','A client with a new onset of slurred speech and facial droop','A client with diabetes who needs a fasting glucose check'],a:2,r:'Habla arrastrada + caída facial de inicio nuevo = posible ACV: ventana de trombólisis corta, valoración inmediata (FAST) y activar el equipo de stroke.'},
+{c:'Priorización',q:'Which tasks can the RN delegate to a licensed practical nurse (LPN)? Select all that apply.',o:['Administering oral medications to a stable client','Performing the initial assessment of a newly admitted client','Monitoring a client receiving a blood transfusion who is stable','Developing the plan of care for a complex client','Reinforcing teaching about a procedure previously taught by the RN'],a:[0,2,4],r:'El LPN puede dar medicamentos orales a pacientes estables, monitorizar a un paciente estable en transfusión y REFORZAR enseñanzas ya dadas por el RN. La valoración inicial y el plan de cuidados son del RN.'},
+{c:'Priorización',q:'A nurse receives a telephone order for a medication. Which action is required?',o:['Ask another nurse to verify the order later','Write the order, read it back to the provider, and document the read-back','Refuse all telephone orders as unsafe','Administer the medication and document it after the shift'],a:1,r:'Toda orden verbal/telefónica se escribe, se LEE DE VUELTA (read-back) al proveedor y se documenta esa verificación: es estándar nacional de seguridad.'},
+{c:'Priorización',q:'After a fire alarm sounds in the unit, the nurse\'s FIRST priority is to:',o:['Close all windows and doors','Rescue clients in immediate danger','Document the time the alarm sounded','Call the hospital operator'],a:1,r:'RACE: Rescue (rescatar a quien está en peligro inmediato) → Alarm → Confine → Extinguish/Evacuate. Primero se rescata.'},
+{c:'Priorización',q:'Which clients should the charge nurse assign to the most experienced RN? Select all that apply.',o:['A stable client awaiting discharge teaching','A client with a new tracheostomy requiring frequent suctioning','A client 1 hour post-op with unstable vital signs','A client needing routine vital signs every 4 hours','A client with diabetic ketoacidosis on an insulin drip'],a:[1,2,4],r:'La mayor experiencia va a lo inestable y complejo: traqueostomía nueva con succión frecuente, posoperatorio inestable y CAD con infusión de insulina. Lo rutinario y el alta estable van a personal menos experimentado o de apoyo.'},
+{c:'Priorización',q:'A client with a do-not-resuscitate (DNR) order is found without a pulse. The nurse should:',o:['Begin CPR and call a code','Assess the client, provide comfort measures, and notify the provider and family per policy','Ask the family if they want the DNR reversed','Start CPR until the provider arrives to confirm the order'],a:1,r:'Una orden DNR válida se respeta: no se inicia RCP. Se valora, se acompaña con medidas de confort y se notifica según la política. La familia no «revierte» la orden en el momento.'},
+{c:'Priorización',q:'The nurse is triaging in the emergency department after a bus accident. Which victim receives the HIGHEST priority (red tag)?',o:['A victim with a fractured arm and controlled bleeding','A victim with an open airway obstruction who is struggling to breathe','A victim who is walking and asking for water','A victim with no pulse and no respirations after opening the airway'],a:1,r:'En triaje de desastre (START), el rojo es quien está grave pero SALVABLE: obstrucción de vía aérea que responde al abrirla. Sin pulso ni respiración tras abrir la vía aérea = expectante (negro) en desastre.'},
+{c:'Priorización',q:'A postoperative client reports sudden chest pain and dyspnea, with SpO2 of 90%. The nurse suspects a pulmonary embolism. What is the FIRST action?',o:['Administer the PRN pain medication','Raise the head of the bed, apply oxygen, and call for help','Obtain a 12-lead ECG before any other intervention','Encourage the client to cough and deep breathe'],a:1,r:'Ante sospecha de embolia pulmonar: posición semisentada, oxígeno y pedir ayuda de inmediato (ABC). Luego vendrán anticoagulación y estudios según orden.'}
+];
+
+/* ===== MOTOR ===== */
+const KEY = PRO ? 'nclex_pro_' : 'nclex_';
+const store = {
+  get wrong(){ try{ return JSON.parse(localStorage.getItem(KEY+'wrong')||'[]'); }catch(e){ return []; } },
+  set wrong(a){ localStorage.setItem(KEY+'wrong', JSON.stringify(a)); }
+};
+let LANG = 'es';
+function markWrong(i){ const w = store.wrong; if(!w.includes(i)){ w.push(i); store.wrong = w; } }
+function unmarkWrong(i){ store.wrong = store.wrong.filter(x=>x!==i); }
+
+const CATS = [...new Set(BANK.map(q=>q.c))];
+$('catChips').innerHTML = CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');
+$('catChips').querySelectorAll('button').forEach(b=>b.onclick = ()=>{
+  const idxs = BANK.map((q, i)=>q.c === b.dataset.c ? i : -1).filter(i=>i >= 0);
+  startQuiz(shuffle(idxs), 0, 'practice');
+});
+$('mCat').onclick = ()=>go('pick');
+$('mMini').onclick = ()=>startQuiz(shuffle(BANK.map((_, i)=>i)).slice(0, 10), 13*60, 'mini');
+$('mFull').onclick = ()=>{
+  if(!PRO){ toast('🔒 El examen completo es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  startQuiz(shuffle(BANK.map((_, i)=>i)), Math.round(BANK.length * 1.3 * 60), 'full');
+};
+$('mWrong').onclick = ()=>{
+  if(!PRO){ toast('🔒 El repaso de fallos es de la versión PRO'); $('proBox').scrollIntoView({behavior:'smooth'}); return; }
+  const w = store.wrong;
+  if(!w.length){ toast('🎉 No tienes fallos guardados'); return; }
+  startQuiz(shuffle(w), 0, 'practice');
+};
+$('buyPro').onclick = ()=>{
+  if(PRO) return;
+  if(PAYHIP_URL.includes('PEGAR')){ toast('La versión PRO abre muy pronto.'); return; }
+  window.open(PAYHIP_URL, '_blank');
+};
+if(PRO){ $('proBox').classList.add('hidden'); $('fullLock').textContent=''; $('wrongLock').textContent=''; }
+
+let quiz = null, timer = null;
+function fmt(s){ s = Math.max(0, s); return Math.floor(s/60) + ':' + String(s%60).padStart(2, '0'); }
+function startQuiz(idxs, seconds, mode){
+  quiz = { list: idxs, i: 0, ok: 0, bad: 0, mode, answered: false, picked: new Set(), perCat: {} };
+  go('quiz');
+  $('timeBox').style.display = seconds > 0 ? '' : 'none';
+  if(timer) clearInterval(timer);
+  if(seconds > 0){
+    quiz.left = seconds; $('qTime').textContent = fmt(quiz.left);
+    timer = setInterval(()=>{ quiz.left--; $('qTime').textContent = fmt(quiz.left); if(quiz.left <= 0){ clearInterval(timer); toast('⏰ Tiempo terminado'); finishQuiz(); } }, 1000);
+  }
+  paintQ();
+}
+function quitQuiz(){ if(timer) clearInterval(timer); go('home'); }
+function isSATA(q){ return Array.isArray(q.a); }
+function paintQ(){
+  const bi = quiz.list[quiz.i], q = BANK[bi];
+  quiz.answered = false; quiz.picked = new Set();
+  $('qPos').textContent = (quiz.i+1) + '/' + quiz.list.length;
+  $('qOk').textContent = quiz.ok; $('qBad').textContent = quiz.bad;
+  $('quizCard').innerHTML = `<div class="num">PREGUNTA ${quiz.i+1} ${quiz.mode==='practice' ? '· PRÁCTICA' : '· EXAMEN'}</div><span class="cat">${q.c}</span>
+    <div class="q">${q.q}</div>${isSATA(q) ? '<div class="sata">Select all that apply / Selecciona todas las que apliquen</div>' : ''}`;
+  $('quizOpts').innerHTML = q.o.map((o, i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+  $('quizRat').innerHTML = '';
+  $('qNext').classList.add('hidden');
+  $('qSubmit').classList.toggle('hidden', !isSATA(q));
+  $('quizOpts').querySelectorAll('.opt').forEach(b=>b.onclick = ()=>{
+    const i = +b.dataset.i;
+    if(quiz.answered) return;
+    if(isSATA(q)){
+      if(quiz.picked.has(i)){ quiz.picked.delete(i); b.style.borderColor=''; b.style.background=''; }
+      else { quiz.picked.add(i); b.style.borderColor='var(--teal2)'; b.style.background='#eef6f3'; }
+    } else {
+      grade(new Set([i]));
+    }
+  });
+}
+$('qSubmit').onclick = ()=>{ if(!quiz.answered && quiz.picked.size) grade(quiz.picked); };
+function grade(picked){
+  const bi = quiz.list[quiz.i], q = BANK[bi];
+  const correct = new Set(isSATA(q) ? q.a : [q.a]);
+  const good = picked.size === correct.size && [...picked].every(x=>correct.has(x));
+  quiz.answered = true;
+  quiz.perCat[q.c] = quiz.perCat[q.c] || [0, 0];
+  quiz.perCat[q.c][1]++;
+  if(good){ quiz.ok++; quiz.perCat[q.c][0]++; unmarkWrong(bi); } else { quiz.bad++; markWrong(bi); }
+  $('qOk').textContent = quiz.ok; $('qBad').textContent = quiz.bad;
+  $('quizOpts').querySelectorAll('.opt').forEach(b=>{
+    const i = +b.dataset.i; b.disabled = true;
+    if(correct.has(i)) b.classList.add('ok');
+    else if(picked.has(i)) b.classList.add('bad');
+  });
+  $('qSubmit').classList.add('hidden');
+  if(quiz.mode === 'practice'){
+    $('quizRat').innerHTML = `<div class="rat">${good ? '✅ <b>¡Correcto!</b>' : '❌ <b>Respuesta correcta: ' + [...correct].map(i=>String.fromCharCode(65+i)).join(', ') + '</b>'}<br>${q.r}</div>`;
+  }
+  $('qNext').classList.remove('hidden');
+  $('qNext').textContent = quiz.i + 1 >= quiz.list.length ? 'Ver resultados ✓' : 'Siguiente →';
+}
+$('qNext').onclick = ()=>{ quiz.i++; if(quiz.i >= quiz.list.length){ if(timer) clearInterval(timer); finishQuiz(); } else paintQ(); };
+function finishQuiz(){
+  const total = quiz.ok + quiz.bad;
+  const pct = total ? Math.round(quiz.ok / total * 100) : 0;
+  const pass = pct >= 75;
+  $('resultBox').innerHTML = `<div class="big">${pass ? '🎉' : '💪'}</div>
+    <h2>${pass ? '¡Buen trabajo!' : 'A seguir entrenando'}</h2>
+    <p><b>${quiz.ok} buenas</b> de ${total} (${pct}%)<br>${pass ? 'Vas en ritmo de aprobación. Sigue puliendo tus categorías más débiles.' : 'El NCLEX exige precisión: repasa el racional de tus fallos y vuelve a intentarlo.'}</p>`;
+  $('catBreak').innerHTML = Object.entries(quiz.perCat).map(([c, v])=>`<div class="catrow"><span>${c}</span><b>${v[0]}/${v[1]}</b></div>`).join('');
+  go('result');
+}
+$('langBtn').onclick = ()=>{
+  LANG = LANG === 'es' ? 'en' : 'es';
+  $('langBtn').textContent = LANG === 'es' ? 'EN' : 'ES';
+  $('hdrTag').textContent = LANG === 'es' ? 'Preguntas profesionales · con tiempo y racional' : 'Professional questions · timed, with rationales';
+  $('heroT').textContent = LANG === 'es' ? 'Entrena como el día del examen' : 'Train like it\'s test day';
+  $('heroP').textContent = LANG === 'es' ? 'Preguntas originales estilo NCLEX, en inglés como el examen real, con racional en español y cronómetro. 56 preguntas en 7 categorías.' : 'Original NCLEX-style questions in English like the real exam, with Spanish rationales and a timer. 56 questions in 7 categories.';
+};
+</script>
+</body>
+</html>
