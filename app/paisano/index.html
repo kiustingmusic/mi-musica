@@ -112,6 +112,29 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
 .prolock{text-align:center;padding:10px 4px}
 .prolock .big{font-size:44px}
 .hidden{display:none!important}
+/* ===== Fase 3 ===== */
+.hero{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-radius:22px;padding:24px 20px 20px;text-align:center;margin-bottom:16px;box-shadow:0 10px 28px rgba(7,51,47,.25)}
+.hero .hlogo{font-size:30px;font-weight:800}
+.hero .hlogo span{color:var(--gold)}
+.hero h1{font-size:21px;line-height:1.3;margin:8px 0 6px}
+.hero p{font-size:14px;opacity:.92;line-height:1.5}
+.hero .trust{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hero .trust span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.vbadge{display:inline-flex;align-items:center;gap:3px;background:#1d9e75;color:#fff;font-size:11px;font-weight:700;border-radius:12px;padding:2px 8px;vertical-align:middle;margin-left:6px}
+.common{font-size:13px;color:var(--teal2);font-weight:700;margin-bottom:8px}
+.scam{display:none;background:#fff4e0;border:1.5px solid #f0c169;color:#7a5200;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-bottom:12px}
+.scam.on{display:block}
+.scam b{color:#5f3f00}
+.blurwrap{position:relative}
+.blurgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;filter:blur(9px);pointer-events:none;user-select:none}
+.blurover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.steps{display:flex;gap:6px;justify-content:center;margin:4px 0 16px}
+.steps span{width:34px;height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--gold)}
+.normlink{color:var(--teal2);font-weight:700;cursor:pointer;text-decoration:underline}
+.secttl{font-size:16px;font-weight:800;color:var(--teal);margin:18px 2px 8px}
+.verifybox{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.verifybox p{font-size:13.5px;color:#444;line-height:1.5}
 </style>
 </head>
 <body>
@@ -136,6 +159,12 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
 
   <!-- ENTRAR / REGISTRARSE -->
   <section class="view" id="v-auth">
+    <div class="hero">
+      <div class="hlogo">🌴 Paisano<span>.</span></div>
+      <h1>Conoce cubanos y latinos cerca de ti, en USA</h1>
+      <p>Amigos de verdad y citas sin cuentos: perfiles reales de nuestra gente, en tu ciudad y en todo el país.</p>
+      <div class="trust"><span>✅ Perfiles verificados</span><span>🔞 Solo +18</span><span>🛡️ Anti-estafa</span><span>💬 Chat en vivo</span></div>
+    </div>
     <h2 class="sec">Tu cuenta</h2>
     <div class="tabs">
       <button id="tabLogin" class="on">Entrar</button>
@@ -153,8 +182,10 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
   <section class="view" id="v-create">
     <h2 class="sec">Crea tu perfil</h2>
     <p style="font-size:14px;color:var(--muted);margin:0 2px 14px">Así te verá la comunidad. Puedes cambiarlo cuando quieras en «Perfil».</p>
+    <div class="steps"><span id="st1" class="on"></span><span id="st2"></span><span id="st3"></span></div>
     <div id="profileForm"></div>
-    <button class="btn gold" id="cSave">Guardar y empezar</button>
+    <button class="btn ghost" id="cBack" style="display:none">← Atrás</button>
+    <button class="btn gold" id="cSave">Siguiente →</button>
   </section>
 
   <!-- DESCUBRIR -->
@@ -171,6 +202,7 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
     <div class="filters">
       <select id="fAgeMin"></select>
       <select id="fAgeMax"></select>
+      <select id="fNear"><option value="">Distancia: todas</option><option value="50">Cerca de mí (50 mi)</option><option value="25">Muy cerca (25 mi)</option></select>
     </div>
     <div id="deck"></div>
   </section>
@@ -199,6 +231,7 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
   <section class="view" id="v-chat">
     <span class="backlink" id="chatBack">← Volver</span>
     <h2 class="sec" id="chatTitle"></h2>
+    <div class="scam" id="scamBox">🛡️ <b>Cuídate de las estafas:</b> Paisano nunca te pedirá dinero. Si alguien te pide dinero, tarjetas o «ayuda» económica, repórtalo y bloquéalo: es una estafa. <span class="normlink" id="scamOk">Entendido</span></div>
     <div class="msgs" id="msgs"></div>
     <div class="chatbar">
       <input id="chatInput" type="text" placeholder="Escribe un mensaje..." maxlength="500">
@@ -218,8 +251,16 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
       <div class="stat"><b id="stPro">No</b><div>Cuenta PRO</div></div>
     </div>
     <button class="btn pink hidden" id="buyPro">⭐ Hazte PRO</button>
-    <p class="note">PRO: ve quién te dio ♥ antes del match, Super Likes y Perfil Destacado. Pago único por Payhip; la activación la hace el equipo de Paisano en menos de 24 h.</p>
-    <p class="note">Paisano es solo para mayores de 18 años. Cuídate: no compartas dinero ni datos personales con desconocidos.</p>
+    <p class="note">PRO: ve quién te dio ♥ antes del match, Super Likes, likes ilimitados y Perfil Destacado. Pago único por Payhip; la activación la hace el equipo de Paisano en menos de 24 h.</p>
+    <div class="secttl">✅ Verifica tu perfil</div>
+    <div class="verifybox" id="verifyBox"></div>
+    <div class="secttl">📍 Tu ubicación (opcional)</div>
+    <div class="verifybox">
+      <p>Si activas tu ubicación, los demás verán a cuántas millas estás y podrás filtrar por cercanía. Solo guardamos la posición aproximada, nunca tu dirección.</p>
+      <button class="btn ghost" id="locBtn" style="margin-top:10px">📍 Usar mi ubicación</button>
+      <p id="locState" style="margin-top:8px"></p>
+    </div>
+    <p class="note">Paisano es solo para mayores de 18 años. Cuídate: no compartas dinero ni datos personales con desconocidos. · <span class="normlink" id="normOpen">Normas y seguridad</span></p>
   </section>
 </main>
 
@@ -244,6 +285,20 @@ nav .nbadge{background:var(--pink);color:#fff;border-radius:10px;font-size:10px;
   </div>
 </div>
 
+<!-- NORMAS -->
+<div class="overlay" id="normPop">
+  <div class="sheet" style="text-align:left">
+    <h2 style="text-align:center">🛡️ Normas y seguridad</h2>
+    <p><b>1. Solo mayores de 18 años.</b> Sin excepciones.</p>
+    <p style="margin-top:8px"><b>2. Sé tú de verdad.</b> Tu foto y tu nombre reales. Los perfiles falsos se eliminan y el sello ✅ solo se da tras revisar una selfie en vivo.</p>
+    <p style="margin-top:8px"><b>3. Cero dinero.</b> Nunca envíes dinero, tarjetas de regalo ni «ayudas» a nadie que conozcas aquí. Quien pide dinero, es estafa: repórtalo y bloquéalo.</p>
+    <p style="margin-top:8px"><b>4. Respeto siempre.</b> Nada de acoso, insultos ni fotos indebidas. Un reporte basta para revisar la cuenta.</p>
+    <p style="margin-top:8px"><b>5. Cuida tus datos.</b> No compartas tu dirección, tu trabajo exacto ni datos bancarios por el chat.</p>
+    <p style="margin-top:8px"><b>6. Citas con cabeza.</b> Primer encuentro: lugar público, avisa a un amigo y ve por tu cuenta.</p>
+    <button class="btn" id="normClose" style="margin-top:16px">Entendido</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -260,6 +315,23 @@ const INTERESTS = ["Salsa","Reparto","Playa","Béisbol","Cocina cubana","Viajes"
 const $ = id => document.getElementById(id);
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const intentTxt = i => i==='citas'?'Busca citas':(i==='amigos'?'Busca amigos':'Amigos y citas');
+const FREE_LIKES_DAY = 25;
+function distMi(a, b){
+  if(!a || !b || a.lat==null || b.lat==null) return null;
+  const R = 3958.8, rad = d => d*Math.PI/180;
+  const dLa = rad(b.lat-a.lat), dLo = rad(b.lng-a.lng);
+  const h = Math.sin(dLa/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;
+  return Math.round(R*2*Math.asin(Math.sqrt(h)));
+}
+const vBadge = p => p && p.verified ? '<span class="vbadge">✅ Verificado</span>' : '';
+function activeTxt(p){
+  if(!p || !p.last_seen) return '';
+  const h = (Date.now() - new Date(p.last_seen).getTime())/36e5;
+  if(h < 24) return ' · 🟢 Activo hoy';
+  if(h < 24*7) return ' · Activo esta semana';
+  return '';
+}
+let LIKES_TODAY = 0;
 let sb = null, ME = null, MYPROF = null;
 let PROFILES = [], PMAP = {}, GIVEN = {}, RECEIVED = [], BLOCKED = new Set();
 let currentChat = null, rtChannel = null, lastMatchId = null;
@@ -283,15 +355,15 @@ document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>show(b.dat
 /* ---------- formulario de perfil (crear y editar) ---------- */
 function formHTML(px){
   return `
-  <img class="photoprev" id="${px}PhotoPrev" alt="Tu foto">
-  <div class="fld"><label>Tu foto</label><input id="${px}Photo" type="file" accept="image/*"></div>
-  <div class="fld"><label>Tu nombre</label><input id="${px}Name" type="text" maxlength="30" placeholder="Ej: Yamila"></div>
-  <div class="fld"><label>Tu edad</label><input id="${px}Age" type="number" min="18" max="99" placeholder="18+"></div>
-  <div class="fld"><label>Tu ciudad</label><select id="${px}City">${CITIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
-  <div class="fld"><label>¿Qué buscas?</label>
+  <img class="photoprev" id="${px}PhotoPrev" alt="Tu foto" data-step="1">
+  <div class="fld" data-step="1"><label>Tu foto (obligatoria: sin foto no hay perfil)</label><input id="${px}Photo" type="file" accept="image/*"></div>
+  <div class="fld" data-step="1"><label>Tu nombre</label><input id="${px}Name" type="text" maxlength="30" placeholder="Ej: Yamila"></div>
+  <div class="fld" data-step="1"><label>Tu edad</label><input id="${px}Age" type="number" min="18" max="99" placeholder="18+"></div>
+  <div class="fld" data-step="2"><label>Tu ciudad</label><select id="${px}City">${CITIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div class="fld" data-step="2"><label>¿Qué buscas?</label>
     <select id="${px}Intent"><option value="amigos">Hacer amigos</option><option value="citas">Citas</option><option value="ambos">Amigos y citas</option></select></div>
-  <div class="fld"><label>Tus intereses</label><div class="pick" id="${px}Interests">${INTERESTS.map(i=>`<span class="chip" data-i="${i}">${i}</span>`).join('')}</div></div>
-  <div class="fld"><label>Cuéntalo en una frase</label><textarea id="${px}Bio" rows="2" maxlength="140" placeholder="Ej: Cubana en Miami, me encanta bailar y la playa."></textarea></div>`;
+  <div class="fld" data-step="3"><label>Tus intereses (toca los tuyos)</label><div class="pick" id="${px}Interests">${INTERESTS.map(i=>`<span class="chip" data-i="${i}">${i}</span>`).join('')}</div></div>
+  <div class="fld" data-step="3"><label>Cuéntalo en una frase</label><textarea id="${px}Bio" rows="2" maxlength="140" placeholder="Ej: Cubana en Miami, me encanta bailar y la playa."></textarea></div>`;
 }
 function wireChips(px, store){
   $(px+'Interests').querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
@@ -313,11 +385,12 @@ function fillForm(px, p, store){
     const im = $(px+'PhotoPrev'); im.src = URL.createObjectURL(f); im.style.display='block';
   };
 }
-async function readForm(px, store){
+async function readForm(px, store, requirePhoto){
   const age = parseInt($(px+'Age').value||'0',10);
   const name = $(px+'Name').value.trim();
   if(!name) throw 'Pon tu nombre.';
   if(!age || age < 18) throw 'Paisano es solo para mayores de 18 años.';
+  if(requirePhoto && !store.photo_url && !$(px+'Photo').files[0]) throw 'Sube tu foto: sin foto no se crea el perfil.';
   let photo_url = store.photo_url || '';
   const file = $(px+'Photo').files[0];
   if(file){
@@ -377,14 +450,32 @@ async function afterLogin(){
     const store = { interests:[], photo_url:'' };
     $('profileForm').innerHTML = formHTML('c_');
     fillForm('c_', {}, store);
+    let step = 1;
+    const paintStep = ()=>{
+      document.querySelectorAll('#profileForm [data-step]').forEach(el=>{ el.style.display = (+el.dataset.step===step)?'':'none'; });
+      [1,2,3].forEach(n=>$('st'+n).classList.toggle('on', n<=step));
+      $('cBack').style.display = step>1 ? 'block' : 'none';
+      $('cSave').textContent = step<3 ? 'Siguiente →' : 'Guardar y empezar 🎉';
+      window.scrollTo(0,0);
+    };
+    $('cBack').onclick = ()=>{ if(step>1){ step--; paintStep(); } };
     $('cSave').onclick = async ()=>{
+      if(step===1){
+        const nm = $('c_Name').value.trim(), ag = parseInt($('c_Age').value||'0',10);
+        if(!nm) return toast('Pon tu nombre.');
+        if(!ag || ag<18) return toast('Paisano es solo para mayores de 18 años.');
+        if(!$('c_Photo').files[0]) return toast('Sube tu foto: sin foto no hay perfil.');
+        step = 2; paintStep(); return;
+      }
+      if(step===2){ step = 3; paintStep(); return; }
       try{
-        const row = await readForm('c_', store);
+        const row = await readForm('c_', store, true);
         const { error } = await sb.from('profiles').insert(row);
         if(error) throw new Error(error.message);
         MYPROF = row; enterApp();
       }catch(e){ toast(e.message||e); }
     };
+    paintStep();
     show('create');
     return;
   }
@@ -404,6 +495,8 @@ async function loadData(){
   ]);
   PROFILES = pr.data||[]; PMAP = {}; PROFILES.forEach(p=>PMAP[p.id]=p); PMAP[ME.id] = MYPROF;
   GIVEN = {}; (lg.data||[]).forEach(l=>GIVEN[l.to_id]=l);
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  LIKES_TODAY = (lg.data||[]).filter(l=>new Date(l.created_at) >= t0).length;
   RECEIVED = lr.data||[];
   BLOCKED = new Set((bl.data||[]).map(b=>b.blocked));
 }
@@ -424,15 +517,17 @@ function fillFilters(){
   const ages = [18,21,25,30,35,40,45,50,55,60];
   $('fAgeMin').innerHTML = '<option value="">Edad mín</option>' + ages.map(a=>`<option>${a}</option>`).join('');
   $('fAgeMax').innerHTML = '<option value="">Edad máx</option>' + ages.map(a=>`<option>${a}</option>`).join('');
-  ['fCity','fIntent','fAgeMin','fAgeMax'].forEach(id=>$(id).onchange = renderDeck);
+  ['fCity','fIntent','fAgeMin','fAgeMax','fNear'].forEach(id=>$(id).onchange = renderDeck);
 }
 function deckList(){
   const fc = $('fCity').value, fi = $('fIntent').value;
   const amin = parseInt($('fAgeMin').value||'0',10), amax = parseInt($('fAgeMax').value||'99',10);
+  const near = parseInt($('fNear').value||'0',10);
   const ps = passes();
   return PROFILES.filter(p=>!GIVEN[p.id] && !ps.has(p.id) && !BLOCKED.has(p.id)
     && (!fc||p.city===fc) && (!fi||p.intent===fi||p.intent==='ambos') && p.age>=amin && p.age<=amax)
-    .sort((a,b)=> (b.destacado-a.destacado) || (new Date(b.created_at)-new Date(a.created_at)));
+    .filter(p=>{ if(!near) return true; const d = distMi(MYPROF, p); return d!=null && d<=near; })
+    .sort((a,b)=> (b.destacado-a.destacado) || ((b.is_pro?1:0)-(a.is_pro?1:0)) || ((b.verified?1:0)-(a.verified?1:0)) || (new Date(b.created_at)-new Date(a.created_at)));
 }
 function renderDeck(){
   const list = deckList(), d = $('deck');
@@ -452,11 +547,12 @@ function renderDeck(){
       </div>
       <div class="grad"></div>
       <div class="who">
-        <div class="nm">${esc(p.display_name)}, ${p.age}</div>
-        <div class="ct">📍 ${esc(p.city)}</div>
+        <div class="nm">${esc(p.display_name)}, ${p.age}${vBadge(p)}</div>
+        <div class="ct">📍 ${esc(p.city)}${(()=>{ const d = distMi(MYPROF, p); return d!=null ? ' · a ' + d + ' millas' : ''; })()}${activeTxt(p)}</div>
       </div>
     </div>
     <div class="pbody">
+      ${(()=>{ const com = (p.interests||[]).filter(i=>(MYPROF.interests||[]).includes(i)); return com.length ? `<div class="common">💛 Tienen ${com.length} en común: ${com.map(esc).join(', ')}</div>` : ''; })()}
       <div class="chips">${(p.interests||[]).map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>
       <p class="bio">${esc(p.bio)}</p>
       <div class="actions">
@@ -486,9 +582,14 @@ function renderDeck(){
   };
 }
 async function doLike(p, isSuper){
+  if(!MYPROF.is_pro && LIKES_TODAY >= FREE_LIKES_DAY){
+    toast('Llegaste a tus ' + FREE_LIKES_DAY + ' likes de hoy. Con PRO los likes son ilimitados ⭐');
+    show('profile'); return;
+  }
   const { error } = await sb.from('likes').insert({ from_id: ME.id, to_id: p.id, is_super: isSuper });
   if(error){ toast('Error: ' + error.message); return; }
   GIVEN[p.id] = { from_id: ME.id, to_id: p.id, is_super: isSuper };
+  LIKES_TODAY++;
   const rec = RECEIVED.find(l=>l.from_id===p.id);
   updateBadges(); renderDeck();
   if(rec){ lastMatchId = p.id; openMatch(p); }
@@ -513,7 +614,7 @@ function renderMatches(){
   g.innerHTML = ids.map(id=>{ const p=PMAP[id]; if(!p) return ''; return `
     <div class="mcell" onclick="openChat('${id}')">
       <img src="${esc(p.photo_url)}" alt="Foto de ${esc(p.display_name)}">
-      <div class="mi"><b>${esc(p.display_name)}, ${p.age}</b><div>📍 ${esc(p.city)}</div></div>
+      <div class="mi"><b>${esc(p.display_name)}, ${p.age}</b>${vBadge(p)}<div>📍 ${esc(p.city)}</div></div>
     </div>`; }).join('');
 }
 
@@ -521,7 +622,14 @@ function renderMatches(){
 function renderLikes(){
   const body = $('likesBody');
   if(!MYPROF.is_pro){
-    body.innerHTML = `<div class="empty prolock"><div class="big">🔒</div><b>Esto es solo para cuentas PRO.</b><br>Con PRO ves quién te dio ♥ antes del match y se lo devuelves al instante.<br><button class="btn gold" onclick="show('profile')">Ver cómo hacerme PRO</button></div>`;
+    const pend = RECEIVED.filter(l=>!BLOCKED.has(l.from_id));
+    if(!pend.length){
+      body.innerHTML = `<div class="empty prolock"><div class="big">🔒</div><b>Esto es solo para cuentas PRO.</b><br>Con PRO ves quién te dio ♥ antes del match y se lo devuelves al instante.<br><button class="btn gold" onclick="show('profile')">Ver cómo hacerme PRO</button></div>`;
+      return;
+    }
+    body.innerHTML = `<div class="empty" style="margin-bottom:12px">💛 <b>Le gustas a ${pend.length} ${pend.length===1?'persona':'personas'}.</b><br>Con PRO ves quiénes son y les devuelves el ♥ al instante.</div>
+    <div class="blurwrap"><div class="blurgrid">${pend.slice(0,4).map(l=>{ const p=PMAP[l.from_id]; if(!p) return ''; return `<div class="mcell"><img src="${esc(p.photo_url)}" alt=""><div class="mi"><b>${esc(p.display_name)}, ${p.age}</b><div>📍 ${esc(p.city)}</div></div></div>`; }).join('')}</div>
+    <div class="blurover"><button class="btn gold" style="max-width:280px" onclick="show('profile')">⭐ Ver quiénes son con PRO</button></div></div>`;
     return;
   }
   const pending = RECEIVED.filter(l=>!GIVEN[l.from_id] && !BLOCKED.has(l.from_id));
@@ -566,7 +674,8 @@ async function renderChats(){
 async function openChat(id){
   currentChat = id; show('chat');
   const p = PMAP[id];
-  $('chatTitle').textContent = p.display_name + ', ' + p.age + ' · ' + p.city;
+  $('chatTitle').innerHTML = esc(p.display_name) + ', ' + p.age + ' · ' + esc(p.city) + vBadge(p);
+  if(!sessionStorage.getItem('paisano_scam_ok')) $('scamBox').classList.add('on');
   const { data } = await sb.from('messages').select('*')
     .or(`and(sender.eq.${ME.id},receiver.eq.${id}),and(sender.eq.${id},receiver.eq.${ME.id})`)
     .order('created_at', { ascending:true }).limit(200);
@@ -591,12 +700,65 @@ async function sendMsg(){
 $('chatSend').onclick = sendMsg;
 $('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
 $('chatBack').onclick = ()=>show('chats');
+$('scamOk').onclick = ()=>{ sessionStorage.setItem('paisano_scam_ok','1'); $('scamBox').classList.remove('on'); };
+$('normOpen').onclick = ()=>$('normPop').classList.add('on');
+$('normClose').onclick = ()=>$('normPop').classList.remove('on');
 function subscribeRT(){
   if(rtChannel) return;
   rtChannel = sb.channel('paisano-msgs')
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'messages', filter:'receiver=eq.'+ME.id },
       payload => { if(currentChat===payload.new.sender && $('v-chat').classList.contains('on')) appendMsg(payload.new); else toast('💬 Tienes un mensaje nuevo'); })
     .subscribe();
+}
+
+/* ---------- verificación y ubicación (Fase 3) ---------- */
+function renderVerify(){
+  const box = $('verifyBox'); if(!box) return;
+  if(MYPROF.verified){
+    box.innerHTML = `<p>✅ <b>Tu perfil está verificado.</b> Tu sello aparece junto a tu nombre en toda la app: eso da confianza y consigue más matches.</p>`;
+    return;
+  }
+  if(MYPROF.verify_photo_url){
+    box.innerHTML = `<p>📨 <b>Tu selfie está en revisión.</b> El equipo de Paisano la compara con tu foto de perfil y activa tu sello ✅ en menos de 24 h.</p>`;
+    return;
+  }
+  box.innerHTML = `<p>Tómate una <b>selfie en vivo</b> (sin gafas de sol, con buena luz). La comparamos con tu foto de perfil y te damos el sello ✅ <b>Verificado</b>: los perfiles verificados reciben muchos más likes.</p>
+  <input id="vSelfie" type="file" accept="image/*" capture="user" style="margin-top:10px">
+  <button class="btn" id="vSend" style="margin-top:10px">Enviar mi selfie</button>`;
+  $('vSend').onclick = async ()=>{
+    const f = $('vSelfie').files[0];
+    if(!f){ toast('Primero tómate la selfie.'); return; }
+    $('vSend').disabled = true;
+    try{
+      const path = ME.id + '/verificacion-' + Date.now() + '.jpg';
+      const { error } = await sb.storage.from('photos').upload(path, f, { upsert:true, contentType: f.type||'image/jpeg' });
+      if(error) throw new Error(error.message);
+      const url = sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+      const { error:e2 } = await sb.from('profiles').update({ verify_photo_url: url }).eq('id', ME.id);
+      if(e2) throw new Error('La verificación se activa en cuanto se aplique la actualización del servidor. Avísale a Kiustin G.');
+      MYPROF.verify_photo_url = url;
+      toast('Selfie enviada ✅ Queda en revisión.');
+      renderVerify();
+    }catch(e){ toast(e.message||e); }
+    $('vSend').disabled = false;
+  };
+}
+function wireLocation(){
+  const btn = $('locBtn'); if(!btn) return;
+  const paint = ()=>{ $('locState').textContent = (MYPROF.lat!=null) ? '✅ Ubicación guardada: los demás ven tu distancia aproximada.' : 'Todavía no la activaste.'; };
+  paint();
+  btn.onclick = ()=>{
+    if(!navigator.geolocation){ toast('Este teléfono no comparte ubicación por aquí.'); return; }
+    btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat = Math.round(pos.coords.latitude*100)/100, lng = Math.round(pos.coords.longitude*100)/100;
+      const { error } = await sb.from('profiles').update({ lat, lng }).eq('id', ME.id);
+      btn.disabled = false;
+      if(error){ toast('La distancia se activa en cuanto se aplique la actualización del servidor.'); return; }
+      MYPROF.lat = lat; MYPROF.lng = lng; PMAP[ME.id] = MYPROF;
+      paint(); toast('Ubicación guardada 📍');
+    }, ()=>{ btn.disabled = false; toast('No se pudo obtener tu ubicación.'); }, { timeout: 12000 });
+  };
 }
 
 /* ---------- mi perfil ---------- */
@@ -612,6 +774,8 @@ function renderStats(){
 }
 function wireProfile(){
   fillForm('p_', MYPROF, editStore);
+  renderVerify();
+  wireLocation();
   $('pDest').onchange = ()=>{
     if($('pDest').checked && !MYPROF.is_pro){ $('pDest').checked = false; toast('⭐ El Perfil Destacado es solo para cuentas PRO.'); }
   };
@@ -637,6 +801,7 @@ function wireProfile(){
 /* ---------- arranque ---------- */
 async function enterApp(){
   $('mainNav').classList.remove('hidden');
+  try{ await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', ME.id); MYPROF.last_seen = new Date().toISOString(); }catch(e){}
   await loadData();
   fillFilters();
   $('profileForm2').innerHTML = formHTML('p_');
