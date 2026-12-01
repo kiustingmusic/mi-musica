@@ -134,7 +134,7 @@
   #navSpeed{text-align:center;min-width:56px;}
   #navSpeedVal{font-size:22px;font-weight:800;line-height:1;}
   body.naving #speedo{display:none;}
-  body.naving #floatBtns{bottom:calc(env(safe-area-inset-bottom,0px) + 218px);}
+  body.naving #floatBtns{bottom:calc(env(safe-area-inset-bottom,0px) + 186px);}
   #altRow{display:none;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
   #altRow.show{display:flex;}
   .altchip{flex:1;background:var(--panel2);color:var(--txt);border:1px solid rgba(23,230,200,.4);border-radius:12px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3;}
@@ -163,6 +163,23 @@
   #sheet.compact #hwyRow{margin-bottom:5px;padding:4px 6px;border-radius:999px;}
   #sheet.compact #hwyRow .hlbl{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   #sheet.compact .seg button{padding:6px 10px;font-size:12.5px;}
+
+  /* Navegación estilo Waze (foto de Kiustin, 2026-11-30): el mapa manda y
+     la interfaz son piezas flotantes pequeñas en los bordes, sin bloques
+     grandes apilados. El panel inferior se vuelve invisible y cada fila
+     flota con su propio fondo; la búsqueda se esconde mientras se navega
+     (vuelve al terminar) y el banner sube a la parte superior. */
+  body.naving #searchbox{display:none;}
+  body.naving #searchbar{justify-content:flex-end;pointer-events:none;}
+  body.naving #searchbar .iconbtn{pointer-events:auto;}
+  body.naving #banner{top:calc(env(safe-area-inset-top,0px) + 12px);}
+  body.naving #gpsBar{top:calc(env(safe-area-inset-top,0px) + 100px);}
+  #sheet.compact{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;padding:7px 6px;}
+  #sheet.compact #gpsRow{background:rgba(6,42,48,.85);border:1px solid rgba(23,230,200,.3);border-radius:999px;padding:3px 9px;width:fit-content;}
+  #sheet.compact #hwyRow{width:fit-content;margin-left:auto;box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  #sheet.compact #navInfo{background:rgba(6,42,48,.92);border:1px solid rgba(23,230,200,.35);border-radius:999px;padding:4px 5px;box-shadow:0 8px 22px rgba(0,0,0,.5);}
+  #sheet.compact #navSpeed{width:56px;height:56px;flex:none;border-radius:50%;background:rgba(10,61,68,.95);border:2px solid rgba(23,230,200,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;}
+  #sheet.compact #navSpeed .small{font-size:9.5px;letter-spacing:.4px;}
 
   /* ---------- Velocidad y botones flotantes ---------- */
   #speedo{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:25;
