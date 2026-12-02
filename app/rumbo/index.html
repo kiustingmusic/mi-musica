@@ -475,6 +475,9 @@ map.on("load",function(){
   map.addLayer({id:"route-line",type:"line",source:"route",
     paint:{"line-color":"#17e6c8","line-width":7,"line-opacity":1},
     layout:{"line-cap":"round","line-join":"round"}});
+  /* Nombres de calles legibles SIEMPRE (también sobre la ruta): capa propia
+     "road-labels" encima de la línea de ruta. Ver ensureRoadLabels(). */
+  ensureRoadLabels();
   /* Vista satelital (extra con estructura PRO-ready): Esri World Imagery + rótulos */
   try{
     var lys0=map.getStyle().layers, firstId=null;
@@ -710,17 +713,94 @@ map.on("style.load",function(){
     }
     ensureMeMarker();
     if(S.sat) applySat();
+    ensureRoadLabels();
   }catch(e){}
 });
-var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1,"traffic-lights":1,"poi-points":1};
+/* ================= Nombres de calles SIEMPRE legibles =================
+   CAUSA del problema (prueba real 2026-12-02: «los nombres de las calles
+   no aparecen» navegando): las capas de nombres del estilo liberty
+   (highway-name-major/minor/path) dibujan a 12–13 px con halo débil —
+   pensadas para ver el mapa de cerca en una pantalla, ilegibles
+   manejando con pitch 65° — y quedan DEBAJO de route-casing/route-line
+   (esas capas se añaden encima de todo el estilo), así que el nombre de
+   la calle por la que se va queda tapado por la propia línea de ruta.
+   En satélite era peor: applySat apagaba esas capas y solo quedaban los
+   rótulos raster de Esri (satref-t), tenues y también bajo la ruta.
+   SOLUCIÓN: capa PROPIA "road-labels" con la misma fuente vectorial del
+   estilo (openmaptiles / transportation_name, la de OpenFreeMap ya en
+   uso), ENCIMA de la ruta, texto grande en negrita con halo fuerte.
+   Visible en mapa Y en satélite (híbrido: en satélite sustituye a
+   satref-t; los escudos de autopista del estilo vectorial se conservan
+   vía SAT_KEEP y los nombres de lugares siguen viniendo de satref-b).
+   Las capas originales se apagan para no duplicar nombres. */
+var ROAD_LABEL_ORIGINALS=["highway-name-major","highway-name-minor","highway-name-path"];
+function roadLabelPaint(){
+  try{
+    if(!map.getLayer("road-labels"))return;
+    map.setPaintProperty("road-labels","text-color",S.sat?"#ffffff":"#0b3238");
+    map.setPaintProperty("road-labels","text-halo-color",S.sat?"rgba(0,0,0,.88)":"rgba(255,255,255,.95)");
+    map.setPaintProperty("road-labels","text-halo-width",S.sat?2.2:1.9);
+  }catch(e){}
+}
+function ensureRoadLabels(){
+  try{
+    for(var i=0;i<ROAD_LABEL_ORIGINALS.length;i++){
+      var oid=ROAD_LABEL_ORIGINALS[i];
+      if(map.getLayer(oid)) map.setLayoutProperty(oid,"visibility","none");
+    }
+    if(!map.getSource("openmaptiles"))return;
+    if(!map.getLayer("road-labels")){
+      map.addLayer({
+        id:"road-labels",type:"symbol",source:"openmaptiles",
+        "source-layer":"transportation_name",minzoom:14,
+        filter:["all",
+          ["match",["geometry-type"],["LineString","MultiLineString"],true,false],
+          ["any",["has","name"],["has","name_en"]]],
+        layout:{
+          "symbol-placement":"line",
+          "symbol-spacing":320,
+          "text-field":["case",["has","name:nonlatin"],
+            ["concat",["get","name:latin"]," ",["get","name:nonlatin"]],
+            ["coalesce",["get","name_en"],["get","name"]]],
+          "text-font":["Noto Sans Bold"],
+          "text-rotation-alignment":"map",
+          "text-size":["interpolate",["linear"],["zoom"],14,13.5,16,16,18,19.5],
+          "text-max-angle":40
+        },
+        paint:{
+          "text-color":S.sat?"#ffffff":"#0b3238",
+          "text-halo-color":S.sat?"rgba(0,0,0,.88)":"rgba(255,255,255,.95)",
+          "text-halo-width":S.sat?2.2:1.9,
+          "text-halo-blur":0.25
+        }
+      });
+    }
+    /* Encima de la ruta (si no, el nombre de la calle actual queda tapado
+       por la línea), pero debajo de semáforos y POIs cuando existen. */
+    var before=null;
+    if(map.getLayer("traffic-lights")) before="traffic-lights";
+    else if(map.getLayer("poi-points")) before="poi-points";
+    map.moveLayer("road-labels",before||undefined);
+    roadLabelPaint();
+  }catch(e){}
+}
+var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1,"traffic-lights":1,"poi-points":1,"road-labels":1,"highway-shield-us-interstate":1,"highway-shield-non-us":1,"road_shield_us":1};
 function applySat(){
   if(!map.getLayer("sat-layer"))return;
   var lys=map.getStyle().layers;
   for(var i=0;i<lys.length;i++){
     var id=lys[i].id;
-    if(id==="sat-layer"||id==="satref-t"||id==="satref-b") map.setLayoutProperty(id,"visibility",S.sat?"visible":"none");
+    if(id==="sat-layer"||id==="satref-b") map.setLayoutProperty(id,"visibility",S.sat?"visible":"none");
+    /* satref-t ya no se muestra: sus rótulos raster los sustituye la capa
+       vectorial "road-labels" (más legible y encima de la ruta). */
+    else if(id==="satref-t") map.setLayoutProperty(id,"visibility","none");
+    /* Las capas de nombres originales quedan apagadas SIEMPRE (las
+       sustituye "road-labels"); sin esta rama, al salir del satélite
+       volverían a encenderse y duplicarían los nombres. */
+    else if(ROAD_LABEL_ORIGINALS.indexOf(id)>=0) map.setLayoutProperty(id,"visibility","none");
     else if(!SAT_KEEP[id]) map.setLayoutProperty(id,"visibility",S.sat?"none":"visible");
   }
+  roadLabelPaint();
   /* Satélite: los edificios 3D se veían como bloques sólidos beige sobre
      la foto aérea (prueba del 2026-11-30). Sobre el satélite la opacidad
      baja a 0.35 para que se lean como edificios sin tapar la imagen; en
