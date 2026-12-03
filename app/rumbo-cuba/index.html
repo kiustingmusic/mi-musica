@@ -739,7 +739,7 @@ map.on("style.load",function(){
     if(S.sat) applySat();
   }catch(e){}
 });
-var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"building-3d":1,"traffic-lights":1,"poi-points":1};
+var SAT_KEEP={"background":1,"sat-layer":1,"satref-t":1,"satref-b":1,"route-casing":1,"route-line":1,"done-casing":1,"done-line":1,"traffic-lights":1,"poi-points":1};
 function applySat(){
   if(!map.getLayer("sat-layer"))return;
   var lys=map.getStyle().layers;
@@ -748,14 +748,12 @@ function applySat(){
     if(id==="sat-layer"||id==="satref-t"||id==="satref-b") map.setLayoutProperty(id,"visibility",S.sat?"visible":"none");
     else if(!SAT_KEEP[id]) map.setLayoutProperty(id,"visibility",S.sat?"none":"visible");
   }
-  /* Satélite: los edificios 3D se veían como bloques sólidos beige sobre
-     la foto aérea (prueba del 2026-11-30). Sobre el satélite la opacidad
-     baja a 0.35 para que se lean como edificios sin tapar la imagen; en
-     el mapa normal se mantiene el aspecto 3D de siempre (0.9, #e8e0cf). */
-  try{
-    if(map.getLayer("building-3d"))
-      map.setPaintProperty("building-3d","fill-extrusion-opacity",S.sat?0.35:0.9);
-  }catch(e){}
+  /* Edificios 3D FUERA del satélite (orden de Kiustin, 2026-12-02:
+     «que solo se vean las calles y avenidas como Waze»): "building-3d"
+     ya NO está en SAT_KEEP, así que el bucle de arriba lo apaga en modo
+     satélite (queda solo la imagen, las calles con sus rótulos y la
+     ruta) y lo vuelve a encender al regresar al mapa normal, donde
+     conserva su aspecto 3D de siempre. */
   $("btnSat").classList.toggle("off",!S.sat);
   try{localStorage.setItem("rumbo_cuba_sat",S.sat?"1":"0");}catch(e){}
 }
