@@ -447,6 +447,77 @@ var map=new maplibregl.Map({
 });
 map.addControl(new maplibregl.NavigationControl({showCompass:true}),"bottom-right");
 map.on("dragstart",function(){ if(S.follow){S.follow=false;$("btnCenter").classList.remove("on");} });
+/* Semáforos y POIs: su icono, fuente y capa se pierden con cada recarga
+   de estilo — iOS tira el contexto WebGL con la app en segundo plano y
+   MapLibre borra imágenes, fuentes y capas propias. Por eso la creación
+   vive en estas dos funciones, que se llaman en la carga inicial Y en el
+   handler de style.load.
+   BUG (prueba real 2026-12-02: «volvió a desaparecer»): el handler de
+   style.load solo re-creaba la fuente de semáforos si la imagen seguía
+   existiendo — y tras una recarga de estilo la imagen ya NO existe — así
+   que los semáforos (y los POIs, que ni se re-creaban) desaparecían para
+   siempre hasta recargar la página. Ahora se re-crea la imagen primero y
+   se repintan los datos conservados (SIG.data); los POIs se vuelven a
+   pedir (POI.lastKey se resetea para no quedarse con la capa vacía). */
+function ensureSignalsLayer(){
+  try{
+    if(!map.hasImage("traffic-light")){
+      var sc=document.createElement("canvas"); sc.width=48; sc.height=72;
+      var sx=sc.getContext("2d");
+      sx.fillStyle="#101c1a"; sx.strokeStyle="#f2f5f4"; sx.lineWidth=3;
+      sx.beginPath();
+      if(sx.roundRect)sx.roundRect(13,3,22,66,9); else sx.rect(13,3,22,66);
+      sx.fill(); sx.stroke();
+      var dots=[["#ff5347",15],["#ffc93c",36],["#38e07a",57]];
+      for(var di=0;di<dots.length;di++){
+        sx.fillStyle=dots[di][0];
+        sx.beginPath(); sx.arc(24,dots[di][1],7.5,0,Math.PI*2); sx.fill();
+      }
+      map.addImage("traffic-light",sx.getImageData(0,0,48,72));
+    }
+    if(!map.getSource("signals")){
+      map.addSource("signals",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+      map.addLayer({id:"traffic-lights",type:"symbol",source:"signals",minzoom:13,
+        layout:{"icon-image":"traffic-light","icon-allow-overlap":true,"icon-ignore-placement":true,
+          "icon-size":["interpolate",["linear"],["zoom"],13,0.55,17.6,0.95]},
+        paint:{"icon-opacity":0.95}});
+    }
+    sigRender();
+  }catch(e){}
+}
+var POI_DEFS=[
+  {id:"poi-gas",emoji:"⛽",color:"#ff8c1a"},
+  {id:"poi-pharmacy",emoji:"💊",color:"#2fbf71"},
+  {id:"poi-market",emoji:"🛒",color:"#2f9fd8"},
+  {id:"poi-store",emoji:"🏪",color:"#9a6bff"}
+];
+function ensurePoisLayer(){
+  try{
+    POI_DEFS.forEach(function(d){
+      if(map.hasImage(d.id))return;
+      var pc=document.createElement("canvas"); pc.width=64; pc.height=64;
+      var px=pc.getContext("2d");
+      px.beginPath(); px.arc(32,32,26,0,Math.PI*2);
+      px.fillStyle=d.color; px.fill();
+      px.lineWidth=4; px.strokeStyle="#ffffff"; px.stroke();
+      px.font="29px serif"; px.textAlign="center"; px.textBaseline="middle";
+      px.fillText(d.emoji,32,34);
+      map.addImage(d.id,px.getImageData(0,0,64,64));
+    });
+    if(!map.getSource("pois")){
+      map.addSource("pois",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+      map.addLayer({id:"poi-points",type:"symbol",source:"pois",minzoom:14,
+        layout:{"icon-image":["match",["get","cat"],"gas","poi-gas","pharmacy","poi-pharmacy","market","poi-market","poi-store"],
+          "icon-allow-overlap":false,
+          "icon-size":["interpolate",["linear"],["zoom"],14,0.55,18,0.85],
+          "text-field":["get","name"],"text-font":["Open Sans Regular"],
+          "text-size":10.5,"text-offset":[0,1.7],"text-anchor":"top",
+          "text-optional":true,"text-max-width":8},
+        paint:{"icon-opacity":0.95,"text-color":"#07333b",
+          "text-halo-color":"rgba(255,255,255,.92)","text-halo-width":1.3}});
+    }
+  }catch(e){}
+}
 map.on("load",function(){
   try{
     if(map.getLayer("building-3d")){
@@ -495,58 +566,15 @@ map.on("load",function(){
      capa poi (verificado en tiles reales de Rochester), así que se piden a
      la Overpass API (OSM) para la vista actual y se pintan como GeoJSON
      ENCIMA de todo — también sobre el raster satelital (está en SAT_KEEP). */
-  try{
-    var sc=document.createElement("canvas"); sc.width=48; sc.height=72;
-    var sx=sc.getContext("2d");
-    sx.fillStyle="#101c1a"; sx.strokeStyle="#f2f5f4"; sx.lineWidth=3;
-    sx.beginPath();
-    if(sx.roundRect)sx.roundRect(13,3,22,66,9); else sx.rect(13,3,22,66);
-    sx.fill(); sx.stroke();
-    var dots=[["#ff5347",15],["#ffc93c",36],["#38e07a",57]];
-    for(var di=0;di<dots.length;di++){
-      sx.fillStyle=dots[di][0];
-      sx.beginPath(); sx.arc(24,dots[di][1],7.5,0,Math.PI*2); sx.fill();
-    }
-    map.addImage("traffic-light",sx.getImageData(0,0,48,72));
-    map.addSource("signals",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-    map.addLayer({id:"traffic-lights",type:"symbol",source:"signals",minzoom:13,
-      layout:{"icon-image":"traffic-light","icon-allow-overlap":true,"icon-ignore-placement":true,
-        "icon-size":["interpolate",["linear"],["zoom"],13,0.55,17.6,0.95]},
-      paint:{"icon-opacity":0.95}});
-    refreshSignals();
-  }catch(e){}
+  ensureSignalsLayer();
+  refreshSignals();
   /* Puntos de interés 📍: gasolineras, farmacias, supermercados y tiendas
      (Dollar Tree y similares). Como los semáforos, vienen de Overpass/OSM
      por vista (ver refreshPois) y se pintan ENCIMA de todo, también sobre
      el satélite (la capa está en SAT_KEEP). Iconos: círculo de color con
      emoji dibujado en canvas, uno por categoría. */
   try{
-    var poiDefs=[
-      {id:"poi-gas",emoji:"⛽",color:"#ff8c1a"},
-      {id:"poi-pharmacy",emoji:"💊",color:"#2fbf71"},
-      {id:"poi-market",emoji:"🛒",color:"#2f9fd8"},
-      {id:"poi-store",emoji:"🏪",color:"#9a6bff"}
-    ];
-    poiDefs.forEach(function(d){
-      var pc=document.createElement("canvas"); pc.width=64; pc.height=64;
-      var px=pc.getContext("2d");
-      px.beginPath(); px.arc(32,32,26,0,Math.PI*2);
-      px.fillStyle=d.color; px.fill();
-      px.lineWidth=4; px.strokeStyle="#ffffff"; px.stroke();
-      px.font="29px serif"; px.textAlign="center"; px.textBaseline="middle";
-      px.fillText(d.emoji,32,34);
-      map.addImage(d.id,px.getImageData(0,0,64,64));
-    });
-    map.addSource("pois",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-    map.addLayer({id:"poi-points",type:"symbol",source:"pois",minzoom:14,
-      layout:{"icon-image":["match",["get","cat"],"gas","poi-gas","pharmacy","poi-pharmacy","market","poi-market","poi-store"],
-        "icon-allow-overlap":false,
-        "icon-size":["interpolate",["linear"],["zoom"],14,0.55,18,0.85],
-        "text-field":["get","name"],"text-font":["Open Sans Regular"],
-        "text-size":10.5,"text-offset":[0,1.7],"text-anchor":"top",
-        "text-optional":true,"text-max-width":8},
-      paint:{"icon-opacity":0.95,"text-color":"#07333b",
-        "text-halo-color":"rgba(255,255,255,.92)","text-halo-width":1.3}});
+    ensurePoisLayer();
     map.on("click","poi-points",function(e){
       var f=e.features&&e.features[0]; if(!f||!f.properties)return;
       var nm=String(f.properties.name||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -698,14 +726,9 @@ map.on("style.load",function(){
         paint:{"line-color":"#93a5a0","line-width":7,"line-opacity":0.95},
         layout:{"line-cap":"round","line-join":"round"}});
     }
-    if(!map.getSource("signals")&&map.hasImage&&map.hasImage("traffic-light")){
-      map.addSource("signals",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-      map.addLayer({id:"traffic-lights",type:"symbol",source:"signals",minzoom:13,
-        layout:{"icon-image":"traffic-light","icon-allow-overlap":true,"icon-ignore-placement":true,
-          "icon-size":["interpolate",["linear"],["zoom"],13,0.55,17.6,0.95]},
-        paint:{"icon-opacity":0.95}});
-    }
-    if(map.getSource("signals")) sigRender();
+    ensureSignalsLayer();
+    ensurePoisLayer();
+    POI.lastKey=""; refreshPois();
     if(S.nav&&S.routeGeom&&S.routeGeom.length>1){
       var sr=map.getSource("route");
       if(sr)sr.setData({type:"Feature",geometry:{type:"LineString",coordinates:S.routeGeom}});
