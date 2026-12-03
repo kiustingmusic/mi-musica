@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tinta y Estilo PRO — Galería completa + Guía del primer tatuaje · Kiustin G</title>
+<meta name="description" content="Versión PRO de Tinta y Estilo: la galería completa con diseños exclusivos, modo plantilla para tu tatuador y la Guía del primer tatuaje con precios orientativos en USA.">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+  :root{
+    --bg:#052a33; --bg2:#07404d; --card:#0a3d4a; --card2:#0d4a5a;
+    --turq:#17c3b2; --turq2:#2ee6cf; --gold:#f2c14e; --gold2:#d9a521;
+    --text:#eafaf7; --muted:#a7cdc7; --line:rgba(46,230,207,.18);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(23,195,178,.25), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(242,193,78,.12), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+    color:var(--text); min-height:100vh; padding-bottom:40px;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Cabecera ---------- */
+  header{text-align:center;padding:30px 16px 8px}
+  header img.logo{
+    width:118px;height:118px;border-radius:28px;box-shadow:var(--shadow);
+    border:2px solid rgba(242,193,78,.55);object-fit:cover;background:#083845;
+  }
+  header h1{
+    margin-top:14px;font-size:2.1rem;letter-spacing:.5px;line-height:1.1;
+    background:linear-gradient(90deg,var(--turq2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header p.sub{color:var(--muted);margin-top:8px;font-size:1rem;max-width:560px;margin-left:auto;margin-right:auto}
+  .badge{
+    display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;
+    border:1px solid var(--line);color:var(--turq2);font-size:.82rem;background:rgba(23,195,178,.08);
+  }
+
+  /* ---------- Filtros ---------- */
+  .filters{
+    position:sticky;top:0;z-index:40;margin-top:20px;padding:12px 0 10px;
+    background:linear-gradient(180deg,rgba(5,42,51,.97),rgba(5,42,51,.92));
+    backdrop-filter:blur(6px);
+  }
+  .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .frow:last-child{margin-bottom:2px}
+  .flabel{font-size:.8rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+  .chip{
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+    padding:8px 14px;border-radius:999px;font-size:.9rem;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--turq)}
+  .chip.on{background:linear-gradient(90deg,var(--turq),#0ea08f);color:#03252c;font-weight:700;border-color:transparent}
+  .chip.gold.on{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00}
+  .count{color:var(--muted);font-size:.88rem;margin:12px 2px 0}
+
+  /* ---------- Galería ---------- */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+    gap:14px;margin-top:14px;
+  }
+  @media(min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .15s, border-color .15s;position:relative;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--turq)}
+  .card .ph{aspect-ratio:1/1;background:#f3efe4;overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .body{padding:12px 13px 14px}
+  .card h3{font-size:1rem;line-height:1.25}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(23,195,178,.12);color:var(--turq2);border:1px solid var(--line)}
+  .tag.gold{background:rgba(242,193,78,.12);color:var(--gold);border-color:rgba(242,193,78,.3)}
+  .meta{margin-top:9px;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+  .pain b{color:var(--text)}
+  .pain .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .favbtn{
+    position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.92);font-size:1.05rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;
+  }
+  .favbtn.on{background:var(--gold)}
+  .empty{
+    display:none;text-align:center;color:var(--muted);padding:44px 16px;font-size:1rem;
+    border:1px dashed var(--line);border-radius:var(--radius);margin-top:16px;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(2,18,22,.78);backdrop-filter:blur(3px);
+  }
+  .modal.open{display:flex}
+  .sheet{
+    background:linear-gradient(180deg,var(--card2),var(--card));width:100%;max-width:560px;max-height:92vh;
+    overflow-y:auto;border-radius:26px 26px 0 0;border:1px solid var(--line);padding:0 0 26px;
+    animation:up .22s ease;
+  }
+  @media(min-width:640px){.modal{align-items:center}.sheet{border-radius:26px}}
+  @keyframes up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet .big{background:#f3efe4}
+  .sheet .big img{width:100%;display:block;max-height:52vh;object-fit:contain}
+  .sheet .info{padding:18px 20px 0}
+  .sheet h2{font-size:1.35rem;line-height:1.25}
+  .sheet .desc{color:var(--muted);margin-top:10px;font-size:.95rem;line-height:1.5}
+  .sheet .tags{margin-top:12px}
+  .sheet .meta{font-size:.9rem;margin-top:14px}
+  .actions{display:flex;gap:10px;margin:20px 20px 0}
+  .btn{
+    flex:1;padding:13px 10px;border-radius:14px;border:none;font-size:.98rem;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .btn.primary{background:linear-gradient(90deg,var(--turq),#0ea08f);color:#03252c}
+  .btn.goldb{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);flex:0 0 54px;font-size:1.15rem}
+  .closebar{display:flex;justify-content:flex-end;padding:10px 12px 0}
+  .closebar button{
+    background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);
+    width:36px;height:36px;border-radius:50%;font-size:1rem;cursor:pointer;
+  }
+
+  .sheet .big img.stencil{filter:grayscale(1) contrast(1.75) brightness(1.07)}
+  .actions2{display:flex;gap:10px;margin:10px 20px 0}
+  .btn.stencilb{background:rgba(242,193,78,.14);color:var(--gold);border:1px solid rgba(242,193,78,.45)}
+  .btn.stencilb.on{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;border:none}
+
+  /* ---------- Guía ---------- */
+  .guide{margin-top:46px}
+  .guide h2{
+    font-size:1.7rem;text-align:center;line-height:1.15;
+    background:linear-gradient(90deg,var(--turq2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .guide .gsub{text-align:center;color:var(--muted);margin-top:8px;font-size:.95rem}
+  .ggrid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:20px}
+  @media(min-width:720px){.ggrid{grid-template-columns:1fr 1fr}}
+  .gcard{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+  }
+  .gcard h3{font-size:1.08rem;color:var(--turq2);margin-bottom:10px}
+  .gcard ul{list-style:none}
+  .gcard li{font-size:.92rem;line-height:1.5;color:var(--text);padding-left:20px;position:relative;margin-bottom:7px}
+  .gcard li::before{content:"•";position:absolute;left:4px;color:var(--gold);font-weight:800}
+  .gcard.alert{border-color:rgba(255,122,107,.5)}
+  .gcard.alert h3{color:#ff9a8a}
+  .gcard.wide{grid-column:1/-1}
+  table.prices{width:100%;border-collapse:collapse;font-size:.92rem}
+  table.prices th,table.prices td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  table.prices th{color:var(--gold);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  table.prices td:last-child{color:var(--turq2);font-weight:700;white-space:nowrap}
+  .gnote{font-size:.82rem;color:var(--muted);margin-top:12px;line-height:1.5}
+
+  footer{margin-top:38px;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.6;padding:0 20px}
+  footer .note{
+    max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:16px;
+    padding:14px 18px;background:rgba(255,255,255,.03);
+  }
+  footer .brand{margin-top:16px;color:var(--turq2);font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="logo.png" alt="Logo de Tinta y Estilo">
+  <h1>Tinta y Estilo PRO</h1>
+  <p class="sub">La galería completa: todos los diseños de la versión gratis más los <b>exclusivos PRO</b>, el modo plantilla para enseñárselos a tu tatuador y la Guía del primer tatuaje.</p>
+  <span class="badge">⭐ VERSIÓN PRO · Kiustin G</span>
+  <div style="margin-top:14px"><a href="#guia" style="display:inline-block;padding:11px 22px;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;font-weight:700;text-decoration:none;font-size:.95rem">📖 Ir a la Guía del primer tatuaje</a></div>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="frow" id="fPara">
+      <span class="flabel">Para</span>
+      <button class="chip on" data-para="todos">Todos</button>
+      <button class="chip" data-para="hombre">Hombres</button>
+      <button class="chip" data-para="mujer">Mujeres</button>
+      <button class="chip gold" id="fFav">⭐ Mis favoritos</button>
+    </div>
+    <div class="frow" id="fEstilo">
+      <span class="flabel">Estilo</span>
+      <!-- chips generados por JS -->
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Todavía no tienes favoritos con este filtro.<br>Toca la ⭐ de un diseño para guardarlo aquí.</div>
+
+  <section class="guide" id="guia">
+    <h2>📖 Guía del primer tatuaje</h2>
+    <p class="gsub">Todo lo básico antes de sentarte en la silla: cómo prepararte, cómo cuidarlo, qué preguntar y cuánto cuesta en USA.</p>
+    <div class="ggrid">
+      <div class="gcard">
+        <h3>✅ Antes: cómo prepararte</h3>
+        <ul>
+          <li>Duerme bien la noche anterior y come algo antes de la cita: con el estómago vacío el dolor se siente más.</li>
+          <li>Nada de alcohol ni aspirinas 24 horas antes: adelgazan la sangre y sangras más.</li>
+          <li>Hidrata la piel los días previos, pero el día de la cita no te pongas cremas en la zona.</li>
+          <li>Lleva el diseño impreso o en el teléfono (usa el modo plantilla de esta app) y ropa que deje la zona al aire.</li>
+          <li>Si tomas medicamentos o tienes alguna condición de salud, avísale al tatuador antes.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h3>🩹 Después: cuidados de curación</h3>
+        <ul>
+          <li>Deja el vendaje el tiempo que te indique el tatuador (de unas horas a un par de días si es film protector).</li>
+          <li>Lava con agua tibia y jabón neutro, con las manos limpias; seca a toquecitos, sin frotar.</li>
+          <li>Aplica una capa fina de la pomada recomendada, 2–3 veces al día: la piel debe verse hidratada, no ahogada.</li>
+          <li>Que no te dé el sol directo y nada de piscina, playa ni jacuzzi hasta que cicatrice (2–3 semanas).</li>
+          <li>Se va a pelar y a dar picazón: no arranques las costras ni te rasques, o se lleva la tinta.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h3>❓ Qué preguntarle a tu tatuador</h3>
+        <ul>
+          <li>¿Puedo ver trabajos tuyos ya curados, no solo recién hechos?</li>
+          <li>¿Usas agujas de un solo uso y las abres delante de mí?</li>
+          <li>¿Cuánto cuesta en total, cuánto es el depósito y qué incluye el retoque?</li>
+          <li>¿Cuántas sesiones lleva mi diseño y de cuánto tiempo cada una?</li>
+          <li>¿Qué pomada me recomiendas y qué hago si veo algo raro al curar?</li>
+          <li>Un buen profesional responde todo sin molestarse. Si se molesta, busca otro estudio.</li>
+        </ul>
+      </div>
+      <div class="gcard alert">
+        <h3>⚠️ Higiene y señales de alerta</h3>
+        <ul>
+          <li>El estudio debe verse limpio, con superficies cubiertas y agujas selladas de un solo uso.</li>
+          <li>Un poco de enrojecimiento e hinchazón los primeros días es normal.</li>
+          <li>Busca atención médica si hay: dolor que aumenta después del tercer día, pus, mal olor, fiebre, o líneas rojas que se extienden desde el tatuaje.</li>
+          <li>Si eres alérgico a algún metal o tienes la piel muy sensible, coméntalo antes de empezar.</li>
+        </ul>
+      </div>
+      <div class="gcard wide">
+        <h3>💵 Precios orientativos en USA</h3>
+        <table class="prices">
+          <tr><th>Tamaño / tipo</th><th>Precio típico</th></tr>
+          <tr><td>Pequeño (hasta ~5 cm, línea fina)</td><td>$60 – $150</td></tr>
+          <tr><td>Mediano (~5–12 cm, con algo de color o sombra)</td><td>$150 – $400</td></tr>
+          <tr><td>Grande (~12–25 cm, con detalle)</td><td>$400 – $1,000</td></tr>
+          <tr><td>Por hora (piezas grandes y realismo)</td><td>$100 – $250 / hora</td></tr>
+          <tr><td>Manga completa o espalda completa</td><td>$1,000 – $4,000+</td></tr>
+        </table>
+        <p class="gnote">Precios orientativos: varían mucho por ciudad, estudio y experiencia del artista. Casi todos los estudios cobran el mínimo de tienda ($60–$100) aunque el diseño sea mínimo, piden depósito de $50–$100 para apartar la cita, y la propina habitual al tatuador es del 15–20%.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="note">Diseños de inspiración. Lleva tu favorito a un tatuador profesional y adáptalo a tu piel.</div>
+  <p class="brand">Tinta y Estilo PRO · Kiustin G</p>
+</footer>
+
+<!-- Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="closebar"><button id="mClose" aria-label="Cerrar">✕</button></div>
+    <div class="big"><img id="mImg" src="" alt=""></div>
+    <div class="info">
+      <h2 id="mName"></h2>
+      <div class="tags" id="mTags"></div>
+      <p class="desc" id="mDesc"></p>
+      <div class="meta"><span id="mZone"></span><span class="pain" id="mPain"></span></div>
+    </div>
+    <div class="actions2">
+      <button class="btn stencilb" id="mStencil">🖨️ Ver como plantilla</button>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="mFav" aria-label="Favorito">☆</button>
+      <button class="btn primary" id="mShare">Compartir diseño</button>
+      <button class="btn goldb" id="mSave">Guardar imagen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DISENOS = [
+  {id:1,  img:"disenos/diseno-01.jpg", nombre:"Luna y estrellas",        estilo:"Minimalista",    zona:"Muñeca",   para:"ambos",  dolor:"Bajo",  nota:"Líneas finas y pequeñas: sesión corta y casi no duele."},
+  {id:2,  img:"disenos/diseno-02.jpg", nombre:"Rosa de línea fina",      estilo:"Línea fina",     zona:"Antebrazo",para:"mujer",  dolor:"Bajo",  nota:"Trazo delicado de una sola aguja; el antebrazo es de las zonas más tranquilas."},
+  {id:3,  img:"disenos/diseno-03.jpg", nombre:"Ancla y golondrina",      estilo:"Old School",     zona:"Brazo",    para:"hombre", dolor:"Medio", nota:"Clásico marinero de contorno grueso y colores sólidos; dolor moderado."},
+  {id:4,  img:"disenos/diseno-04.jpg", nombre:"León en grises",          estilo:"Realismo",       zona:"Hombro",   para:"hombre", dolor:"Alto",  nota:"Mucho sombreado y detalle: sesión larga, pide descansos."},
+  {id:5,  img:"disenos/diseno-05.jpg", nombre:"Tribal de hombro",        estilo:"Tribal moderno", zona:"Hombro",   para:"hombre", dolor:"Medio", nota:"Relleno negro sólido que fluye con la forma del hombro."},
+  {id:6,  img:"disenos/diseno-06.jpg", nombre:"Colibrí en acuarela",     estilo:"Acuarela",       zona:"Costillas",para:"mujer",  dolor:"Medio", nota:"Color sin contornos duros; las costillas son sensibles, pero la pieza es ligera."},
+  {id:7,  img:"disenos/diseno-07.jpg", nombre:"Zorro geométrico",        estilo:"Geométrico",     zona:"Antebrazo",para:"ambos",  dolor:"Medio", nota:"Líneas rectas y puntillismo: exige un tatuador preciso."},
+  {id:8,  img:"disenos/diseno-08.jpg", nombre:"Ramo de peonías",         estilo:"Floral",         zona:"Pierna",   para:"mujer",  dolor:"Medio", nota:"Botánica elegante que sigue la curva de la pierna."},
+  {id:9,  img:"disenos/diseno-09.jpg", nombre:"Pez koi japonés",         estilo:"Japonés",        zona:"Espalda",  para:"ambos",  dolor:"Alto",  nota:"Pieza grande estilo irezumi, con olas y color: varias sesiones."},
+  {id:10, img:"disenos/diseno-10.jpg", nombre:"«Familia» en caligrafía", estilo:"Letras y frases",zona:"Pecho",    para:"ambos",  dolor:"Medio", nota:"Lettering con florituras; la línea es rápida, pero el pecho es zona sensible."},
+  {id:11, img:"disenos/diseno-11.jpg", nombre:"Serpiente de línea fina", estilo:"Línea fina",     zona:"Espalda",  para:"mujer",  dolor:"Medio", nota:"Serpiente delicada entre flores, pensada para bajar por la columna."},
+  {id:12, img:"disenos/diseno-12.jpg", nombre:"Águila tradicional",      estilo:"Old School",     zona:"Pecho",    para:"hombre", dolor:"Alto",  nota:"Pieza de pecho amplia y simétrica, de las más clásicas del old school."},
+  {id:13, img:"disenos/diseno-13.jpg", nombre:"Obatalá — paloma blanca", estilo:"Religioso",      zona:"Espalda o pecho",  para:"ambos",  dolor:"Medio", nota:"Blanco y plata, con la paloma sobre las montañas: la paz y la pureza de Obatalá, padre de los orishas."},
+  {id:14, img:"disenos/diseno-14.jpg", nombre:"Shangó — hacha de doble filo", estilo:"Religioso", zona:"Brazo",    para:"hombre", dolor:"Medio", nota:"El oshe con sus rayos, en rojo y blanco: la fuerza, la justicia y el trueno de Shangó."},
+  {id:15, img:"disenos/diseno-15.jpg", nombre:"Yemayá — reina del mar",  estilo:"Religioso",      zona:"Costillas o pierna", para:"mujer", dolor:"Medio", nota:"Olas, abanico y luna en azules para la madre de todos. En las costillas duele más; en la pierna es más llevadero."},
+  {id:16, img:"disenos/diseno-16.jpg", nombre:"Oshún — dorada del río",  estilo:"Religioso",      zona:"Antebrazo o tobillo", para:"mujer", dolor:"Bajo", nota:"Girasoles y espejo en tonos dorados: Oshún, dueña del río, del amor y la dulzura."},
+  {id:17, img:"disenos/diseno-17.jpg", nombre:"Eleguá — el que abre caminos", estilo:"Religioso", zona:"Hombro o muñeca", para:"ambos", dolor:"Bajo", nota:"La llave y el garabato en rojo y negro: Eleguá abre y guarda los caminos. Pieza pequeña, sesión corta."},
+  {id:18, img:"disenos/diseno-18.jpg", nombre:"San Lázaro — Babalú Ayé", estilo:"Religioso",      zona:"Pierna",   para:"ambos",  dolor:"Medio", nota:"El viejo Lázaro con sus muletas y sus perros, en púrpura y saco: Babalú Ayé, Asoujano, protector de los enfermos."},
+  {id:19, img:"disenos/diseno-19.jpg", nombre:"Virgen de la Caridad del Cobre", estilo:"Religioso", zona:"Espalda o pecho", para:"ambos", dolor:"Alto", nota:"La patrona de Cuba sobre las olas, con los tres Juanes en la barca: pieza devocional grande, de varias sesiones."},
+  {id:20, img:"disenos/diseno-20.jpg", nombre:"Crucifijo Old School",    estilo:"Religioso",      zona:"Antebrazo", para:"ambos", dolor:"Medio", nota:"Cruz clásica con rosas, de contorno grueso y colores sólidos: la fe en estilo tradicional."},
+  {id:21, img:"disenos/diseno-21.jpg", nombre:"Rosario entrelazado",     estilo:"Religioso",      zona:"Muñeca o tobillo", para:"ambos", dolor:"Bajo", nota:"Rosario de línea fina con su crucifijo: delicado, rápido de hacer y de gran significado."},
+  {id:22, img:"disenos/diseno-22.jpg", nombre:"Sagrado Corazón",         estilo:"Religioso",      zona:"Pecho",    para:"ambos",  dolor:"Medio", nota:"Corazón con corona de espinas y rayos de luz, llevado sobre el propio corazón: devoción clásica."},
+  {id:23, img:"disenos/diseno-23.jpg", nombre:"Ogún — hierro y camino",  estilo:"Religioso",      zona:"Antebrazo",para:"hombre", dolor:"Medio", nota:"Machete y cadena en verde y negro: Ogún, dueño del hierro, que abre los caminos del monte. El antebrazo es zona llevadera."},
+  {id:24, img:"disenos/diseno-24.jpg", nombre:"Ochosi — arco y flecha",  estilo:"Religioso",      zona:"Hombro",   para:"ambos",  dolor:"Medio", nota:"Arco, flecha y pájaro en verde y violeta: Ochosi, el cazador certero que provee y protege."},
+  {id:25, img:"disenos/diseno-25.jpg", nombre:"Ángel de la Guarda",      estilo:"Religioso",      zona:"Espalda",  para:"ambos",  dolor:"Alto",  nota:"El ángel protector de alas abiertas cubriendo la espalda: pieza grande de grises suaves, de varias sesiones."},
+  {id:26, img:"disenos/diseno-26.jpg", nombre:"Mariposa de línea fina",  estilo:"Línea fina",     zona:"Muñeca",   para:"mujer",  dolor:"Bajo",  nota:"Mariposita de una sola aguja con estrellitas: pequeña, rápida y casi no duele."},
+  {id:27, img:"disenos/diseno-27.jpg", nombre:"Luna y fases",            estilo:"Minimalista",    zona:"Tobillo",  para:"mujer",  dolor:"Bajo",  nota:"La cadena de fases lunares rodeando el tobillo: línea finísima y sesión corta."},
+  {id:28, img:"disenos/diseno-28.jpg", nombre:"Latido y corazón",        estilo:"Minimalista",    zona:"Muñeca",   para:"ambos",  dolor:"Bajo",  nota:"La línea del latido que se convierte en corazón: ideal como primer tatuaje o en memoria de alguien querido."},
+  {id:29, img:"disenos/diseno-29.jpg", nombre:"Coronas de pareja",       estilo:"Letras y frases",zona:"Muñeca",   para:"ambos",  dolor:"Bajo",  nota:"Diseño de pareja: dos coronas a juego, la del rey y la de la reina, una en la muñeca de cada uno."},
+  {id:30, img:"disenos/diseno-30.jpg", nombre:"Mitad de sol, mitad de luna", estilo:"Minimalista",zona:"Tobillo",  para:"ambos",  dolor:"Bajo",  nota:"Diseño de pareja: uno lleva el sol y el otro la luna, dos mitades que se completan."},
+  {id:31, img:"disenos/diseno-31.jpg", nombre:"«Bendecido» en caligrafía", estilo:"Letras y frases",zona:"Antebrazo",para:"ambos", dolor:"Bajo",  nota:"La palabra «Bendecido» en caligrafía elegante con su pluma: lettering fino y rápido de hacer en el antebrazo."},
+  {id:32, img:"disenos/diseno-32.jpg", nombre:"Fecha en números romanos", estilo:"Letras y frases",zona:"Clavícula",para:"ambos",  dolor:"Medio", nota:"Una fecha importante en números romanos — VI · VII · MCMLXXII — sobre la clavícula: línea fina; zona algo sensible, pero la sesión es corta."},
+  {id:33, img:"disenos/diseno-33.jpg", nombre:"Brújula viajera",         estilo:"Geométrico",     zona:"Antebrazo",para:"hombre", dolor:"Medio", nota:"Brújula con rosa de los vientos, líneas precisas y puntillismo: pide un tatuador exacto; el antebrazo lo hace llevadero."},
+  {id:34, img:"disenos/diseno-34.jpg", nombre:"Colibrí de línea fina",   estilo:"Línea fina",     zona:"Costillas",para:"mujer",  dolor:"Medio", nota:"Colibrí de trazo finísimo con su flor, distinto al de acuarela: delicado; las costillas son sensibles, pero la pieza es ligera."},
+  {id:35, img:"disenos/diseno-35.jpg", nombre:"Ramo fino de espalda",    estilo:"Floral",         zona:"Espalda",  para:"mujer",  dolor:"Medio", nota:"Ramo vertical que baja siguiendo la columna: botánica fina, hermoso con escotes de espalda."},
+  {id:36, img:"disenos/diseno-36.jpg", nombre:"Flor de loto",            estilo:"Floral",         zona:"Esternón", para:"mujer",  dolor:"Medio", nota:"Loto con cadenitas y gotas bajo el pecho, como una joya: delicado; el esternón es sensible, pero la línea es ligera."},
+  {id:37, img:"disenos/diseno-37.jpg", nombre:"Daga y rosa",              estilo:"Old School",     zona:"Brazo",    para:"hombre", dolor:"Medio", nota:"La daga clásica atravesando la rosa, de contorno grueso y color sólido: old school puro."},
+  {id:38, img:"disenos/diseno-38.jpg", nombre:"Par de golondrinas",      estilo:"Old School",     zona:"Pecho",    para:"ambos",  dolor:"Medio", nota:"Dos golondrinas tradicionales enfrentadas sobre el pecho: el clásico marinero de la buena suerte y el regreso a casa."},
+  {id:39, img:"disenos/diseno-39.jpg", nombre:"Pantera clásica",         estilo:"Old School",     zona:"Pierna",   para:"hombre", dolor:"Medio", nota:"La pantera negra rampante del estilo tradicional: relleno sólido y mucha presencia; la pierna aguanta bien."},
+  {id:40, img:"disenos/diseno-40.jpg", nombre:"Dragón de espalda completa", estilo:"Japonés",     zona:"Espalda",  para:"hombre", dolor:"Alto",  nota:"Dragón japonés de espalda entera entre nubes y olas: la pieza mayor del irezumi, de muchas sesiones."},
+  {id:41, img:"disenos/diseno-41.jpg", nombre:"Alas de ángel",           estilo:"Realismo",       zona:"Espalda",  para:"ambos",  dolor:"Alto",  nota:"Par de alas extendidas en grises realistas que cubren la espalda: mucho detalle, sesiones largas y descansos."},
+  {id:42, img:"disenos/diseno-42.jpg", nombre:"Reina de corazones",      estilo:"Old School",     zona:"Brazo",    para:"mujer",  dolor:"Medio", nota:"Rostro tradicional con corona y corazón, de gusto clásico: contorno grueso y colores sólidos."},
+  {id:43, img:"disenos/diseno-43.jpg", nombre:"Virgen de Guadalupe",   estilo:"Religioso",      zona:"Espalda o pecho", para:"ambos", dolor:"Alto",  pro:true, nota:"La Guadalupana con su manto verde y rayos dorados, rodeada de rosas: la devoción mexicana por excelencia. Pieza grande, de varias sesiones."},
+  {id:44, img:"disenos/diseno-44.jpg", nombre:"San Judas Tadeo",      estilo:"Religioso",      zona:"Brazo",    para:"ambos",  dolor:"Medio", pro:true, nota:"El patrono de las causas difíciles y desesperadas, con su medallón y su llama: de los tatuajes de fe más pedidos."},
+  {id:45, img:"disenos/diseno-45.jpg", nombre:"Cruz con alas",        estilo:"Religioso",      zona:"Espalda",  para:"ambos",  dolor:"Alto",  pro:true, nota:"Cruz con alas de ángel extendidas: el diseño memorial clásico, en memoria de quien ya no está. Cubre bien la espalda alta."},
+  {id:46, img:"disenos/diseno-46.jpg", nombre:"Rosario con paloma",   estilo:"Religioso",      zona:"Pecho o antebrazo", para:"ambos", dolor:"Medio", pro:true, nota:"El rosario entrelazado con la paloma del Espíritu Santo: fe y protección en una pieza de detalle fino."},
+  {id:48, img:"disenos/diseno-48.jpg", nombre:"Obatalá — anciano de blanco", estilo:"Religioso", zona:"Espalda o brazo", para:"ambos", dolor:"Medio", pro:true, nota:"El padre mayor de los orishas, todo de blanco con su bastón y sus palomas: sabiduría, paz y cabeza clara. Versión PRO, distinta a la paloma de la galería gratis."},
+  {id:49, img:"disenos/diseno-49.jpg", nombre:"Dragón y fénix",       estilo:"Japonés",        zona:"Espalda",  para:"ambos",  dolor:"Alto",  pro:true, nota:"El dragón y el fénix entrelazados entre nubes y olas: equilibrio y renacimiento en una pieza de espalda completa, de muchas sesiones."},
+  {id:50, img:"disenos/diseno-50.jpg", nombre:"Calavera old school",  estilo:"Old School",     zona:"Brazo",    para:"hombre", dolor:"Medio", pro:true, nota:"Calavera tradicional con rosa y daga, de contorno grueso y colores sólidos: old school en estado puro."},
+  {id:51, img:"disenos/diseno-51.jpg", nombre:"Ancla «Madre»",        estilo:"Letras y frases",zona:"Antebrazo",para:"ambos",  dolor:"Medio", pro:true, nota:"El ancla marinera con la palabra «Madre» en caligrafía sobre la cinta: el homenaje clásico a mamá, firme como un ancla."},
+  {id:52, img:"disenos/diseno-52.jpg", nombre:"Mariposa acuarela grande", estilo:"Acuarela",    zona:"Espalda u hombro", para:"mujer", dolor:"Medio", pro:true, nota:"Mariposa grande en acuarela, con salpicaduras de color púrpura, azul y rosa: transformación y libertad, sin contornos duros."},
+  {id:53, img:"disenos/diseno-53.jpg", nombre:"Lobo geométrico",      estilo:"Geométrico",     zona:"Antebrazo",para:"ambos",  dolor:"Medio", pro:true, nota:"Cabeza de lobo en facetas geométricas, mitad línea y mitad puntillismo: fuerza y familia con un estilo muy actual."},
+  {id:54, img:"disenos/diseno-54.jpg", nombre:"Búho de línea fina",   estilo:"Línea fina",     zona:"Antebrazo",para:"ambos",  dolor:"Bajo",  pro:true, nota:"Búho delicado de una sola aguja sobre su ramita: sabiduría y buena vista en un diseño fino y rápido."},
+  {id:55, img:"disenos/diseno-55.jpg", nombre:"Corazón anatómico floral", estilo:"Floral",     zona:"Pecho o pierna", para:"ambos", dolor:"Medio", pro:true, nota:"El corazón anatómico del que brotan peonías y hojas: la vida que florece desde adentro. Detalle fino con color suave."},
+  {id:56, img:"disenos/diseno-56.jpg", nombre:"Serpiente y luna",     estilo:"Línea fina",     zona:"Espalda o antebrazo", para:"mujer", dolor:"Medio", pro:true, nota:"Serpiente fina enroscada en la luna creciente con estrellitas: misterio y ciclo lunar en trazo delicado."},
+  {id:57, img:"disenos/diseno-57.jpg", nombre:"Mapa de Cuba con palma", estilo:"Cubano",       zona:"Brazo o pecho", para:"ambos", dolor:"Medio", pro:true, nota:"El mapa de la isla con su palma real, las olas y la cinta tricolor: Cuba en la piel, dondequiera que estés. ¡Cubano de corazón!"},
+  {id:58, img:"disenos/diseno-58.jpg", nombre:"Rosa de los vientos tribal", estilo:"Tribal moderno", zona:"Hombro", para:"hombre", dolor:"Medio", pro:true, nota:"La brújula de los viajeros en negro tribal sólido, con remolinos que salen de sus puntas: orientación y camino."},
+  {id:59, img:"disenos/diseno-59.jpg", nombre:"Pluma con pájaros",    estilo:"Línea fina",     zona:"Costillas o antebrazo", para:"mujer", dolor:"Medio", pro:true, nota:"La pluma que se deshace en una bandada de pájaros que vuelan libres: dejar ir y volar, en línea finísima con toque de color."},
+  {id:60, img:"disenos/diseno-60.jpg", nombre:"Infinito con fecha",   estilo:"Letras y frases",zona:"Muñeca",   para:"ambos",  dolor:"Bajo",  pro:true, nota:"El símbolo de infinito con la fecha en números romanos recorriendo el lazo: para un amor, un nacimiento o un día que no se olvida."}
+];
+const ESTILOS = ["Todos","Minimalista","Línea fina","Old School","Realismo","Tribal moderno","Acuarela","Geométrico","Floral","Japonés","Letras y frases","Religioso","Cubano"];
+const PARA_TXT = {ambos:"Para todos", hombre:"Hombres", mujer:"Mujeres"};
+const PAIN_COLOR = {Bajo:"#2ee6cf", Medio:"#f2c14e", Alto:"#ff7a6b"};
+
+let filtroPara = "todos", filtroEstilo = "Todos", soloFav = false;
+let favs = [];
+try{ favs = JSON.parse(localStorage.getItem("tinta_pro_favs") || "[]"); }catch(e){ favs = []; }
+
+const grid = document.getElementById("grid");
+const count = document.getElementById("count");
+const empty = document.getElementById("empty");
+
+/* chips de estilo */
+const fEstilo = document.getElementById("fEstilo");
+ESTILOS.forEach(st=>{
+  const b = document.createElement("button");
+  b.className = "chip" + (st==="Todos" ? " on" : "");
+  b.textContent = st; b.dataset.estilo = st;
+  b.onclick = ()=>{ filtroEstilo = st; document.querySelectorAll("#fEstilo .chip").forEach(c=>c.classList.toggle("on", c.dataset.estilo===st)); render(); };
+  fEstilo.appendChild(b);
+});
+document.querySelectorAll("#fPara .chip[data-para]").forEach(b=>{
+  b.onclick = ()=>{ filtroPara = b.dataset.para; document.querySelectorAll("#fPara .chip[data-para]").forEach(c=>c.classList.toggle("on", c===b)); render(); };
+});
+const fFav = document.getElementById("fFav");
+fFav.onclick = ()=>{ soloFav = !soloFav; fFav.classList.toggle("on", soloFav); render(); };
+
+function esFav(id){ return favs.includes(id); }
+function toggleFav(id){
+  favs = esFav(id) ? favs.filter(f=>f!==id) : [...favs, id];
+  localStorage.setItem("tinta_pro_favs", JSON.stringify(favs));
+  render(); if(actual) syncModal(actual);
+}
+function pasa(d){
+  if(soloFav && !esFav(d.id)) return false;
+  if(filtroEstilo !== "Todos" && d.estilo !== filtroEstilo) return false;
+  if(filtroPara !== "todos" && d.para !== "ambos" && d.para !== filtroPara) return false;
+  return true;
+}
+function render(){
+  const list = DISENOS.filter(pasa);
+  grid.innerHTML = "";
+  list.forEach(d=>{
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML =
+      '<button class="favbtn ' + (esFav(d.id)?"on":"") + '" aria-label="Favorito">' + (esFav(d.id)?"⭐":"☆") + '</button>' +
+      '<div class="ph"><img loading="lazy" src="' + d.img + '" alt="Diseño de tatuaje: ' + d.nombre + '"></div>' +
+      '<div class="body"><h3>' + d.nombre + '</h3>' +
+      '<div class="tags"><span class="tag">' + d.estilo + '</span><span class="tag gold">' + PARA_TXT[d.para] + '</span>' + (d.pro ? '<span class="tag" style="background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;border:none;font-weight:800">⭐ PRO</span>' : '') + '</div>' +
+      '<div class="meta"><span>📍 ' + d.zona + '</span>' +
+      '<span class="pain"><span class="dot" style="background:' + PAIN_COLOR[d.dolor] + '"></span>Dolor <b>' + d.dolor + '</b></span></div></div>';
+    card.querySelector(".favbtn").onclick = (e)=>{ e.stopPropagation(); toggleFav(d.id); };
+    card.onclick = ()=> openModal(d);
+    grid.appendChild(card);
+  });
+  count.textContent = list.length + (list.length===1 ? " diseño" : " diseños") + (soloFav ? " en tus favoritos" : " en la galería");
+  empty.style.display = list.length ? "none" : "block";
+}
+
+/* ---------- Modal ---------- */
+const modal = document.getElementById("modal");
+let actual = null;
+function openModal(d){
+  actual = d;
+  document.getElementById("mImg").src = d.img;
+  document.getElementById("mImg").alt = "Diseño de tatuaje: " + d.nombre;
+  document.getElementById("mName").textContent = d.nombre;
+  document.getElementById("mTags").innerHTML =
+    '<span class="tag">' + d.estilo + '</span><span class="tag gold">' + PARA_TXT[d.para] + '</span>' + (d.pro ? '<span class="tag" style="background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;border:none;font-weight:800">⭐ EXCLUSIVO PRO</span>' : '');
+  document.getElementById("mDesc").textContent = d.nota;
+  document.getElementById("mZone").textContent = "📍 Zona sugerida: " + d.zona;
+  document.getElementById("mPain").innerHTML =
+    '<span class="dot" style="background:' + PAIN_COLOR[d.dolor] + '"></span>Dolor estimado: <b>' + d.dolor + '</b>';
+  resetStencil();
+  syncModal(d);
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+const mStencilBtn = document.getElementById("mStencil");
+mStencilBtn.onclick = ()=>{
+  const img = document.getElementById("mImg");
+  const on = img.classList.toggle("stencil");
+  mStencilBtn.classList.toggle("on", on);
+  mStencilBtn.textContent = on ? "🎨 Ver en color" : "🖨️ Ver como plantilla";
+};
+function resetStencil(){
+  document.getElementById("mImg").classList.remove("stencil");
+  mStencilBtn.classList.remove("on");
+  mStencilBtn.textContent = "🖨️ Ver como plantilla";
+}
+function syncModal(d){
+  const b = document.getElementById("mFav");
+  b.textContent = esFav(d.id) ? "⭐" : "☆";
+  b.style.background = esFav(d.id) ? "var(--gold)" : "";
+}
+function closeModal(){ modal.classList.remove("open"); document.body.style.overflow = ""; actual = null; }
+document.getElementById("mClose").onclick = closeModal;
+modal.addEventListener("click", e=>{ if(e.target===modal) closeModal(); });
+document.getElementById("mFav").onclick = ()=>{ if(actual) toggleFav(actual.id); };
+
+function descargar(d){
+  const a = document.createElement("a");
+  a.href = d.img; a.download = "tinta-y-estilo-pro-" + d.id + ".jpg";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+document.getElementById("mSave").onclick = ()=>{ if(actual) descargar(actual); };
+document.getElementById("mShare").onclick = async ()=>{
+  if(!actual) return;
+  const d = actual;
+  try{
+    const resp = await fetch(d.img);
+    const blob = await resp.blob();
+    const file = new File([blob], "tinta-y-estilo-" + d.id + ".jpg", {type: blob.type || "image/jpeg"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"Tinta y Estilo — " + d.nombre, text:"Mira este diseño de tatuaje (" + d.estilo + "): " + d.nombre});
+      return;
+    }
+    throw new Error("sin share de archivos");
+  }catch(e){
+    if(navigator.share){
+      try{ await navigator.share({title:"Tinta y Estilo — " + d.nombre, text:"Diseño de tatuaje " + d.estilo + ": " + d.nombre + " · Zona sugerida: " + d.zona}); return; }catch(_){}
+    }
+    descargar(d);
+  }
+};
+
+render();
+</script>
+</body>
+</html>
