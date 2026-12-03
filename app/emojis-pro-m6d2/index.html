@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dilo con Emojis PRO — 34 caritas y frases en español para compartir · Kiustin G</title>
+<meta name="description" content="La edición PRO de Dilo con Emojis: 34 stickers y frases en español con su traducción al inglés. Saludos, celebración, reacciones, cubanas, sueño y café. Toca una carita, compártela o guárdala en tu teléfono.">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+  :root{
+    --bg:#052a33; --bg2:#07404d; --card:#0a3d4a; --card2:#0d4a5a;
+    --turq:#17c3b2; --turq2:#2ee6cf; --gold:#f2c14e; --gold2:#d9a521;
+    --text:#eafaf7; --muted:#a7cdc7; --line:rgba(46,230,207,.18);
+    --goldline:rgba(242,193,78,.55);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --goldshadow:0 10px 26px rgba(217,165,33,.20), 0 10px 30px rgba(0,0,0,.35);
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(242,193,78,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(23,195,178,.22), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+    color:var(--text); min-height:100vh; padding-bottom:40px;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Cabecera ---------- */
+  header{text-align:center;padding:30px 16px 8px;position:relative}
+  header img.logo{
+    width:124px;height:124px;border-radius:30px;box-shadow:var(--goldshadow);
+    border:3px solid var(--gold);object-fit:cover;background:#083845;
+  }
+  .proSeal{
+    display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+    padding:6px 18px;border-radius:999px;font-weight:800;letter-spacing:.14em;font-size:.85rem;
+    background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;
+    box-shadow:0 6px 18px rgba(217,165,33,.35);text-transform:uppercase;
+  }
+  header h1{
+    margin-top:12px;font-size:2.15rem;letter-spacing:.5px;line-height:1.1;
+    background:linear-gradient(90deg,var(--turq2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header p.sub{color:var(--muted);margin-top:8px;font-size:1rem;max-width:580px;margin-left:auto;margin-right:auto}
+  .badge{
+    display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;
+    border:1px solid var(--goldline);color:var(--gold);font-size:.82rem;background:rgba(242,193,78,.08);
+  }
+
+  /* ---------- Filtros y buscador ---------- */
+  .filters{
+    position:sticky;top:0;z-index:40;margin-top:20px;padding:12px 0 10px;
+    background:linear-gradient(180deg,rgba(5,42,51,.97),rgba(5,42,51,.92));
+    backdrop-filter:blur(6px);
+  }
+  .search{position:relative;margin-bottom:10px}
+  .search input{
+    width:100%;padding:12px 16px 12px 42px;border-radius:999px;border:1px solid var(--goldline);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:1rem;font-family:inherit;outline:none;
+  }
+  .search input:focus{border-color:var(--gold)}
+  .search input::placeholder{color:var(--muted)}
+  .search .ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:1.05rem;opacity:.8}
+  .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:2px}
+  .flabel{font-size:.8rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+  .chip{
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+    padding:8px 14px;border-radius:999px;font-size:.9rem;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--gold)}
+  .chip.on{background:linear-gradient(90deg,var(--turq),#0ea08f);color:#03252c;font-weight:700;border-color:transparent}
+  .chip.gold.on{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00}
+  .count{color:var(--muted);font-size:.88rem;margin:12px 2px 0}
+
+  /* ---------- Galería ---------- */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+    gap:14px;margin-top:14px;
+  }
+  @media(min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:2px solid var(--goldline);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--goldshadow);cursor:pointer;transition:transform .15s, border-color .15s;position:relative;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .card .ph{aspect-ratio:1/1;background:var(--bg2);overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .body{padding:12px 13px 14px;text-align:center}
+  .card h3{font-size:1.12rem;line-height:1.25}
+  .card .en{color:var(--muted);font-size:.86rem;margin-top:3px;font-style:italic}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;justify-content:center}
+  .tag{font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(23,195,178,.12);color:var(--turq2);border:1px solid var(--line)}
+  .tag.gold{background:rgba(242,193,78,.12);color:var(--gold);border-color:rgba(242,193,78,.3)}
+  .proPill{
+    position:absolute;top:10px;left:10px;z-index:2;padding:3px 10px;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00;
+    font-size:.7rem;font-weight:800;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .favbtn{
+    position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.92);font-size:1.05rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;
+  }
+  .favbtn.on{background:var(--gold)}
+  .empty{
+    display:none;text-align:center;color:var(--muted);padding:44px 16px;font-size:1rem;
+    border:1px dashed var(--goldline);border-radius:var(--radius);margin-top:16px;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(2,18,22,.78);backdrop-filter:blur(3px);
+  }
+  .modal.open{display:flex}
+  .sheet{
+    background:linear-gradient(180deg,var(--card2),var(--card));width:100%;max-width:560px;max-height:92vh;
+    overflow-y:auto;border-radius:26px 26px 0 0;border:2px solid var(--goldline);padding:0 0 26px;
+    animation:up .22s ease;
+  }
+  @media(min-width:640px){.modal{align-items:center}.sheet{border-radius:26px}}
+  @keyframes up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet .big{background:var(--bg2)}
+  .sheet .big img{width:100%;display:block;max-height:52vh;object-fit:contain}
+  .sheet .info{padding:18px 20px 0;text-align:center}
+  .sheet h2{font-size:1.6rem;line-height:1.2}
+  .sheet .en{color:var(--muted);margin-top:5px;font-size:1.02rem;font-style:italic}
+  .sheet .tags{margin-top:12px}
+  .actions{display:flex;gap:10px;margin:20px 20px 0}
+  .btn{
+    flex:1;padding:13px 10px;border-radius:14px;border:none;font-size:.98rem;font-weight:700;cursor:pointer;font-family:inherit;
+    background:linear-gradient(90deg,var(--turq),#0ea08f);color:#03252c;transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn.gold{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a00}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+  .closeRow{text-align:center;margin-top:16px}
+  .closeRow button{background:none;border:none;color:var(--muted);font-size:.95rem;cursor:pointer;font-family:inherit;padding:6px 14px}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px}
+  footer b{color:var(--gold)}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:200;
+    background:#0d4a5a;border:1px solid var(--gold);color:var(--text);padding:11px 20px;border-radius:999px;
+    font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="logo.png" alt="Dilo con Emojis PRO — Kiustin G">
+  <div><span class="proSeal">⭐ PRO ⭐</span></div>
+  <h1>Dilo con Emojis PRO</h1>
+  <p class="sub">La colección completa: 34 caritas y frases en español — con su traducción al inglés — para saludar, celebrar y reaccionar todos los días.</p>
+  <span class="badge">😀 Toca una carita · compártela · guárdala en tu teléfono</span>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="search">
+      <span class="ico">🔍</span>
+      <input id="q" type="search" placeholder="Busca una frase… (gracias, cumpleaños, risa, candela)" autocomplete="off">
+    </div>
+    <div class="frow" id="catRow">
+      <span class="flabel">Categoría</span>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">No encontré caritas con ese filtro. Prueba con otra palabra o categoría. 😊</div>
+</div>
+
+<footer>
+  <p>Dibujos originales de <b>Kiustin G</b> · Edición PRO — hechos para compartir con cariño.</p>
+  <p style="margin-top:6px">Tus favoritos se guardan solo en tu teléfono.</p>
+</footer>
+
+<!-- Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="big"><img id="mImg" src="" alt=""></div>
+    <div class="info">
+      <h2 id="mEs"></h2>
+      <p class="en" id="mEn"></p>
+      <div class="tags" id="mTags"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="mShare">📤 Compartir</button>
+      <button class="btn gold" id="mSave">⬇️ Guardar imagen</button>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn ghost" id="mFav">⭐ Favorito</button>
+    </div>
+    <div class="closeRow"><button id="mClose">Cerrar ✕</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CARITAS = [
+  /* ----- Saludos y cortesía ----- */
+  {id:15, es:"¡Buenos días!",    en:"Good morning!",      cats:["Saludos"],                 img:"caritas/carita-15.jpg", pro:true},
+  {id:16, es:"¡Buenas noches!",  en:"Good night!",        cats:["Saludos","Sueño y café"],  img:"caritas/carita-16.jpg", pro:true},
+  {id:17, es:"Gracias",          en:"Thank you",          cats:["Saludos"],                 img:"caritas/carita-17.jpg", pro:true},
+  {id:18, es:"De nada",          en:"You're welcome",     cats:["Saludos"],                 img:"caritas/carita-18.jpg", pro:true},
+  {id:19, es:"Por favor",        en:"Please",             cats:["Saludos"],                 img:"caritas/carita-19.jpg", pro:true},
+  {id:20, es:"Lo siento",        en:"I'm sorry",          cats:["Saludos"],                 img:"caritas/carita-20.jpg", pro:true},
+  {id:21, es:"Cuídate",          en:"Take care",          cats:["Saludos"],                 img:"caritas/carita-21.jpg", pro:true},
+  {id:11, es:"¿Qué bolá?",       en:"What's up?",         cats:["Cubanas","Saludos"],       img:"caritas/carita-11.jpg"},
+  {id:12, es:"¡Aché!",           en:"Blessings!",         cats:["Cubanas","Saludos"],       img:"caritas/carita-12.jpg"},
+  {id:8,  es:"Dulces sueños",    en:"Sweet dreams",       cats:["Sueño y café","Saludos"],  img:"caritas/carita-08.jpg"},
+  /* ----- Celebración y cariño ----- */
+  {id:22, es:"¡Feliz cumpleaños!", en:"Happy birthday!",  cats:["Celebración"],             img:"caritas/carita-22.jpg", pro:true},
+  {id:23, es:"¡Felicidades!",    en:"Congratulations!",   cats:["Celebración"],             img:"caritas/carita-23.jpg", pro:true},
+  {id:24, es:"Te quiero",        en:"I love you",         cats:["Celebración"],             img:"caritas/carita-24.jpg", pro:true},
+  {id:25, es:"Bendiciones",      en:"Blessings",          cats:["Celebración"],             img:"caritas/carita-25.jpg", pro:true},
+  {id:26, es:"¡Feliz Navidad!",  en:"Merry Christmas!",   cats:["Celebración"],             img:"caritas/carita-26.jpg", pro:true},
+  /* ----- Reacciones diarias ----- */
+  {id:1,  es:"¡Ánimo!",          en:"Cheer up!",          cats:["Reacciones"],              img:"caritas/carita-01.jpg"},
+  {id:27, es:"Me encanta",       en:"I love it!",         cats:["Reacciones"],              img:"caritas/carita-27.jpg", pro:true},
+  {id:28, es:"¡Qué risa!",       en:"So funny!",          cats:["Reacciones"],              img:"caritas/carita-28.jpg", pro:true},
+  {id:6,  es:"¡Sorpresa!",       en:"Surprise!",          cats:["Reacciones"],              img:"caritas/carita-06.jpg"},
+  {id:2,  es:"¿Qué me dijiste?", en:"What did you say?",  cats:["Reacciones"],              img:"caritas/carita-02.jpg"},
+  {id:7,  es:"No te creo",       en:"I don't believe you!",cats:["Reacciones"],             img:"caritas/carita-07.jpg"},
+  {id:5,  es:"No estoy enojado", en:"I'm not mad",        cats:["Reacciones"],              img:"caritas/carita-05.jpg"},
+  {id:4,  es:"Ni modo",          en:"Oh well",            cats:["Reacciones"],              img:"caritas/carita-04.jpg"},
+  {id:3,  es:"¡Qué calor!",      en:"So hot!",            cats:["Reacciones"],              img:"caritas/carita-03.jpg"},
+  {id:31, es:"¡Qué frío!",       en:"So cold!",           cats:["Reacciones"],              img:"caritas/carita-31.jpg", pro:true},
+  {id:29, es:"Estoy cansado",    en:"I'm tired",          cats:["Reacciones","Sueño y café"], img:"caritas/carita-29.jpg", pro:true},
+  {id:30, es:"Tengo hambre",     en:"I'm hungry",         cats:["Reacciones"],              img:"caritas/carita-30.jpg", pro:true},
+  {id:33, es:"Perfecto",         en:"Perfect",            cats:["Reacciones"],              img:"caritas/carita-33.jpg", pro:true},
+  {id:34, es:"No sé",            en:"I don't know",       cats:["Reacciones"],              img:"caritas/carita-34.jpg", pro:true},
+  {id:32, es:"¡Vámonos!",        en:"Let's go!",          cats:["Reacciones"],              img:"caritas/carita-32.jpg", pro:true},
+  /* ----- Cubanas ----- */
+  {id:13, es:"¡Candela!",        en:"Fire! / Too much!",  cats:["Cubanas"],                 img:"caritas/carita-13.jpg"},
+  {id:14, es:"Estoy en talla",   en:"I'm on top of it",   cats:["Cubanas"],                 img:"caritas/carita-14.jpg"},
+  /* ----- Sueño y café ----- */
+  {id:9,  es:"Un cafecito",      en:"A little coffee",    cats:["Sueño y café"],            img:"caritas/carita-09.jpg"},
+  {id:10, es:"Tengo sueño",      en:"I'm sleepy",         cats:["Sueño y café"],            img:"caritas/carita-10.jpg"}
+];
+const CATS = ["Todas","Saludos","Celebración","Reacciones","Cubanas","Sueño y café"];
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const count = document.getElementById('count');
+const catRow = document.getElementById('catRow');
+const qInput = document.getElementById('q');
+const toast = document.getElementById('toast');
+
+let curCat = "Todas";
+let showFavs = false;
+let query = "";
+let favs = [];
+try{ favs = JSON.parse(localStorage.getItem('dilo-emojis-pro-favs')||'[]'); }catch(e){ favs = []; }
+
+function norm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function isFav(id){ return favs.includes(id); }
+function saveFavs(){ try{ localStorage.setItem('dilo-emojis-pro-favs', JSON.stringify(favs)); }catch(e){} }
+function toggleFav(id){
+  if(isFav(id)){ favs = favs.filter(f=>f!==id); showToast('Quitado de favoritos'); }
+  else{ favs.push(id); showToast('Guardado en favoritos ⭐'); }
+  saveFavs(); render();
+}
+let toastT=null;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>toast.classList.remove('show'), 2200);
+}
+
+/* ---------- Chips de categoría ---------- */
+CATS.forEach(c=>{
+  const b = document.createElement('button');
+  b.className = 'chip' + (c===curCat ? ' on' : '');
+  b.textContent = c; b.dataset.cat = c;
+  b.onclick = ()=>{ curCat = c; showFavs = false; syncChips(); render(); };
+  catRow.appendChild(b);
+});
+const favChip = document.createElement('button');
+favChip.className = 'chip gold'; favChip.textContent = '⭐ Favoritos'; favChip.id = 'favChip';
+favChip.onclick = ()=>{ showFavs = !showFavs; syncChips(); render(); };
+catRow.appendChild(favChip);
+
+function syncChips(){
+  catRow.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on', !showFavs && b.dataset.cat===curCat));
+  favChip.classList.toggle('on', showFavs);
+}
+
+qInput.addEventListener('input', ()=>{ query = qInput.value.trim(); render(); });
+
+/* ---------- Render ---------- */
+function matches(c){
+  if(showFavs && !isFav(c.id)) return false;
+  if(!showFavs && curCat!=="Todas" && !c.cats.includes(curCat)) return false;
+  if(query){
+    const q = norm(query);
+    if(!norm(c.es).includes(q) && !norm(c.en).includes(q) && !c.cats.some(x=>norm(x).includes(q))) return false;
+  }
+  return true;
+}
+function render(){
+  const list = CARITAS.filter(matches);
+  grid.innerHTML = '';
+  list.forEach(c=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      (c.pro ? '<span class="proPill">PRO</span>' : '')+
+      '<button class="favbtn'+(isFav(c.id)?' on':'')+'" aria-label="Favorito">'+(isFav(c.id)?'⭐':'☆')+'</button>'+
+      '<div class="ph"><img loading="lazy" src="'+c.img+'" alt="'+c.es+'"></div>'+
+      '<div class="body"><h3>'+c.es+'</h3><p class="en">'+c.en+'</p>'+
+      '<div class="tags">'+c.cats.map((x,i)=>'<span class="tag'+(i?' gold':'')+'">'+x+'</span>').join('')+'</div></div>';
+    card.querySelector('.favbtn').onclick = (e)=>{ e.stopPropagation(); toggleFav(c.id); };
+    card.onclick = ()=>openModal(c);
+    grid.appendChild(card);
+  });
+  empty.style.display = list.length ? 'none' : 'block';
+  count.textContent = list.length + (list.length===1 ? ' carita en la galería PRO' : ' caritas en la galería PRO');
+}
+
+/* ---------- Modal ---------- */
+const modal = document.getElementById('modal');
+const mImg = document.getElementById('mImg'), mEs = document.getElementById('mEs'),
+      mEn = document.getElementById('mEn'), mTags = document.getElementById('mTags'),
+      mShare = document.getElementById('mShare'), mSave = document.getElementById('mSave'),
+      mFav = document.getElementById('mFav');
+let current = null;
+
+function openModal(c){
+  current = c;
+  mImg.src = c.img; mImg.alt = c.es;
+  mEs.textContent = c.es; mEn.textContent = c.en;
+  mTags.innerHTML = c.cats.map((x,i)=>'<span class="tag'+(i?' gold':'')+'">'+x+'</span>').join('');
+  syncModalFav();
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function syncModalFav(){
+  if(!current) return;
+  mFav.textContent = isFav(current.id) ? '⭐ En favoritos (toca para quitar)' : '⭐ Agregar a favoritos';
+}
+function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('mClose').onclick = closeModal;
+modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+mFav.onclick = ()=>{ if(current){ toggleFav(current.id); syncModalFav(); } };
+
+async function fetchBlob(c){
+  const r = await fetch(c.img);
+  return await r.blob();
+}
+mSave.onclick = async ()=>{
+  if(!current) return;
+  try{
+    const blob = await fetchBlob(current);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'dilo-con-emojis-pro-' + current.id + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    showToast('Imagen guardada ⬇️');
+  }catch(e){ showToast('No se pudo guardar la imagen'); }
+};
+mShare.onclick = async ()=>{
+  if(!current) return;
+  const text = current.es + ' — ' + current.en + ' · Dilo con Emojis PRO, de Kiustin G';
+  try{
+    const blob = await fetchBlob(current);
+    const file = new File([blob], 'dilo-con-emojis-pro-' + current.id + '.jpg', {type: blob.type || 'image/jpeg'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], text:text});
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({text:text, url: location.href});
+      return;
+    }
+    throw new Error('no-share');
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    /* Fallback: descargar la imagen */
+    mSave.onclick();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
