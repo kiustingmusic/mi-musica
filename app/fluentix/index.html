@@ -24,6 +24,12 @@
   .tabs{ display:flex; gap:8px; margin:4px 0 14px; }
   .tabs button{ flex:1; padding:12px 4px; border-radius:12px; border:2px solid var(--vio); background:transparent; color:var(--vio2); font-weight:700; font-size:.92rem; cursor:pointer; }
   .tabs button.on{ background:var(--vio); color:#fff; }
+  .chiprow{ display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 12px; }
+  .chip{ padding:8px 13px; border-radius:999px; border:2px solid var(--vio); background:transparent; color:var(--vio2); font-weight:800; font-size:.86rem; cursor:pointer; }
+  .chip.on{ background:var(--vio); color:#fff; }
+  .scverb{ font-size:.82rem; font-weight:800; letter-spacing:1px; color:var(--gold); text-transform:uppercase; margin:16px 0 4px; }
+  .ph .combo{ font-size:1.06rem; color:var(--ink); }
+  .ph .mean{ color:var(--gold); font-weight:700; font-size:.9rem; }
   .view{ display:none; } .view.on{ display:block; }
   .lvl{ font-size:.78rem; font-weight:800; letter-spacing:1px; color:var(--blue); text-transform:uppercase; margin:14px 0 8px; }
   .lesson{ display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:9px; cursor:pointer; width:100%; text-align:left; color:var(--ink); font-size:1rem; }
@@ -95,6 +101,7 @@
     <button id="tab-lessons" class="on" onclick="showView('lessons')">📚 Lecciones</button>
     <button id="tab-vocab" onclick="showView('vocab')">🃏 Vocabulario</button>
     <button id="tab-phrases" onclick="showView('phrases')">🎤 Frases</button>
+    <button id="tab-shortcuts" onclick="showView('shortcuts')">⚡ Atajos</button>
   </div>
 
   <section class="view on" id="view-lessons">
@@ -127,6 +134,29 @@
     <p class="lvl">Frases para hablar · escucha y repite</p>
     <div id="phraseList"></div>
     <div class="note">🎤 Pulsa el micrófono y di la frase en inglés: la app escucha tu pronunciación (funciona en Chrome y en la mayoría de los teléfonos Android; en iPhone usa el botón 🔊 y repite en voz alta).</div>
+  </section>
+
+  <section class="view" id="view-shortcuts">
+    <p class="lvl">Atajos con 9 verbos · <span id="scCount"></span></p>
+    <div class="note" style="margin:0 0 12px">⚡ <b>El truco:</b> no necesitas miles de palabras. Con solo 9 verbos — TAKE, GET, MAKE, LOOK, GO, COME, TURN, PUT y GIVE — y sus combinaciones, los nativos arman cientos de frases diarias. Toca un verbo, escucha los ejemplos con 🔊 y repite en voz alta.</div>
+    <div class="fillrow" style="margin-bottom:10px"><input id="scSearch" type="text" autocomplete="off" placeholder="🔍 Busca: «cita», «get», «apagar»…" oninput="drawShortcuts()"></div>
+    <div class="chiprow" id="scChips"></div>
+    <div id="scList"></div>
+    <p class="lvl" style="margin-top:20px">🃏 Repasa con tarjetas · <span id="scCardCount"></span></p>
+    <div class="flash" id="scFlash" onclick="flipScCard()">
+      <div class="w" id="scCardWord">take off</div>
+      <div class="tr" id="scCardTr" style="display:none"></div>
+      <div class="tap" id="scCardTap">Toca la tarjeta para ver el significado</div>
+    </div>
+    <div class="navrow">
+      <button onclick="prevScCard()">⬅ Anterior</button>
+      <button onclick="speakScCard()">🔊 Escuchar</button>
+      <button onclick="nextScCard()">Siguiente ➡</button>
+    </div>
+    <div class="navrow">
+      <button onclick="shuffleScCards()">🔀 Mezclar tarjetas</button>
+    </div>
+    <div class="note">Elige un verbo arriba y estudia sus 10 combinaciones seguidas: primero el significado, después la frase de ejemplo. Cinco minutos al día con un solo verbo y en menos de dos semanas dominas las 90.</div>
   </section>
 </main>
 <footer>
@@ -195,10 +225,10 @@ function drawStats(){
   document.getElementById('xpNote').textContent = ST.lastDay === dayStr(new Date()) ? '✅ Ya estudiaste hoy. ¡Sigue así!' : 'Meta diaria: gana XP hoy para mantener tu racha 🔥';
 }
 function showView(v){
-  var views = ['lessons','lesson','vocab','phrases'], i;
+  var views = ['lessons','lesson','vocab','phrases','shortcuts'], i;
   for(i=0;i<views.length;i++){ document.getElementById('view-'+views[i]).className = 'view' + (views[i]===v ? ' on' : ''); }
   var tab = (v==='lesson') ? 'lessons' : v;
-  var tabs = ['lessons','vocab','phrases'];
+  var tabs = ['lessons','vocab','phrases','shortcuts'];
   for(i=0;i<tabs.length;i++){ document.getElementById('tab-'+tabs[i]).className = (tabs[i]===tab ? 'on' : ''); }
   window.scrollTo(0,0);
 }
@@ -331,6 +361,110 @@ var PHRASES = [
 ['I am sorry, I am late.','Lo siento, llegué tarde.'],
 ['Have a nice day!','¡Que tengas un buen día!']
 ];
+
+/* ================= ATAJOS CON 9 VERBOS (contenido original Kiustin G) =================
+   Cada grupo: verbo + 10 combinaciones [combinación, significado, ejemplo EN, ejemplo ES] */
+var SHORTCUTS = [
+{ verb:'TAKE', items:[
+['take off','quitarse (ropa) · despegar (un avión)','The plane takes off at seven in the morning.','El avión despega a las siete de la mañana.'],
+['take care','cuidarse · tener cuidado','Take care on your way home tonight.','Ten cuidado de camino a casa esta noche.'],
+['take a break','tomar un descanso',"Let's take a break, we have been working for hours.",'Tomemos un descanso, llevamos horas trabajando.'],
+['take out','sacar · llevar a comer fuera','Please take out the trash before you leave.','Por favor, saca la basura antes de irte.'],
+['take your time','tomarse su tiempo · sin prisa','Take your time, the doctor will see you soon.','Tómate tu tiempo, el médico te atenderá pronto.'],
+['take a picture','tomar una foto','Can you take a picture of us, please?','¿Puedes tomarnos una foto, por favor?'],
+['take medicine','tomar un medicamento','You have to take this medicine twice a day.','Tienes que tomar este medicamento dos veces al día.'],
+['take over','hacerse cargo · tomar el control','Maria takes over my shift at three.','María se hace cargo de mi turno a las tres.'],
+['take back','retirar lo dicho · devolver algo','I take back what I said, I am sorry.','Retiro lo que dije, lo siento.'],
+['take place','tener lugar · suceder','The meeting takes place in the main office.','La reunión tiene lugar en la oficina principal.']]},
+{ verb:'GET', items:[
+['get up','levantarse','I get up at five to go to work.','Me levanto a las cinco para ir a trabajar.'],
+['get dressed','vestirse','Get dressed quickly, we are late.','Vístete rápido, llegamos tarde.'],
+['get home','llegar a casa','What time do you get home from work?','¿A qué hora llegas a casa del trabajo?'],
+['get sick','enfermarse','He got sick and stayed in bed all day.','Se enfermó y se quedó en cama todo el día.'],
+['get better','mejorar · recuperarse','Drink water and rest, you will get better.','Toma agua y descansa, vas a mejorar.'],
+['get on','subirse (bus, tren, avión)','We get on the bus at the corner.','Nos subimos al autobús en la esquina.'],
+['get off','bajarse (bus, tren, avión)','Get off at the next stop, please.','Bájate en la próxima parada, por favor.'],
+['get ready','prepararse · alistarse','Get ready, the taxi is almost here.','Prepárate, el taxi ya casi llega.'],
+['get married','casarse','They are going to get married in June.','Se van a casar en junio.'],
+['get along','llevarse bien (con alguien)','I get along very well with my coworkers.','Me llevo muy bien con mis compañeros de trabajo.']]},
+{ verb:'MAKE', items:[
+['make sure','asegurarse','Make sure the door is locked before bed.','Asegúrate de que la puerta esté cerrada con llave antes de dormir.'],
+['make a call','hacer una llamada','I need to make a call to the clinic.','Necesito hacer una llamada a la clínica.'],
+['make an appointment','hacer una cita','Call today to make an appointment with the dentist.','Llama hoy para hacer una cita con el dentista.'],
+['make money','ganar dinero','She makes money cleaning houses on weekends.','Ella gana dinero limpiando casas los fines de semana.'],
+['make a mistake','cometer un error',"Don't worry, everybody makes mistakes.",'No te preocupes, todo el mundo comete errores.'],
+['make breakfast','preparar el desayuno','On Sundays I make breakfast for my family.','Los domingos preparo el desayuno para mi familia.'],
+['make up your mind','decidirse','Make up your mind, we have to leave now.','Decídete, tenemos que irnos ya.'],
+['make friends','hacer amigos','It is easy to make friends at this school.','Es fácil hacer amigos en esta escuela.'],
+['make sense','tener sentido','Your plan makes sense, let us do it.','Tu plan tiene sentido, hagámoslo.'],
+['make room','hacer espacio','Make room on the table for the food.','Haz espacio en la mesa para la comida.']]},
+{ verb:'LOOK', items:[
+['look for','buscar','I am looking for my keys, have you seen them?','Estoy buscando mis llaves, ¿las has visto?'],
+['look at','mirar (algo o a alguien)','Look at this photo, it is my hometown.','Mira esta foto, es mi pueblo.'],
+['look after','cuidar (a una persona)','My sister looks after the kids on Saturdays.','Mi hermana cuida a los niños los sábados.'],
+['look forward to','esperar con ilusión','I look forward to seeing my family again.','Espero con ilusión volver a ver a mi familia.'],
+['look up','buscar (una palabra o un dato)','Look up the word in the dictionary.','Busca la palabra en el diccionario.'],
+['look out','tener cuidado · ¡ojo!','Look out! The floor is wet.','¡Cuidado! El piso está mojado.'],
+['look like','parecerse · tener aspecto de','You look like your father.','Te pareces a tu padre.'],
+['look around','mirar alrededor · dar una vuelta','We looked around the store for ten minutes.','Dimos una vuelta por la tienda durante diez minutos.'],
+['look into','investigar · revisar un asunto','The manager will look into the problem today.','El gerente va a revisar el problema hoy.'],
+['look over','revisar por encima','Look over the paper before you sign it.','Revisa el papel por encima antes de firmarlo.']]},
+{ verb:'GO', items:[
+['go ahead','adelante · sigue · hazlo','Go ahead, ask your question.','Adelante, haz tu pregunta.'],
+['go back','regresar · volver','I have to go back to the store, I forgot the milk.','Tengo que volver a la tienda, olvidé la leche.'],
+['go out','salir (de casa, a pasear)','We go out for dinner on Fridays.','Salimos a cenar los viernes.'],
+['go on','continuar · seguir','Please go on, I am listening.','Por favor, continúa, te estoy escuchando.'],
+['go over','repasar · revisar','Let us go over the list one more time.','Repasemos la lista una vez más.'],
+['go shopping','ir de compras','We go shopping every Saturday morning.','Vamos de compras cada sábado por la mañana.'],
+['go to bed','acostarse','The children go to bed at eight.','Los niños se acuestan a las ocho.'],
+['go wrong','salir mal','Do not worry, nothing will go wrong.','No te preocupes, nada va a salir mal.'],
+['go away','irse · desaparecer','The pain will go away in a few days.','El dolor va a desaparecer en unos días.'],
+['go through','pasar por (una situación)','She went through a hard time last year.','Ella pasó por un momento difícil el año pasado.']]},
+{ verb:'COME', items:[
+['come back','regresar · volver','Come back soon, we miss you.','Vuelve pronto, te extrañamos.'],
+['come in','entrar · pasar','Come in, please, sit down.','Pasa, por favor, siéntate.'],
+['come on','¡vamos! · ¡anda! (dar ánimo)','Come on, you can do it!','¡Vamos, tú puedes!'],
+['come over','venir (a casa de alguien)','Come over for coffee this afternoon.','Ven a tomar un café esta tarde.'],
+['come from','venir de · ser de','Where do you come from? I come from Cuba.','¿De dónde eres? Soy de Cuba.'],
+['come out','salir (un resultado, una noticia)','The results come out next week.','Los resultados salen la próxima semana.'],
+['come up with','ocurrírsele (una idea)','He came up with a great idea.','A él se le ocurrió una gran idea.'],
+['come down with','enfermarse de (algo leve)','I think I am coming down with the flu.','Creo que me está dando la gripe.'],
+['come across','encontrarse con (por casualidad)','I came across an old friend at the market.','Me encontré con un viejo amigo en el mercado.'],
+['come true','hacerse realidad','His dream of working here came true.','Su sueño de trabajar aquí se hizo realidad.']]},
+{ verb:'TURN', items:[
+['turn on','encender','Turn on the light, it is dark in here.','Enciende la luz, está oscuro aquí.'],
+['turn off','apagar','Turn off the TV and go to sleep.','Apaga el televisor y vete a dormir.'],
+['turn up','subir (el volumen) · aparecer','Turn up the radio, I love this song.','Sube la radio, me encanta esta canción.'],
+['turn down','bajar (el volumen) · rechazar','Please turn down the music a little.','Por favor, baja la música un poco.'],
+['turn around','dar la vuelta · darse la vuelta','Turn around, the street is closed.','Da la vuelta, la calle está cerrada.'],
+['turn right','doblar a la derecha','Turn right at the hospital and park there.','Dobla a la derecha en el hospital y estaciona ahí.'],
+['turn out','resultar (al final)','Everything turned out fine in the end.','Todo resultó bien al final.'],
+['turn into','convertirse en','Water turns into ice in the freezer.','El agua se convierte en hielo en el congelador.'],
+['turn in','entregar (un documento)','Turn in your form at the front desk.','Entrega tu formulario en la recepción.'],
+['turn back','regresar · dar media vuelta','It started to rain, so we turned back.','Empezó a llover, así que dimos media vuelta.']]},
+{ verb:'PUT', items:[
+['put off','posponer · dejar para después',"Don't put off your doctor's visit.",'No pospongas tu visita al médico.'],
+['put on','ponerse (ropa)','Put on your jacket, it is cold outside.','Ponte la chaqueta, hace frío afuera.'],
+['put away','guardar (en su sitio)','Put away your phone during the meeting.','Guarda tu teléfono durante la reunión.'],
+['put together','armar · juntar','We put together the table in one hour.','Armamos la mesa en una hora.'],
+['put down','soltar · dejar sobre una superficie','Put down the heavy box, I will help you.','Suelta la caja pesada, yo te ayudo.'],
+['put up with','aguantar · tolerar',"I can't put up with this noise anymore.",'Ya no aguanto este ruido.'],
+['put out','apagar (un fuego)','The firefighters put out the fire quickly.','Los bomberos apagaron el fuego rápidamente.'],
+['put back','devolver a su sitio','Put the book back on the shelf.','Devuelve el libro al estante.'],
+['put in','invertir (tiempo o esfuerzo)','He puts in many hours at the clinic.','Él invierte muchas horas en la clínica.'],
+['put up','colgar · levantar','We put up a picture in the living room.','Colgamos un cuadro en la sala.']]},
+{ verb:'GIVE', items:[
+['give up','rendirse · dejar (un hábito)','Never give up, keep learning every day.','Nunca te rindas, sigue aprendiendo cada día.'],
+['give back','devolver','Give back the money you borrowed.','Devuelve el dinero que pediste prestado.'],
+['give away','regalar','She gives away the clothes she does not use.','Ella regala la ropa que no usa.'],
+['give me a call','llámame · dame una llamada','Give me a call when you get home.','Llámame cuando llegues a casa.'],
+['give a hand','echar una mano · ayudar','Can you give me a hand with these bags?','¿Puedes echarme una mano con estas bolsas?'],
+['give birth','dar a luz','She gave birth to a healthy baby girl.','Ella dio a luz a una niña saludable.'],
+['give advice','dar un consejo','My mother always gives good advice.','Mi madre siempre da buenos consejos.'],
+['give it a try','intentarlo · probarlo','You should give it a try, it is free.','Deberías intentarlo, es gratis.'],
+['give out','repartir','They give out free food at the church on Sundays.','Reparten comida gratis en la iglesia los domingos.'],
+['give in','ceder','In the end, the boss gave in and changed the schedule.','Al final, el jefe cedió y cambió el horario.']]}
+];
 </script>
 
 <script>
@@ -456,8 +590,55 @@ function drawPhrases(){
   document.getElementById('phraseList').innerHTML = html;
 }
 
+/* ===== Atajos con 9 verbos ===== */
+var scVerb = 'ALL';
+var SCFLAT = [];
+(function(){ for(var g=0; g<SHORTCUTS.length; g++){ for(var i=0;i<SHORTCUTS[g].items.length;i++){ SCFLAT.push({ verb:SHORTCUTS[g].verb, it:SHORTCUTS[g].items[i] }); } } })();
+function drawScChips(){
+  var html = '<button class="chip' + (scVerb==='ALL' ? ' on' : '') + '" onclick="setScVerb(\'ALL\')">TODOS</button>', g;
+  for(g=0; g<SHORTCUTS.length; g++){
+    html += '<button class="chip' + (scVerb===SHORTCUTS[g].verb ? ' on' : '') + '" onclick="setScVerb(\'' + SHORTCUTS[g].verb + '\')">' + SHORTCUTS[g].verb + '</button>';
+  }
+  document.getElementById('scChips').innerHTML = html;
+}
+function setScVerb(v){ scVerb = v; drawScChips(); drawShortcuts(); }
+function drawShortcuts(){
+  var q = norm(document.getElementById('scSearch').value || '');
+  var html = '', total = 0, g, i, it;
+  for(g=0; g<SHORTCUTS.length; g++){
+    if(scVerb !== 'ALL' && SHORTCUTS[g].verb !== scVerb) continue;
+    var rows = '';
+    for(i=0; i<SHORTCUTS[g].items.length; i++){ it = SHORTCUTS[g].items[i];
+      if(q && norm(it[0] + ' ' + it[1] + ' ' + it[2] + ' ' + it[3]).indexOf(q) === -1) continue;
+      total++;
+      rows += '<div class="ph"><button class="sbtn" onclick="speak(' + jsq(it[2]) + ')">🔊</button>' +
+        '<span style="flex:1"><span class="combo">' + it[0] + '</span> · <span class="mean">' + it[1] + '</span><br>' +
+        '<span class="en">' + it[2] + '</span><br><span class="es">' + it[3] + '</span></span></div>';
+    }
+    if(rows) html += '<p class="scverb">' + SHORTCUTS[g].verb + '</p>' + rows;
+  }
+  if(!html) html = '<div class="note">No encontré esa expresión. Prueba con otra palabra, en inglés o en español.</div>';
+  document.getElementById('scList').innerHTML = html;
+  document.getElementById('scCount').textContent = total + ' expresiones';
+}
+/* Tarjetas de los atajos */
+var scIdx = 0, scFlip = false;
+function drawScCard(){
+  document.getElementById('scCardCount').textContent = (scIdx+1) + ' de ' + SCFLAT.length + ' tarjetas';
+  document.getElementById('scCardWord').textContent = SCFLAT[scIdx].it[0];
+  var tr = document.getElementById('scCardTr');
+  tr.textContent = SCFLAT[scIdx].it[1] + ' — ' + SCFLAT[scIdx].it[3];
+  tr.style.display = scFlip ? 'block' : 'none';
+  document.getElementById('scCardTap').textContent = scFlip ? 'Toca 🔊 para escuchar un ejemplo' : 'Toca la tarjeta para ver el significado';
+}
+function flipScCard(){ scFlip = !scFlip; drawScCard(); if(scFlip) touchStreak(); drawStats(); }
+function nextScCard(){ scIdx = (scIdx+1) % SCFLAT.length; scFlip = false; drawScCard(); }
+function prevScCard(){ scIdx = (scIdx-1+SCFLAT.length) % SCFLAT.length; scFlip = false; drawScCard(); }
+function shuffleScCards(){ for(var i=SCFLAT.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = SCFLAT[i]; SCFLAT[i]=SCFLAT[j]; SCFLAT[j]=t; } scIdx = 0; scFlip = false; drawScCard(); }
+function speakScCard(){ speak(SCFLAT[scIdx].it[0] + '. ' + SCFLAT[scIdx].it[2]); }
+
 /* ===== Inicio ===== */
-drawStats(); drawLessons(); drawCard(); drawPhrases();
+drawStats(); drawLessons(); drawCard(); drawPhrases(); drawScChips(); drawShortcuts(); drawScCard();
 </script>
 
 <!-- KIUSTIN-ABOUT: descripcion estatica, visible sin JavaScript -->
