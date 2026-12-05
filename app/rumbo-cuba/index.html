@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#062a30">
-<meta name="rumbo-version" content="2-cuba1">
+<meta name="rumbo-version" content="3-cuba1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -189,16 +189,50 @@
   #speedMph{font-size:30px;font-weight:800;line-height:1;}
   #speedUnit{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;}
   #speedKmh{font-size:12px;color:var(--teal);font-weight:700;}
+
+  /* ---------- Tarjetas grandes estilo anuncio (mejora visual 2026-12-05) ----------
+     Como la foto que trajo Kiustin: tarjeta blanca de tiempo/distancia/llegada
+     arriba a la izquierda, tarjeta de velocidad grande con su límite al lado, y
+     tarjeta de carriles al centro — solo durante la navegación. */
+  #etaCard{position:absolute;top:calc(env(safe-area-inset-top,0px) + 128px);left:10px;z-index:27;display:none;
+    background:rgba(255,255,255,.97);color:#0a2e35;border-radius:16px;padding:9px 14px 8px;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);min-width:118px;}
+  body.naving #etaCard{display:block;}
+  #etaCardTime{font-size:27px;font-weight:800;line-height:1;color:#0a2e35;white-space:nowrap;}
+  #etaCardSub{font-size:13.5px;font-weight:700;color:#33525c;margin-top:3px;white-space:nowrap;}
+  #speedCard{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);z-index:25;display:none;
+    align-items:center;gap:8px;}
+  body.naving #speedCard{display:flex;}
+  #speedCardMain{background:rgba(255,255,255,.97);color:#0a2e35;border-radius:16px;padding:7px 13px 6px;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);min-width:80px;}
+  #speedCardVal{font-size:32px;font-weight:800;line-height:1;}
+  #speedCardUnit{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#54707a;margin-top:2px;}
+  #speedLimit{display:none;background:#fff;color:#0a2e35;border:3px solid #0a2e35;border-radius:12px;
+    padding:5px 10px 4px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5);}
+  #speedLimit.show{display:block;}
+  #speedLimit .ll{font-size:9px;font-weight:800;letter-spacing:.5px;color:#b02020;}
+  #speedLimit .lv{font-size:24px;font-weight:800;line-height:1.05;}
+  #speedLimit.over .lv{color:#d42a2a;}
+  #laneCard{position:absolute;top:36%;left:50%;transform:translateX(-50%);z-index:27;
+    display:none;background:rgba(255,255,255,.97);color:#0a2e35;border-radius:16px;padding:9px 14px 8px;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);max-width:64vw;}
+  body.naving #laneCard.show{display:block;}
+  #laneArrows{display:flex;gap:5px;justify-content:center;}
+  .lane{width:34px;height:40px;border-radius:9px;background:#dfe7ea;color:#7d929a;font-size:21px;
+    display:flex;align-items:center;justify-content:center;border:2px solid transparent;}
+  .lane.ok{background:#0bbfa5;color:#fff;border-color:#078a77;box-shadow:0 0 10px rgba(11,191,165,.6);}
+  #laneText{font-size:13.5px;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #laneState{font-size:10px;font-weight:800;letter-spacing:.6px;color:#078a77;margin-top:1px;}
   #floatBtns{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:25;
     display:flex;flex-direction:column;gap:10px;}
   #btnCenter.on{color:#04302a;background:linear-gradient(180deg,#4df5d8,var(--teal2));}
 
   /* Marcador de mi posición: el carrito blanco */
-  .meWrap{width:84px;height:84px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-  .meHalo{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
+  .meWrap{width:120px;height:120px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .meHalo{position:absolute;width:112px;height:112px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
   @keyframes mePulse{0%{transform:scale(.72);opacity:.9}70%{transform:scale(1.12);opacity:.25}100%{transform:scale(1.12);opacity:0}}
-  .meBadge{width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
-  .meArrow{width:54px;height:54px;display:flex;align-items:center;justify-content:center;}
+  .meBadge{width:88px;height:88px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
+  .meArrow{width:78px;height:78px;display:flex;align-items:center;justify-content:center;}
   .meArrow svg{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
   .destPin{font-size:38px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));pointer-events:none;}
 
@@ -251,6 +285,22 @@
     </div>
   </div>
   <div id="bThen" style="display:none;"></div>
+</div>
+
+<div id="etaCard">
+  <div id="etaCardTime">—</div>
+  <div id="etaCardSub">—</div>
+</div>
+
+<div id="laneCard">
+  <div id="laneArrows"></div>
+  <div id="laneText">—</div>
+  <div id="laneState">GUÍA DE CARRIL ACTIVA</div>
+</div>
+
+<div id="speedCard">
+  <div id="speedCardMain"><div id="speedCardVal">0</div><div id="speedCardUnit">KM/H</div></div>
+  <div id="speedLimit"><div class="ll">LÍMITE</div><div class="lv">—</div></div>
 </div>
 
 <div id="speedo">
@@ -408,7 +458,8 @@ var S={
   dest:null, pendingDest:false,
   nav:false, steps:[], stepIdx:0, routeGeom:null, routeCum:null, routeDist:0, routeDur:0,
   progIdx:0, prog:null, announced:{}, lastReroute:0, offRouteCount:0, arrived:false,
-  wakeLock:null, avoidHwy:false, lang:"es", routeOptions:null, routeActive:0
+  wakeLock:null, avoidHwy:false, lang:"es", routeOptions:null, routeActive:0,
+  routeMaxspeed:null, speedLimitKmh:null
 };
 try{ S.lang=localStorage.getItem("rumbo_cuba_lang")==="en"?"en":"es"; }catch(e){}
 
@@ -761,7 +812,7 @@ function applySat(){
 /* Marcador de mi posición: el carrito blanco (mismo diseño aprobado en v1) */
 var meEl=document.createElement("div"); meEl.className="meWrap";
 meEl.innerHTML='<div class="meHalo"></div><div class="meBadge"><div class="meArrow" id="meArrow">'+
-  '<svg width="54" height="54" viewBox="0 0 48 48">'+
+  '<svg width="78" height="78" viewBox="0 0 48 48">'+
   '<rect x="11" y="3" width="26" height="42" rx="9" fill="#f8fafa" stroke="#0a2e35" stroke-width="2.6"/>'+
   '<path d="M14.5 14.5 L33.5 14.5 L30.5 21.5 L17.5 21.5 Z" fill="#33525c"/>'+
   '<path d="M17.5 33.5 L30.5 33.5 L33.5 39.5 L14.5 39.5 Z" fill="#54707a"/>'+
@@ -890,13 +941,15 @@ function onPos(p){
   $("speedMph").textContent=Math.round(S.speedKmh);
   $("speedKmh").textContent=Math.round(S.speedKmh*0.621371)+" mph";
   var nsv=$("navSpeedVal"); if(nsv)nsv.textContent=Math.round(S.speedKmh);
+  var scv=$("speedCardVal"); if(scv)scv.textContent=Math.round(S.speedKmh);
+  if(S.speedLimitKmh!=null) renderSpeedLimit();
   if(S.pendingDest&&S.dest){ S.pendingDest=false; startRoute(S.pos,S.dest); }
   if(S.nav){ S.prog=routeProgress(lngLat); drawRouteProgress(); }
   if(S.follow){
     /* La cámara sigue el rumbo SUAVIZADO (puck.angle), no el objetivo crudo */
     var brg=(puck.angle!=null)?puck.angle:((puck.angleT!=null)?puck.angleT:map.getBearing());
     if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:65,zoom:17.6,offset:[0,140],duration:650});
-    else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),duration:650});
+    else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),offset:S.pitch3d?[0,110]:[0,0],duration:650});
   }
   /* Semáforos/POIs manejando: el easeTo continuo de la cámara interrumpe el
      moveend, así que el refresco por vista casi nunca corría en ruta — causa
@@ -987,7 +1040,7 @@ window.addEventListener("online",checkConnectivity);
 /* Botones flotantes */
 $("btnCenter").addEventListener("click",function(){
   S.follow=true; this.classList.add("on");
-  if(S.pos) map.easeTo({center:S.pos,pitch:S.pitch3d?60:0,zoom:16.8,duration:700});
+  if(S.pos) map.easeTo({center:S.pos,pitch:S.pitch3d?60:0,zoom:16.8,offset:S.pitch3d?[0,110]:[0,0],duration:700});
 });
 $("btnSat").addEventListener("click",function(){
   if(!featureOn("satellite"))return;
@@ -1356,9 +1409,10 @@ function nearestIdx(coords,loc){
   for(var i=0;i<coords.length;i++){ var d=haversine(loc,coords[i]); if(d<best){best=d;bi=i;} }
   return bi;
 }
-function applyRoute(coords,steps,totalDist,totalDur,firstIdx,silent){
+function applyRoute(coords,steps,totalDist,totalDur,firstIdx,silent,maxspeed){
   if(!coords||coords.length<2)return;
   S.routeGeom=coords; S.routeDist=totalDist; S.routeDur=totalDur;
+  S.routeMaxspeed=(maxspeed&&maxspeed.length)?maxspeed:null; S.speedLimitKmh=null; renderSpeedLimit();
   S.routeCum=[0];
   for(var i=1;i<coords.length;i++) S.routeCum.push(S.routeCum[i-1]+haversine(coords[i-1],coords[i]));
   S.steps=steps; S.stepIdx=firstIdx||0; S.announced={}; S.arrived=false; S.nav=true;
@@ -1399,21 +1453,35 @@ function osrmUsesHighway(route){
   }catch(e){}
   return false;
 }
+/* Carriles de una maniobra OSRM: step.intersections[0].lanes trae el dato
+   REAL cuando la vía está etiquetada en OSM (indications + valid). Sin
+   etiquetado no hay lanes: se devuelve null y la tarjeta no se muestra. */
+function osrmStepLanes(st){
+  try{
+    var inter=(st.intersections&&st.intersections[0])||null;
+    if(!inter||!inter.lanes||!inter.lanes.length)return null;
+    return inter.lanes.map(function(ln){
+      return {ind:ln.indications||[], valid:!!ln.valid};
+    });
+  }catch(e){ return null; }
+}
 function buildOSRMRoute(route){
   var coords=route.geometry.coordinates;
   var steps=route.legs[0].steps.map(function(st){
     return {loc:st.maneuver.location, shapeIdx:nearestIdx(coords,st.maneuver.location),
       distAfter:st.distance||0, arrow:arrowFor(st.maneuver), text:instructionFor(st),
+      lanes:osrmStepLanes(st),
       isArrive:st.maneuver.type==="arrive"};
   });
   var idx=(steps.length>1 && route.legs[0].steps[0].maneuver.type==="depart")?1:0;
   return {coords:coords, steps:steps, dist:route.distance, dur:route.duration,
-    firstIdx:idx, hasHighway:osrmUsesHighway(route)};
+    firstIdx:idx, hasHighway:osrmUsesHighway(route),
+    maxspeed:(route.legs[0].annotation&&route.legs[0].annotation.maxspeed)||null};
 }
 function routeOSRM(from,dest,avoidWanted,retried,seq){
   var url="https://router.project-osrm.org/route/v1/driving/"+
     from[0]+","+from[1]+";"+dest.lngLat[0]+","+dest.lngLat[1]+
-    "?overview=full&geometries=geojson&steps=true&annotations=false&alternatives=2"+
+    "?overview=full&geometries=geojson&steps=true&annotations=maxspeed&alternatives=2"+
     ((avoidWanted&&!retried)?"&exclude=motorway":"");
   fetch(url).then(function(r){return r.json();}).then(function(data){
     if(seq!=null&&seq!==S.routeSeq) return; /* respuesta vieja: se ignora */
@@ -1426,7 +1494,7 @@ function routeOSRM(from,dest,avoidWanted,retried,seq){
     var main=opts[0];
     if(opts.length>1){ S.routeOptions=opts; S.routeActive=0; }
     else { S.routeOptions=null; S.routeActive=0; }
-    applyRoute(main.coords,main.steps,main.dist,main.dur,main.firstIdx,false);
+    applyRoute(main.coords,main.steps,main.dist,main.dur,main.firstIdx,false,main.maxspeed);
     if(avoidWanted){
       if(main.hasHighway) setStatus(tt("Ruta lista (ojo: esta vez sí usa vía rápida; no había alternativa sin ella).","Route ready (note: this one does use a highway; there was no alternative without it)."));
       else setStatus(tt("Ruta SIN expressway lista. ¡Buen viaje!","Route with NO highways ready. Have a good trip!"));
@@ -1470,6 +1538,9 @@ function buildValhallaRoute(trip){
     return {loc:coords[si], shapeIdx:si,
       distAfter:(m.length||0)*1000, arrow:valhallaArrow(m.type),
       text:(m.instruction||"Sigue recto").replace(/\.\s*$/,""),
+      /* Valhalla (respuesta nativa) no incluye carriles hoy; si algún día
+         los trae, se leen aquí con la misma forma que OSRM. */
+      lanes:(m.lanes&&m.lanes.length)?m.lanes.map(function(ln){return {ind:ln.indications||ln.ind||[],valid:!!ln.valid};}):null,
       isArrive:(m.type===4||m.type===5||m.type===6)};
   });
   return {coords:coords, steps:steps, dist:(trip.summary.length||0)*1000,
@@ -1499,7 +1570,7 @@ function renderAltRoutes(){
     c.addEventListener("click",function(){
       if(i===S.routeActive)return;
       S.routeActive=i;
-      applyRoute(opt.coords,opt.steps,opt.dist,opt.dur,opt.firstIdx||0,false);
+      applyRoute(opt.coords,opt.steps,opt.dist,opt.dur,opt.firstIdx||0,false,opt.maxspeed);
       statusForRoute(opt);
     });
     row.appendChild(c);
@@ -1561,6 +1632,10 @@ function stopNav(silent){
   try{ localStorage.removeItem("rumbo_cuba_route"); }catch(e){}
   $("banner").style.display="none";
   $("navInfo").style.display="none";
+  var lc=$("laneCard"); if(lc)lc.classList.remove("show");
+  S.routeMaxspeed=null; S.speedLimitKmh=null; renderSpeedLimit();
+  /* Al terminar, la cámara vuelve a la vista de seguimiento/exploración */
+  if(S.follow&&S.pos) map.easeTo({pitch:S.pitch3d?60:0,offset:S.pitch3d?[0,110]:[0,0],duration:700});
   var src=map.getSource("route");
   if(src)src.setData({type:"FeatureCollection",features:[]});
   var sd9=map.getSource("routeDone"); if(sd9)sd9.setData({type:"FeatureCollection",features:[]});
@@ -1569,6 +1644,61 @@ function stopNav(silent){
   if(!silent)setStatus(tt("Navegación terminada.","Navigation ended."));
 }
 $("btnStop").addEventListener("click",function(){ stopNav(false); if(S.dest)$("destCard").style.display="block"; });
+
+/* ============ Límite de velocidad y guía de carril (dato REAL o nada) ============
+   El límite solo aparece si la ruta lo trajo: OSRM anota maxspeed desde
+   OSM (annotations=maxspeed, un valor por segmento de la geometría).
+   Valhalla no devuelve límites en su respuesta: con rutas de Valhalla la
+   tarjeta queda oculta — nunca se inventa un número. */
+function parseMaxspeed(v){
+  if(v==null)return null;
+  if(typeof v==="number")return v>0?v:null;
+  if(typeof v==="object"&&v.speed!=null){
+    var s=parseFloat(v.speed); if(!isFinite(s)||s<=0)return null;
+    return (v.unit==="mph")?s*1.60934:s;
+  }
+  if(typeof v==="string"){ var n=parseFloat(v); return (isFinite(n)&&n>0)?n:null; }
+  return null;
+}
+function renderSpeedLimit(){
+  var el=$("speedLimit"); if(!el)return;
+  if(S.speedLimitKmh==null){ el.classList.remove("show"); return; }
+  el.querySelector(".lv").textContent=Math.round(S.speedLimitKmh);
+  el.classList.toggle("over",S.speedKmh>S.speedLimitKmh+8);
+  el.classList.add("show");
+}
+function laneArrow(ind){
+  var s=(ind||[]).join(" ");
+  if(/uturn|reverse/.test(s))return "↩";
+  if(/sharp left/.test(s))return "⬅";
+  if(/sharp right/.test(s))return "➡";
+  if(/slight left/.test(s))return "↖";
+  if(/slight right/.test(s))return "↗";
+  if(/(^| )left( |$)/.test(s))return "⬅";
+  if(/(^| )right( |$)/.test(s))return "➡";
+  return "⬆";
+}
+/* La tarjeta de carril solo se muestra si la maniobra actual trae carriles
+   de verdad (OSM etiquetado, vía OSRM) y faltan menos de 700 m. */
+function updateLaneCard(step,dNext){
+  var card=$("laneCard"); if(!card)return;
+  var lanes=(step&&step.lanes&&step.lanes.length)?step.lanes:null;
+  if(!lanes||dNext>700||step.isArrive){ card.classList.remove("show"); return; }
+  var row=$("laneArrows"); row.innerHTML="";
+  var anyOk=false;
+  lanes.forEach(function(ln){
+    var d=document.createElement("div");
+    d.className="lane"+(ln.valid?" ok":"");
+    if(ln.valid)anyOk=true;
+    d.textContent=laneArrow(ln.ind);
+    row.appendChild(d);
+  });
+  $("laneText").textContent=fmtDist(dNext);
+  var st=$("laneState");
+  st.textContent=tt("GUÍA DE CARRIL ACTIVA","LANE GUIDANCE ACTIVE");
+  st.style.display=anyOk?"":"none";
+  card.classList.add("show");
+}
 
 /* ================= Bucle de navegación ================= */
 function navTick(){
@@ -1630,6 +1760,16 @@ function navTick(){
   var llegada=new Date(Date.now()+eta*1000);
   $("etaClock").textContent="· "+T().arrival+" "+llegada.toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"});
   $("remainDist").textContent=fmtDist(remain);
+  /* Tarjeta ETA grande (estilo anuncio): el mismo dato, en grande arriba */
+  var ecT=$("etaCardTime"); if(ecT)ecT.textContent=fmtDur(eta);
+  var ecS=$("etaCardSub"); if(ecS)ecS.textContent=fmtDist(remain)+" · "+llegada.toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"});
+  /* Límite del segmento actual (solo si la ruta trajo maxspeed real) */
+  var newLim=null;
+  if(S.routeMaxspeed&&S.prog){
+    newLim=parseMaxspeed(S.routeMaxspeed[Math.min(S.prog.idx,S.routeMaxspeed.length-1)]);
+  }
+  if(newLim!==S.speedLimitKmh){ S.speedLimitKmh=newLim; renderSpeedLimit(); }
+  updateLaneCard(step,dNext);
   /* Desvío sostenido → recalcular (máx. cada 15 s). Sin red NO se borra la ruta. */
   var now=Date.now();
   if(S.prog&&S.prog.dist>60) S.offRouteCount++; else S.offRouteCount=0;
@@ -1650,7 +1790,7 @@ function persistRoute(){
   try{
     if(!S.nav||!S.dest||!S.routeGeom)return;
     localStorage.setItem("rumbo_cuba_route",JSON.stringify({
-      dest:S.dest, coords:S.routeGeom, steps:S.steps,
+      dest:S.dest, coords:S.routeGeom, steps:S.steps, maxspeed:S.routeMaxspeed,
       dist:S.routeDist, dur:S.routeDur, stepIdx:S.stepIdx, when:Date.now()
     }));
   }catch(e){}
@@ -1662,7 +1802,7 @@ function restoreRoute(){
     if(!r||!r.dest||!r.coords||r.coords.length<2)return;
     if(r.when&&Date.now()-r.when>6*3600*1000){ localStorage.removeItem("rumbo_cuba_route"); return; }
     setDest(r.dest);
-    applyRoute(r.coords,r.steps||[],r.dist||0,r.dur||0,r.stepIdx||0,true);
+    applyRoute(r.coords,r.steps||[],r.dist||0,r.dur||0,r.stepIdx||0,true,r.maxspeed||null);
     setStatus(tt("Ruta restaurada. La guía continúa.","Route restored. Guidance continues."));
   }catch(e){}
 }
