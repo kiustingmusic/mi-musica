@@ -1,10 +1,10 @@
-/* Rumbo Cuba — Service Worker v1
+/* Rumbo Cuba — Service Worker v4
    - El shell de la app se cachea para que Rumbo ABRA sin conexión.
    - Los tiles del mapa se buscan en TODAS las cachés de Rumbo (incluida
      "rumbo-cuba-offline-v1", donde la app guarda el corredor de la ruta y las
      regiones descargadas) antes de ir a la red.
    - El HTML va red-primero para recibir actualizaciones cuando hay señal. */
-var CACHE = "rumbo-cuba-v3";
+var CACHE = "rumbo-cuba-v4";
 var OFFLINE = "rumbo-cuba-offline-v1";
 var SHELL = [
   "./",

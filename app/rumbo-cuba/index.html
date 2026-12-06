@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#062a30">
-<meta name="rumbo-version" content="3-cuba1">
+<meta name="rumbo-version" content="4-cuba1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -228,12 +228,12 @@
   #btnCenter.on{color:#04302a;background:linear-gradient(180deg,#4df5d8,var(--teal2));}
 
   /* Marcador de mi posición: el carrito blanco */
-  .meWrap{width:120px;height:120px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-  .meHalo{position:absolute;width:112px;height:112px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
+  .meWrap{width:160px;height:160px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .meHalo{position:absolute;width:148px;height:148px;border-radius:50%;background:rgba(23,230,200,.18);border:2px solid rgba(23,230,200,.45);animation:mePulse 2.2s ease-out infinite;}
   @keyframes mePulse{0%{transform:scale(.72);opacity:.9}70%{transform:scale(1.12);opacity:.25}100%{transform:scale(1.12);opacity:0}}
-  .meBadge{width:88px;height:88px;border-radius:50%;background:#fff;border:3px solid #07333b;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 16px rgba(0,0,0,.55);}
-  .meArrow{width:78px;height:78px;display:flex;align-items:center;justify-content:center;}
-  .meArrow svg{filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
+  .meBadge{width:132px;height:132px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;}
+  .meArrow{width:124px;height:124px;display:flex;align-items:center;justify-content:center;}
+  .meArrow svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.65));}
   .destPin{font-size:38px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));pointer-events:none;}
 
   /* ---------- Panel de mapas sin conexión (regiones descargables) ---------- */
@@ -637,7 +637,7 @@ map.on("load",function(){
    ENDURECIDO (2026-11-30, tras la prueba real: los semáforos salían a
    ratos — uno sí y el de enfrente no):
    - La consulta usa una caja AMPLIADA (~+60% por lado): con la cámara
-     inclinada (pitch 65°) el semáforo de enfrente puede quedar fuera de
+     inclinada (pitch 75°) el semáforo de enfrente puede quedar fuera de
      la caja exacta de la vista y antes nunca se pedía.
    - Los datos se FUSIONAN por id de nodo OSM y NUNCA se borran por una
      respuesta vacía, parcial o fallida: se conserva lo último bueno.
@@ -809,15 +809,22 @@ function applySat(){
   try{localStorage.setItem("rumbo_cuba_sat",S.sat?"1":"0");}catch(e){}
 }
 
-/* Marcador de mi posición: el carrito blanco (mismo diseño aprobado en v1) */
+/* Marcador de mi posición: el carrito blanco/plata visto DESDE ATRÁS (v4,
+   estilo anuncio MapXplorer aprobado por Kiustin el 2026-12-06): carro
+   grande anclado abajo-centro, la cámara heading-up lo mantiene
+   apuntando hacia arriba de la pantalla. */
 var meEl=document.createElement("div"); meEl.className="meWrap";
 meEl.innerHTML='<div class="meHalo"></div><div class="meBadge"><div class="meArrow" id="meArrow">'+
-  '<svg width="78" height="78" viewBox="0 0 48 48">'+
-  '<rect x="11" y="3" width="26" height="42" rx="9" fill="#f8fafa" stroke="#0a2e35" stroke-width="2.6"/>'+
-  '<path d="M14.5 14.5 L33.5 14.5 L30.5 21.5 L17.5 21.5 Z" fill="#33525c"/>'+
-  '<path d="M17.5 33.5 L30.5 33.5 L33.5 39.5 L14.5 39.5 Z" fill="#54707a"/>'+
-  '<rect x="16" y="23.5" width="16" height="8" rx="2.5" fill="#d7e2e5"/>'+
-  '<circle cx="15" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/><circle cx="33" cy="6.8" r="2.1" fill="#ffd75e" stroke="#0a2e35" stroke-width="0.8"/>'+
+  '<svg width="124" height="124" viewBox="0 0 96 96">'+
+  '<ellipse cx="48" cy="85" rx="35" ry="6" fill="rgba(0,0,0,.38)"/>'+
+  '<rect x="9" y="56" width="9" height="24" rx="4" fill="#12262c"/><rect x="78" y="56" width="9" height="24" rx="4" fill="#12262c"/>'+
+  '<path d="M15 80 L18 54 Q19.5 45 29 43 L33 31 Q35 25 43 24 L53 24 Q61 25 63 31 L67 43 Q76.5 45 78 54 L81 80 Q81 85 75 85 L21 85 Q15 85 15 80 Z" fill="#eef3f4" stroke="#0a2e35" stroke-width="2.4"/>'+
+  '<path d="M17.5 73 L78.5 73 L79.8 79 Q80 85 74.5 85 L21.5 85 Q16 85 16.2 79 Z" fill="#9fb3ba"/>'+
+  '<path d="M34.5 33.5 L61.5 33.5 L64.5 42 L31.5 42 Z" fill="#33525c"/>'+
+  '<rect x="43" y="28.5" width="10" height="3" rx="1.5" fill="#e0342b"/>'+
+  '<rect x="24" y="46" width="48" height="4" rx="2" fill="#c3d2d6"/>'+
+  '<rect x="18.5" y="53" width="15" height="7" rx="3" fill="#e0342b" stroke="#7d130c" stroke-width="0.8"/><rect x="62.5" y="53" width="15" height="7" rx="3" fill="#e0342b" stroke="#7d130c" stroke-width="0.8"/>'+
+  '<rect x="39" y="57" width="18" height="10" rx="2" fill="#ffffff" stroke="#5b737b" stroke-width="1"/>'+
   '</svg></div></div>';
 var meArrowEl=meEl.querySelector(".meArrow");
 var meMarker=new maplibregl.Marker({element:meEl}).setLngLat([-79.6,21.85]);
@@ -948,8 +955,8 @@ function onPos(p){
   if(S.follow){
     /* La cámara sigue el rumbo SUAVIZADO (puck.angle), no el objetivo crudo */
     var brg=(puck.angle!=null)?puck.angle:((puck.angleT!=null)?puck.angleT:map.getBearing());
-    if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:65,zoom:17.6,offset:[0,140],duration:650});
-    else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?60:0,zoom:Math.max(map.getZoom(),16.5),offset:S.pitch3d?[0,110]:[0,0],duration:650});
+    if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:75,zoom:17.6,offset:[0,175],duration:650});
+    else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?70:0,zoom:Math.max(map.getZoom(),16.5),offset:S.pitch3d?[0,135]:[0,0],duration:650});
   }
   /* Semáforos/POIs manejando: el easeTo continuo de la cámara interrumpe el
      moveend, así que el refresco por vista casi nunca corría en ruta — causa
@@ -993,7 +1000,12 @@ function puckLoop(t){
        vista de manejo (heading-up) el carrito quedaba girado DOS veces:
        virado/atravesado tras cada giro. */
     var disp=((puck.angle-map.getBearing())%360+540)%360-180;
-    meArrowEl.style.transform="rotate("+disp+"deg)";
+    /* Vista TRASERA (v4): el carro ya no gira como el top-down de
+       antes; la cámara heading-up lo mantiene apuntando hacia
+       arriba y el marcador solo se INCLINA al girar (máx. ±16°)
+       para que nunca se vea dado vuelta ni maree. */
+    var lean=Math.max(-16,Math.min(16,disp));
+    meArrowEl.style.transform="rotate("+lean+"deg)";
   }
 }
 requestAnimationFrame(puckLoop);
@@ -1040,7 +1052,7 @@ window.addEventListener("online",checkConnectivity);
 /* Botones flotantes */
 $("btnCenter").addEventListener("click",function(){
   S.follow=true; this.classList.add("on");
-  if(S.pos) map.easeTo({center:S.pos,pitch:S.pitch3d?60:0,zoom:16.8,offset:S.pitch3d?[0,110]:[0,0],duration:700});
+  if(S.pos) map.easeTo({center:S.pos,pitch:S.pitch3d?70:0,zoom:16.8,offset:S.pitch3d?[0,135]:[0,0],duration:700});
 });
 $("btnSat").addEventListener("click",function(){
   if(!featureOn("satellite"))return;
@@ -1048,7 +1060,7 @@ $("btnSat").addEventListener("click",function(){
 });
 $("btnPitch").addEventListener("click",function(){
   S.pitch3d=!S.pitch3d;
-  map.easeTo({pitch:S.pitch3d?60:0,duration:600});
+  map.easeTo({pitch:S.pitch3d?70:0,duration:600});
   this.classList.toggle("off",!S.pitch3d);
 });
 
@@ -1427,7 +1439,7 @@ function applyRoute(coords,steps,totalDist,totalDur,firstIdx,silent,maxspeed){
   document.body.classList.add("naving");
   S.follow=true; $("btnCenter").classList.add("on");
   S.pitch3d=true; $("btnPitch").classList.remove("off");
-  map.easeTo({center:S.pos||coords[0],pitch:65,zoom:17.6,offset:[0,140],duration:800});
+  map.easeTo({center:S.pos||coords[0],pitch:75,zoom:17.6,offset:[0,175],duration:800});
   if(!silent){
     setStatus(tt("Ruta lista. ¡Buen viaje!","Route ready. Have a good trip!"));
     var st=S.steps[S.stepIdx];
@@ -1635,7 +1647,7 @@ function stopNav(silent){
   var lc=$("laneCard"); if(lc)lc.classList.remove("show");
   S.routeMaxspeed=null; S.speedLimitKmh=null; renderSpeedLimit();
   /* Al terminar, la cámara vuelve a la vista de seguimiento/exploración */
-  if(S.follow&&S.pos) map.easeTo({pitch:S.pitch3d?60:0,offset:S.pitch3d?[0,110]:[0,0],duration:700});
+  if(S.follow&&S.pos) map.easeTo({pitch:S.pitch3d?70:0,offset:S.pitch3d?[0,135]:[0,0],duration:700});
   var src=map.getSource("route");
   if(src)src.setData({type:"FeatureCollection",features:[]});
   var sd9=map.getSource("routeDone"); if(sd9)sd9.setData({type:"FeatureCollection",features:[]});
