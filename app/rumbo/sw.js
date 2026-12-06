@@ -1,10 +1,10 @@
-/* Rumbo Kiustin — Service Worker v4
+/* Rumbo Kiustin — Service Worker v5
    - El shell de la app se cachea para que Rumbo ABRA sin conexión.
    - Los tiles del mapa se buscan en TODAS las cachés de Rumbo (incluida
      "rumbo-offline-v2", donde la app guarda el corredor de la ruta y las
      regiones descargadas) antes de ir a la red.
    - El HTML va red-primero para recibir actualizaciones cuando hay señal. */
-var CACHE = "rumbo-v4";
+var CACHE = "rumbo-v5";
 var OFFLINE = "rumbo-offline-v2";
 var SHELL = [
   "./",
