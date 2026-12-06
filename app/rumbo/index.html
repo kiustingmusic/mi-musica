@@ -256,7 +256,47 @@
 
   footer{position:absolute;left:0;right:0;bottom:0;z-index:5;text-align:center;pointer-events:none;}
   footer span{font-size:10px;color:rgba(234,255,251,.55);background:rgba(6,42,48,.45);padding:2px 10px;border-radius:8px 8px 0 0;}
-</style>
+
+/* RUMBO REFRESH · mapa claro y controles modernos */
+:root{--bg:#eef2ef;--bg2:#e6ece8;--teal:#20b85a;--teal2:#159548;--cyan:#3478e5;--panel:rgba(255,255,255,.96);--panel2:#f2f5f3;--txt:#17242b;--muted:#64737a;--danger:#df514d;--radius:20px;}
+html,body{background:#edf1ed;color:#17242b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+#map{background:#e8ede8;}.maplibregl-ctrl-attrib{background:rgba(255,255,255,.88)!important;color:#45545a!important;border-radius:8px 0 0 0;padding:2px 5px!important;}
+.maplibregl-ctrl-group{border-radius:15px!important;overflow:hidden;box-shadow:0 4px 16px rgba(26,42,35,.18)!important;}.maplibregl-ctrl-group button{background:#fff!important;}
+#searchbar{top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;right:14px;max-width:760px;margin:0 auto;gap:10px;}
+#searchbox{min-height:60px;background:#fff;border:1px solid rgba(21,49,37,.08);border-radius:20px;padding:7px 8px 7px 18px;gap:8px;box-shadow:0 8px 24px rgba(22,39,30,.16);backdrop-filter:blur(14px);}
+#q{color:#17242b;font-size:16px;font-weight:550;}#q::placeholder{color:#718087;}
+.btn{color:#fff;border-radius:15px;background:linear-gradient(180deg,#29c766,#159c4b);box-shadow:0 4px 10px rgba(21,149,72,.22);}
+.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.bigbtn:focus-visible{outline:3px solid rgba(52,120,229,.55);outline-offset:2px;}
+#btnSearch{font-size:15px;padding:12px 17px;}#btnMic{width:44px;height:44px;background:#f2f5f3;color:#33434a;border:1px solid #e1e7e3;font-size:19px;}#btnMic.listening{background:#e34e4e;color:#fff;}
+.iconbtn{width:48px;height:48px;background:#fff;color:#34434a;border:1px solid rgba(20,43,32,.08);box-shadow:0 5px 16px rgba(22,39,30,.16);backdrop-filter:blur(12px);font-size:20px;}.iconbtn.off{color:#8b979b;}#btnCenter.on{color:#fff;background:#20b85a;border-color:#20b85a;}
+#gpsBar{left:14px;right:14px;max-width:720px;margin:0 auto;border-radius:15px;color:#fff;box-shadow:0 8px 24px rgba(20,35,28,.18);}#gpsBar.bad{background:#b93d36;border:0;}#gpsBar.warn{background:#a06b11;border:0;}#gpsBar.ok{background:#13864b;border:0;}
+#results{top:calc(env(safe-area-inset-top,0px) + 82px);left:14px;right:14px;max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5eae7;border-radius:20px;box-shadow:0 14px 34px rgba(22,39,30,.18);}.result{border-color:#edf0ee;}.result .rn{color:#17242b;}.result .ra{color:#68777d;}
+#banner{top:calc(env(safe-area-inset-top,0px) + 84px);left:14px;right:14px;max-width:450px;background:linear-gradient(145deg,#188a49,#20b85a);border:0;border-radius:20px;padding:13px 16px;box-shadow:0 12px 28px rgba(20,92,49,.25);backdrop-filter:blur(14px);}
+#bArrow{color:#fff;text-shadow:none;}#bDist{font-size:28px;}#bStreet{font-size:15px;color:rgba(255,255,255,.96);}#bThen{border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.85);}
+#sheet{left:0;right:0;bottom:0;z-index:30;max-height:min(48vh,390px);overflow-y:auto;overscroll-behavior:contain;background:rgba(255,255,255,.97);border:1px solid rgba(20,43,32,.08);border-bottom:0;border-radius:26px 26px 0 0;padding:15px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 34px rgba(24,42,32,.16);backdrop-filter:blur(18px);}
+#sheet::before{content:"";display:block;width:38px;height:4px;border-radius:999px;background:#d8dfdb;margin:0 auto 13px;}#gpsRow{margin-bottom:12px;color:#586a61;font-size:12px;}#gpsDot{box-shadow:none;}
+#quickRow{gap:10px;margin-bottom:12px;}.bigbtn{min-height:58px;padding:13px 10px;border:1px solid #e7ece8;border-radius:17px;background:#f3f6f4;color:#203029;font-size:16px;font-weight:750;box-shadow:none;}
+#btnHome{background:#eaf7ee;border-color:#d7eedf;color:#176d39;}#btnClinic{background:#edf3ff;border-color:#dce7fb;color:#315d9b;}
+#destCard{padding:13px;border:1px solid #e6ece8;border-radius:18px;background:#f7f9f7;}#destName{color:#182720;}#destAddr{color:#66766d;}#btnGo{min-height:50px;font-size:16px;}#btnFavDest{background:#fff;color:#19884a;border-color:#d8eadf;}
+#hwyRow{gap:9px;margin-bottom:11px;background:#f4f6f5;border:1px solid #e7ece9;border-radius:15px;padding:7px 9px;}#hwyRow .hlbl{font-size:13px;color:#35443c;}
+.seg{background:#e7ece9;padding:3px;gap:2px;}.seg button{padding:9px 11px;color:#64736a;font-size:13px;}.seg button.on{background:#20b85a;color:#fff;box-shadow:0 2px 6px rgba(21,149,72,.22);}
+#optRow{gap:7px;margin-bottom:8px;}.chip{background:#f4f6f5;color:#35443c;border:1px solid #e3e9e5;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:700;}.chip.on{background:#eaf7ee;color:#17723c;border-color:#d5eddd;}#placesRow{gap:7px;}#placesRow .chip{background:#fff;}#statusMsg{color:#66756d;font-size:12px;margin-top:10px;}
+#sheet.compact{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:none;overflow:visible;padding:5px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;}#sheet.compact::before{display:none;}
+#sheet.compact #gpsRow{background:rgba(255,255,255,.96);border:1px solid #e5ebe7;border-radius:999px;padding:5px 10px;width:fit-content;color:#43544a;box-shadow:0 4px 12px rgba(20,43,30,.12);}
+#sheet.compact #hwyRow{width:fit-content;margin-left:auto;background:#fff;border:1px solid #e4eae6;box-shadow:0 4px 14px rgba(20,43,30,.14);}#sheet.compact #hwyRow .hlbl{color:#46564d;}
+#sheet.compact .seg{background:#eef2ef;}#sheet.compact .seg button.on{background:#20b85a;color:#fff;}
+#sheet.compact #navInfo{background:#fff;border:1px solid #e5ebe7;border-radius:19px;padding:8px;box-shadow:0 8px 22px rgba(20,43,30,.16);}#sheet.compact #navInfo .big{color:#17242b;}#sheet.compact #navInfo .small{color:#64736a;}
+#sheet.compact #navSpeed{background:#f3f6f4;border:2px solid #dce7df;color:#17723c;}#sheet.compact #btnStop{background:#fceceb;color:#b73d37;border:1px solid #f2d2cf;box-shadow:none;}
+#altRow{gap:7px;}.altchip{background:#f3f6f4;color:#304137;border-color:#e1e8e3;border-radius:14px;}.altchip.on{background:#eaf7ee;color:#16733b;border-color:#cfe8d7;}
+#speedo{display:none;}#speedCardMain{background:#fff;color:#17242b;border:1px solid #e4eae6;border-radius:18px;box-shadow:0 8px 20px rgba(20,43,30,.16);}#speedLimit{border-color:#273b32;}
+#laneCard{background:#fff;color:#17242b;border:1px solid #e4eae6;border-radius:18px;box-shadow:0 8px 20px rgba(20,43,30,.16);}.lane.ok{background:#20b85a;border-color:#168642;}
+#floatBtns{top:calc(env(safe-area-inset-top,0px) + 78px);right:13px;bottom:auto;gap:8px;}body.naving #floatBtns{top:calc(env(safe-area-inset-top,0px) + 14px);right:13px;bottom:auto;}body.naving #searchbar .iconbtn{background:#fff;color:#33434a;}
+#offlinePanel{background:rgba(255,255,255,.98);border-color:#e2e9e4;box-shadow:0 14px 40px rgba(20,43,30,.2);}#offlinePanel .sub,.region .rmeta,#dlText{color:#64736a;}.region{background:#f5f7f5;border-color:#e2e9e4;}#dlBarBg{background:#e8eeea;}#dlBar{background:linear-gradient(90deg,#159548,#2fc96b);}.region .btnDel,#btnDlCancel{background:#fff;color:#b8413b;border-color:#f0d4d1;}#btnCloseOffline{min-height:48px;}
+footer{display:none;}body>section[aria-label="Acerca de esta aplicación"]{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;white-space:nowrap!important;}
+@media(min-width:760px){#sheet{left:auto;right:22px;bottom:22px;width:min(390px,calc(100vw - 44px));max-height:calc(100vh - 130px);border:1px solid rgba(20,43,32,.09);border-radius:25px;padding:16px;}#sheet::before{margin-bottom:12px;}#searchbar,#results,#gpsBar{left:22px;right:22px;}#floatBtns{right:22px;top:92px;}#sheet.compact{left:14px;right:14px;bottom:10px;width:auto;max-height:none;padding:5px;}}
+@media(max-width:420px){#searchbar{left:10px;right:10px;gap:7px;}#searchbox{min-height:54px;padding-left:14px;border-radius:18px;}#btnSearch{padding:11px 12px;font-size:14px;}#btnMic{width:40px;height:40px;}#sheet{padding-left:12px;padding-right:12px;}.bigbtn{font-size:15px;}#optRow{gap:6px;}.chip{padding:9px 10px;font-size:12px;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+
 </head>
 <body>
 <div id="map"></div>
