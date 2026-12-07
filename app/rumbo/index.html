@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#062a30">
-<meta name="rumbo-version" content="6">
+<meta name="rumbo-version" content="7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1072,7 +1072,7 @@ function onPos(p){
   if(S.follow){
     /* La cámara sigue el rumbo SUAVIZADO (puck.angle), no el objetivo crudo */
     var brg=(puck.angle!=null)?puck.angle:((puck.angleT!=null)?puck.angleT:map.getBearing());
-    if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:75,zoom:17.6,offset:[0,175],duration:650});
+    if(S.nav) map.easeTo({center:lngLat,bearing:brg,pitch:75,zoom:17.6,offset:[0,225],duration:650});
     else map.easeTo({center:lngLat,bearing:brg,pitch:S.pitch3d?70:0,zoom:Math.max(map.getZoom(),16.5),offset:S.pitch3d?[0,135]:[0,0],duration:650});
   }
   /* Semáforos/POIs manejando: el easeTo continuo de la cámara interrumpe el
@@ -1557,7 +1557,7 @@ function applyRoute(coords,steps,totalDist,totalDur,firstIdx,silent,maxspeed){
   document.body.classList.add("naving");
   S.follow=true; $("btnCenter").classList.add("on");
   S.pitch3d=true; $("btnPitch").classList.remove("off");
-  map.easeTo({center:S.pos||coords[0],pitch:75,zoom:17.6,offset:[0,175],duration:800});
+  map.easeTo({center:S.pos||coords[0],pitch:75,zoom:17.6,offset:[0,225],duration:800});
   if(!silent){
     setStatus(tt("Ruta lista. ¡Buen viaje!","Route ready. Have a good trip!"));
     var st=S.steps[S.stepIdx];
@@ -1889,7 +1889,7 @@ function navTick(){
   $("etaTime").textContent=fmtDur(eta);
   var llegada=new Date(Date.now()+eta*1000);
   $("etaClock").textContent="· "+T().arrival+" "+llegada.toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"});
-  $("remainDist").textContent=fmtDistMi(remain)+" ("+fmtDist(remain)+")";
+  $("remainDist").textContent=fmtDistMi(remain);
   /* Tarjeta ETA grande (estilo anuncio): el mismo dato, en grande arriba */
   var ecT=$("etaCardTime"); if(ecT)ecT.textContent=fmtDur(eta);
   var ecS=$("etaCardSub"); if(ecS)ecS.textContent=fmtDistMi(remain)+" · "+llegada.toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit"});
