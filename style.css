@@ -368,14 +368,28 @@ footer p {
 
 
 
-/* ===== BANNER PROFESIONAL KIUSTIN G ===== */
+/* ===== PORTADA NUEVA KIUSTIN G — EL DOCTOR DEL RITMO ===== */
 
 .hero {
   min-height: 100vh;
-  background-image: url("assets/kiustin-banner.png");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(0, 229, 255, .16), transparent 55%),
+    radial-gradient(circle at 85% 92%, rgba(0, 150, 180, .20), transparent 45%),
+    linear-gradient(180deg, #04222e 0%, #03161f 60%, #02090f 100%);
+  background-color: #02090f;
+}
+
+.hero-portada {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(86vw, 74vh);
+  height: auto;
+  margin: auto;
+  border-radius: 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .65), 0 0 70px rgba(0, 229, 255, .22);
 }
 
 .hero-content {
@@ -904,12 +918,15 @@ section {
   .hero {
     min-height: 0 !important;
     height: auto !important;
-    aspect-ratio: 16 / 9;
-    background-image: url("assets/kiustin-banner.png");
-    background-size: contain !important;
-    background-position: center top !important;
-    background-repeat: no-repeat !important;
-    background-color: #000;
+    aspect-ratio: auto;
+    background-color: #02090f;
+  }
+
+  .hero-portada {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 
@@ -3107,4 +3124,90 @@ html { scrollbar-color: #3d3d3d #0c0c0c; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* ===== TARJETAS COMPACTAS DE APPS — ESTILO 3D BRILLANTE ===== */
+
+.apps-mini-title {
+  margin: 44px 0 6px;
+  text-align: center;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.apps-mini-intro {
+  max-width: 680px;
+  margin: 0 auto 26px;
+  color: rgba(255, 255, 255, .68);
+  line-height: 1.7;
+  text-align: center;
+}
+
+.apps-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.app-mini {
+  --mini-accent: #22d3ee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 18px 20px;
+  border: 1px solid rgba(34, 211, 238, .35);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(34, 211, 238, .16), transparent 55%),
+    linear-gradient(160deg, rgba(10, 47, 66, .95), rgba(4, 22, 33, .98));
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+.app-mini .mini-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  font-size: 42px;
+  line-height: 1;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 58%);
+  border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35), 0 0 26px rgba(34, 211, 238, .35), inset 0 -8px 16px rgba(0, 60, 90, .35);
+  overflow: hidden;
+}
+
+.app-mini .mini-bubble img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-mini h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  color: #f7f9fc;
+}
+
+.app-mini p {
+  margin: 0 0 14px;
+  color: rgba(255, 255, 255, .7);
+  font-size: 14.5px;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.app-mini .app-button {
+  background: var(--mini-accent);
+  font-size: 14.5px;
+  padding: 10px 16px;
+}
+
+.app-mini .mini-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
 }
